@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 2 of 6. Who gets the install: AppsFlyer's attribution methods and their priority, click and view-through lookback windows and their defaults, why self-reporting networks keep their own windows, and what the re-attribution window does to a reinstall.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Who gets the install - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 2 of 6. Clicks over impressions, a 7-day click window by default, a 90-day re-attribution window, and a live lever that moves the same constructed installs between sources.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a2-who-gets-the-install.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who gets the install - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 2 of 6. Methods, windows and re-attribution: the rulebook that decides which source is credited.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 2 · Who gets the install - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 2 of 6</div>
+    <h1>Who gets the <span class="accent">install</span></h1>
+    <p class="sub">Session 1 said AppsFlyer is a referee with a rulebook. Tonight we open the rulebook. It has three chapters a leader needs: which kinds of touch count and which one wins, how long a touch stays eligible before the install, and what happens when someone deletes the app and comes back. None of it is maths. All of it is settings, and every setting moves installs from one column of your report to another without adding a single user.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Methods, windows, re-attribution</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the attribution settings sheet</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The marketing lead at Kettle &amp; Co, a constructed direct-to-consumer tea brand with a new mobile app, is on a call with an ad network's account manager. The advice sounds routine: 'open the window to 30 days, everyone does'. It takes one field to change. So what would it change, and for whom? Not the number of people who installed the app. Only who is credited for them, and therefore who is paid, which source looks cheap, and how big the organic pile looks on Monday. To answer the account manager well, the marketing lead needs to know three rules: which touch wins, how long a touch stays eligible, and what a reinstall counts as.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> An attribution settings sheet: one row per media source with its click window, its view-through window, who is able to change it and whether it matches the network's own window, filled in for Kettle &amp; Co's constructed sources and ready to copy for yours. Plus a clear answer to the account manager: a longer window does not find more users, it moves credit, and here is who it moves it to.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers attribution methods and their priority</span>
+      <h2>Several touches, one winner</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A person rarely meets your app once. They see an ad on one network, click a different ad two days later, click a third the evening before they finally open the app. AppsFlyer's article on organic and non-organic installs gives the two rules that settle it: it "Uses last-click attribution: Last ad interaction gets credit", and "Only one media source is credited per install." The attribution model article adds the tie-breaker between kinds of touch: "In cases where both a click and an impression occur, the click always prevails". An impression is only credited when no click qualifies.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One person sees an ad from network A on Monday, clicks an ad from network B on Tuesday, clicks an ad from network C on Wednesday and first opens the app on Thursday. The impression loses because a click exists. The earlier click loses because it is not the last click. The later click from network C gets the install. In a second case with no click at all, an impression inside its window gets the install.">
+        <defs>
+          <filter id="a2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a2aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a2aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a2aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a2aH" x="40" y="26">THREE TOUCHES BEFORE ONE FIRST LAUNCH: WHO GETS THE INSTALL?</text>
+
+        <g filter="url(#a2aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 84 L822 84" marker-end="url(#a2aAr)"/>
+          <circle cx="170" cy="84" r="9" fill="#FFFFFF"/>
+          <circle cx="380" cy="84" r="9" fill="#FFFFFF"/>
+          <circle cx="590" cy="84" r="9" fill="#FF6E6E"/>
+          <circle cx="772" cy="84" r="9" fill="#3A86FF"/>
+          <path d="M170 116 L170 140" marker-end="url(#a2aAr)"/>
+          <path d="M380 116 L380 140" marker-end="url(#a2aAr)"/>
+          <path d="M590 116 L590 140" marker-end="url(#a2aAr)"/>
+          <path d="M772 116 L772 140" marker-end="url(#a2aAr)"/>
+          <rect x="75" y="146" width="190" height="68" rx="10" transform="rotate(-0.5 170 180)" fill="#FFFFFF"/>
+          <rect x="285" y="146" width="190" height="68" rx="10" transform="rotate(0.5 380 180)" fill="#FFFFFF"/>
+          <rect x="495" y="146" width="190" height="68" rx="10" transform="rotate(-0.4 590 180)" fill="#FF6E6E"/>
+          <rect x="705" y="146" width="135" height="68" rx="10" transform="rotate(0.4 772 180)" fill="#DCE9FF"/>
+          <rect x="75" y="258" width="290" height="28" rx="8" transform="rotate(0.3 220 272)" fill="#FFFFFF"/>
+          <path d="M370 272 L414 272" marker-end="url(#a2aAr)"/>
+          <rect x="420" y="258" width="250" height="28" rx="8" transform="rotate(-0.3 545 272)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a2aL" x="170" y="62" text-anchor="middle">Sees an ad</text>
+        <text class="a2aL" x="380" y="62" text-anchor="middle">Clicks an ad</text>
+        <text class="a2aL" x="590" y="62" text-anchor="middle">Clicks another ad</text>
+        <text class="a2aL" x="772" y="62" text-anchor="middle">Opens the app</text>
+        <text class="a2aS" x="170" y="110" text-anchor="middle">Monday 19:30</text>
+        <text class="a2aS" x="380" y="110" text-anchor="middle">Tuesday 08:10</text>
+        <text class="a2aS" x="590" y="110" text-anchor="middle">Wednesday 21:45</text>
+        <text class="a2aS" x="772" y="110" text-anchor="middle">Thursday 07:40</text>
+        <text class="a2aA" x="91" y="168">NETWORK A: IMPRESSION</text>
+        <text class="a2aL" x="91" y="186">seen, not clicked</text>
+        <text class="a2aS" x="91" y="204">loses: a click exists</text>
+        <text class="a2aA" x="301" y="168">NETWORK B: EARLIER CLICK</text>
+        <text class="a2aL" x="301" y="186">a real click</text>
+        <text class="a2aS" x="301" y="204">loses: not the last click</text>
+        <text class="a2aH" x="511" y="168">NETWORK C: LATER CLICK</text>
+        <text class="a2aL" x="511" y="186">the last click</text>
+        <text class="a2aL" x="511" y="204">gets the install</text>
+        <text class="a2aA" x="719" y="168">FIRST LAUNCH</text>
+        <text class="a2aL" x="719" y="186">the install</text>
+        <text class="a2aS" x="719" y="204">one source only</text>
+        <text class="a2aH" x="75" y="246">A SECOND PERSON SEES AN AD AND NEVER CLICKS ANYTHING</text>
+        <text class="a2aL" x="91" y="277">only an impression, inside its window</text>
+        <text class="a2aL" x="436" y="277">the impression gets the install</text>
+        <text class="a2aN" x="40" y="312">Clicks beat impressions, the last click beats earlier clicks, and exactly one media source is credited.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the last click wins; an impression only wins when there is no click to beat it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Seven methods, one priority rule<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Before AppsFlyer can pick a winner it has to recognise that a touch and a first launch belong to the same device. The attribution model article lists seven ways it does that. You do not choose between them; the platform and the available signals do.</p>
+        <table class="clean">
+          <thead><tr><th>Method, as the article names it</th><th>Technique</th><th>Attributed by</th><th>Where it applies</th></tr></thead>
+          <tbody>
+            <tr><td>Referrer</td><td>Deterministic</td><td>AppsFlyer</td><td>Android: the store passes back the link that was clicked</td></tr>
+            <tr><td>Device ID matching</td><td>Deterministic</td><td>AppsFlyer</td><td>Android and iOS: the device ID on the touch equals the one the SDK reads</td></tr>
+            <tr><td>Probabilistic modeling</td><td>Probabilistic</td><td>AppsFlyer</td><td>Android and iOS: statistics, no unique ID</td></tr>
+            <tr><td>Preload</td><td>Deterministic</td><td>AppsFlyer</td><td>Android: the app arrives already on the device</td></tr>
+            <tr><td>SKAdNetwork (SKAN)</td><td>Deterministic</td><td>Apple</td><td>iOS: session 4 covers it</td></tr>
+            <tr><td>Apple Search Ads</td><td>Deterministic</td><td>Apple</td><td>iOS</td></tr>
+            <tr><td>Deep link</td><td>Deterministic</td><td>AppsFlyer</td><td>Re-engagements only, never installs</td></tr>
+          </tbody>
+        </table>
+        <p>The priority rule is one sentence: "AppsFlyer prioritizes clicks over impressions, and deterministic over probabilistic methods." Deterministic means an exact match on something concrete. Probabilistic means a statistical estimate, used when nothing exact is available.</p>
+        <p>Each platform has a main route. On Android the article says of the install referrer: "This is the primary method for Android attribution." On iPhone, device ID matching "is the primary attribution method on iOS, but requires ATT consent". Hold on to that second half. When someone declines Apple's tracking prompt, the main iOS route closes for that device, and session 4 is about what is left.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why the big networks are different<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Most ad networks send AppsFlyer every click through an attribution link, so AppsFlyer holds the touch before the install happens. A few large networks do not hand over their clicks. AppsFlyer calls them self-reporting networks, SRNs, and names Meta ads, Snapchat and Google Ads as examples. For these the direction is reversed. On the first launch AppsFlyer checks whether traffic is expected from any SRN and then, in the article's words, "queries the relevant SRNs using the unique device ID of the new install". The network answers whether it touched that device, and AppsFlyer attributes on the answer.</p>
+        <p>Two things follow for a leader. There is no link click to inspect for these sources, so their window is a setting on the integration and not a parameter on a link. And the network answers from its own records, kept under its own default window, which is why Part 2 has a separate table for them. In Kettle's constructed rows the SRN-style sources are <code>Facebook Ads</code> and <code>Apple Search Ads</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The display network that was always there first.</strong> A constructed composite: a team runs a display network alongside paid search and judges each on the network's own report. The display network shows a strong month, because its report counts every install that followed one of its ads. When the data team lines the touches up per install, each of those installs also had a search click a day later. Under a last-click rule with clicks ahead of impressions, the search click gets every one of them. Nobody lied. The display report answered 'did we show an ad first?' and the budget question was 'who gets the install?'.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers lookback windows, their defaults and the lever</span>
+      <h2>How long a touch stays eligible</h2>
+      <span class="tag concept">7 min live</span>
+    </div>
+    <p class="lede">A click cannot stay eligible for ever, or the first ad anyone ever tapped would own them for life. The lookback window is the time limit: the longest gap allowed between a touch and the install it wants credit for. The lookback article is blunt about what happens beyond it. An install that arrives after the window has closed is treated as organic. So the window is also the line between your paid pile and your organic pile, and that line is a setting.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline ending at an install. A 7-day click window stretches back from the install. One click 3 days back is inside the window and is eligible. One click 12 days back is outside the window and is not eligible, so the install can turn organic. A much shorter 24-hour view-through window sits beside the install for impressions, which are only credited when no click qualifies.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="24" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a2bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a2bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a2bH" x="40" y="26">LOOKING BACK FROM THE INSTALL: WHICH TOUCHES ARE STILL ELIGIBLE?</text>
+
+        <g filter="url(#a2bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="410" y="96" width="350" height="30" rx="6" fill="#DCE9FF"/>
+          <path d="M410 126 L410 150"/>
+          <path d="M760 126 L760 141"/>
+          <path d="M60 150 L822 150" marker-end="url(#a2bAr)"/>
+          <circle cx="160" cy="150" r="9" fill="#FF6E6E"/>
+          <circle cx="580" cy="150" r="9" fill="#FFFFFF"/>
+          <circle cx="760" cy="150" r="9" fill="#3A86FF"/>
+          <rect x="710" y="176" width="50" height="24" rx="5" fill="#A9C8FF"/>
+          <rect x="40" y="262" width="250" height="48" rx="10" transform="rotate(-0.4 165 286)" fill="#FF6E6E"/>
+          <rect x="315" y="262" width="250" height="48" rx="10" transform="rotate(0.4 440 286)" fill="#DCE9FF"/>
+          <rect x="590" y="262" width="250" height="48" rx="10" transform="rotate(-0.3 715 286)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a2bL" x="760" y="84" text-anchor="middle">Install (first launch)</text>
+        <text class="a2bH" x="585" y="116" text-anchor="middle">CLICK WINDOW: 7 DAYS</text>
+        <text class="a2bL" x="160" y="112" text-anchor="middle">Click 12 days back</text>
+        <text class="a2bS" x="160" y="128" text-anchor="middle">outside the 7-day window</text>
+        <text class="a2bS" x="410" y="168" text-anchor="middle">7 days back</text>
+        <text class="a2bL" x="580" y="176" text-anchor="middle">Click 3 days back</text>
+        <text class="a2bS" x="580" y="191" text-anchor="middle">inside the window</text>
+        <text class="a2bA" x="760" y="220" text-anchor="end">VIEW-THROUGH WINDOW: 24 HOURS</text>
+        <text class="a2bA" x="40" y="250">WHAT THE RULE DOES WITH EACH TOUCH</text>
+        <text class="a2bL" x="56" y="283">12-day-old click: not eligible</text>
+        <text class="a2bL" x="56" y="299">the install can turn organic</text>
+        <text class="a2bL" x="331" y="283">3-day-old click: eligible</text>
+        <text class="a2bS" x="331" y="299">last click inside the window wins</text>
+        <text class="a2bL" x="606" y="283">impression: 24 hours only</text>
+        <text class="a2bS" x="606" y="299">and only when no click qualifies</text>
+        <text class="a2bN" x="40" y="334">Open the click window to 30 days and the coral click becomes eligible. Same person, same install, new owner.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the window decides which touches may compete; widen it and old clicks come back into play</figcaption>
+    </figure>
+
+    <p>Drag the window and watch the same 1,630 constructed installs change hands.</p>
+    <div id="af-window-mini"></div>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Defaults, and who can change them<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Click-through.</strong> The default is 7 days and the range is 1 to 30 days. The attribution model article gives the reason for the default in one line: "A seven-day click lookback window is regarded as the industry standard." Probabilistic matches are the exception: their window is adaptive, up to 24 hours, and ignores the duration set on a link.</p>
+        <p><strong>View-through.</strong> The default is 1 day. The two articles do not agree on the range: the attribution model article gives 0-24 hours and the lookback article gives 1-24 hours. Read that as 'a day at most' and ask your own account team which floor applies before anyone promises a zero.</p>
+        <p><strong>Who can change them, as shown in the official docs.</strong> For a network that works through attribution links, the window travels on the link itself in two parameters, <code>af_click_lookback</code> and <code>af_viewthrough_lookback</code>, so whoever builds the link sets the window. A link with no window parameter falls back to the defaults. For a self-reporting network there is no link, so the window is a pair of sliders on that network's integration. The documented SRN defaults are not all 7 days:</p>
+        <table class="clean">
+          <thead><tr><th>Self-reporting network</th><th>Default click-through window (days)</th><th>Default view-through window (hours)</th></tr></thead>
+          <tbody>
+            <tr><td>Google</td><td>30</td><td>24</td></tr>
+            <tr><td>Meta ads</td><td>7</td><td>24</td></tr>
+            <tr><td>Snapchat</td><td>28</td><td>24</td></tr>
+            <tr><td>X Ads</td><td>14</td><td>24</td></tr>
+            <tr><td>Apple Search Ads</td><td>30</td><td>24</td></tr>
+            <tr><td>Oath</td><td>7</td><td>24</td></tr>
+          </tbody>
+        </table>
+        <p>AppsFlyer's advice on these is the sentence to bring to the account manager's call: "Each SRN has its own default lookback. We recommend matching the lookback window value in AppsFlyer with the SRN's value to minimize discrepancies." So 'everyone does 30 days' is true for some networks and false for others. The right window for a source is the one in your agreement with that source, matched on both sides.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the lever shows on Kettle's rows<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The lever above re-runs attribution on Kettle &amp; Co's constructed rows in your browser. It is modelled, and simpler than the real product: one click window for every source, the last click inside the window wins, otherwise the last impression inside 24 hours if view-through is on, otherwise organic. The total never moves. It is 1,630 installs at every setting.</p>
+        <table class="clean">
+          <thead><tr><th>Setting</th><th>Organic share</th><th>What moved</th></tr></thead>
+          <tbody>
+            <tr><td>Click window 1 day</td><td>34.8%</td><td><code>steepmedia_int</code> keeps 69 installs</td></tr>
+            <tr><td>Click window 7 days (default)</td><td>16.6%</td><td><code>steepmedia_int</code> has 280</td></tr>
+            <tr><td>Click window 30 days</td><td>13.8%</td><td><code>steepmedia_int</code> has 307</td></tr>
+            <tr><td>7 days, view-through off</td><td>20.2%</td><td><code>Facebook Ads</code> has 490 instead of 550</td></tr>
+          </tbody>
+        </table>
+        <p>Read the table as the answer to the opening call. Going from 7 days to 30 hands more installs to the network that asked for it and shrinks organic, with no new users. Going down to 1 day does the opposite and more than doubles the organic share. Switching view-through off only touches the source that was winning installs on impressions.</p>
+        <p>Two sources are worth a second look. <code>brewreach_int</code> stays at 180 installs at every setting, because its clicks land so close to the install that no window is short enough to exclude them. <code>steepmedia_int</code> grows every time the window opens, which means much of its credit comes from clicks that are days old. Neither pattern is proof of anything on its own. Session 5 explains why a source that grows with the window deserves a harder look.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two teams, one network, two numbers.</strong> A constructed composite: the growth team reads installs for a network in the network's own dashboard, which counts on a 28-day click window. The data team reads the same network in AppsFlyer, where its window was left at 7 days. The growth team's number is higher every single week, and every week somebody asks which one is wrong. Neither is. They are two windows laid over the same people. The meeting ends the day both numbers are printed with their window beside them.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers re-attribution, retargeting and double attribution</span>
+      <h2>When the same person comes back</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">People delete apps and reinstall them: a new phone, a full disk, a change of heart. If every reinstall counted as a new install, your install count would rise with churn and a network could be paid twice for one person. AppsFlyer's guard is the re-attribution window. It starts at the first install and, by default, lasts 90 days. A reinstall inside it, in the article's words, "is NOT attributed - it doesn't appear on the dashboard, nor on the data". The one exception is a reinstall that follows a retargeting campaign, which is recorded as a re-attribution.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 334" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two timelines inside a 90-day re-attribution window that starts at the first install. In row A the user installs, uninstalls and reinstalls on day 20 with no retargeting click: this is not a new install and no install postback is sent. A reinstall after day 90 would be a new install again. In row B the user installs, uninstalls, clicks a retargeting ad and then reinstalls: this is a re-attribution credited to the retargeting source.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="33" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a2cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a2cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a2cH" x="40" y="26">TWO REINSTALLS INSIDE THE 90-DAY RE-ATTRIBUTION WINDOW</text>
+
+        <g filter="url(#a2cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="105" y="98" width="615" height="24" rx="6" fill="#EEF4FF"/>
+          <path d="M720 110 L822 110" marker-end="url(#a2cAr)"/>
+          <circle cx="120" cy="110" r="9" fill="#3A86FF"/>
+          <circle cx="300" cy="110" r="9" fill="#FFFFFF"/>
+          <circle cx="480" cy="110" r="9" fill="#FF6E6E"/>
+          <circle cx="780" cy="110" r="9" fill="#FFFFFF"/>
+          <rect x="105" y="224" width="615" height="24" rx="6" fill="#EEF4FF"/>
+          <path d="M720 236 L822 236" marker-end="url(#a2cAr)"/>
+          <circle cx="120" cy="236" r="9" fill="#3A86FF"/>
+          <circle cx="300" cy="236" r="9" fill="#FFFFFF"/>
+          <circle cx="420" cy="236" r="9" fill="#FFFFFF"/>
+          <circle cx="590" cy="236" r="9" fill="#A9C8FF"/>
+        </g>
+
+        <text class="a2cA" x="40" y="56">A. UNINSTALL, THEN REINSTALL WITH NO RETARGETING CLICK</text>
+        <text class="a2cS" x="412" y="86" text-anchor="middle">re-attribution window: 90 days by default, starting at the first install</text>
+        <text class="a2cL" x="120" y="144" text-anchor="middle">Install</text>
+        <text class="a2cS" x="120" y="159" text-anchor="middle">day 0</text>
+        <text class="a2cL" x="300" y="144" text-anchor="middle">Uninstall</text>
+        <text class="a2cS" x="300" y="159" text-anchor="middle">day 12</text>
+        <text class="a2cL" x="480" y="144" text-anchor="middle">Reinstall, day 20</text>
+        <text class="a2cS" x="480" y="159" text-anchor="middle">NOT a new install, no postback</text>
+        <text class="a2cL" x="780" y="144" text-anchor="middle">After day 90</text>
+        <text class="a2cS" x="780" y="159" text-anchor="middle">a new install again</text>
+        <text class="a2cA" x="40" y="196">B. UNINSTALL, RETARGETING CLICK, THEN REINSTALL</text>
+        <text class="a2cS" x="412" y="214" text-anchor="middle">the same window, the same first install</text>
+        <text class="a2cL" x="120" y="270" text-anchor="middle">Install</text>
+        <text class="a2cS" x="120" y="285" text-anchor="middle">day 0</text>
+        <text class="a2cL" x="300" y="270" text-anchor="middle">Uninstall</text>
+        <text class="a2cS" x="300" y="285" text-anchor="middle">day 12</text>
+        <text class="a2cL" x="420" y="270" text-anchor="middle">Retargeting click</text>
+        <text class="a2cS" x="420" y="285" text-anchor="middle">day 18</text>
+        <text class="a2cL" x="590" y="270" text-anchor="middle">Re-attribution</text>
+        <text class="a2cS" x="590" y="285" text-anchor="middle">credited to retargeting</text>
+        <text class="a2cN" x="40" y="316">Row A is the coral case: a real user, a real reinstall, and no new install recorded for it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - inside the window a plain reinstall is nobody's new install; only a retargeting touch turns it into a re-attribution</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The re-attribution window<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The setting, as shown in the official docs: the re-attribution window is set on the App Settings page, defaults to 90 days and has a range of 1 to 24 months. Kettle &amp; Co leaves it at the default.</p>
+        <p>Three outcomes are worth knowing by heart.</p>
+        <table class="clean">
+          <thead><tr><th>What the user does</th><th>What AppsFlyer records</th></tr></thead>
+          <tbody>
+            <tr><td>Uninstalls, then reinstalls inside the window</td><td>No new install. "NO install postback is sent" to any media source.</td></tr>
+            <tr><td>Uninstalls, engages with a retargeting campaign, then reinstalls inside the window</td><td>A re-attribution, credited to the retargeting media source.</td></tr>
+            <tr><td>Uninstalls, then reinstalls after the window has ended</td><td>A new install, attributed like any first install, and a new window begins.</td></tr>
+          </tbody>
+        </table>
+        <p>One more case catches teams out. When an iPhone app is restored from an iCloud backup, the article says AppsFlyer counts it as neither a new install nor a reinstall, whatever the window is. A wave of people moving to a new phone is therefore not a wave of installs.</p>
+        <p>The store does not share this rule. A store console counts every download, so reinstalls inside the window are one of the documented reasons the store's number is higher than AppsFlyer's. Session 5 puts a number on it for Kettle.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Retargeting: re-engagement and re-attribution<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Retargeting campaigns talk to people who already installed. The retargeting attribution guide splits what they can earn into two conversion types, and the split is simply whether the app is still on the phone.</p>
+        <table class="clean">
+          <thead><tr><th>Conversion type</th><th>The app is</th><th>What is credited</th></tr></thead>
+          <tbody>
+            <tr><td>Re-engagement</td><td>Still on the device</td><td>"the media source motivating the user to open the app is credited with a re-engagement."</td></tr>
+            <tr><td>Re-attribution</td><td>Uninstalled, then reinstalled inside the re-attribution window</td><td>The retargeting media source is credited with the re-attribution.</td></tr>
+          </tbody>
+        </table>
+        <p>A re-engagement opens its own clock, the re-engagement window. The guide gives a default of 30 days and writes the range as "Range: 1-23 hour/1-90 days/lifetime". The window starts the first time the user opens the app after engaging with the retargeting ad, and it can be set on the link with the parameter <code>af_reengagement_window</code>.</p>
+        <p>Here is the part that surprises finance. While that window is open, in-app events are double attributed. The guide says of such an event: "This means it's attributed to both the retargeting media source and to the original UA media source, if known." The retargeting campaign is the primary attribution and the original user acquisition campaign is the non-primary one. In raw data the guide shows the columns as <code>Is retargeting</code> and <code>Is primary attribution</code>, and names the field <code>retargeting_conversion_type</code>. One purchase can therefore sit in two reports. Add the two reports together and you count the same pounds twice.</p>
+        <p>Two limits to be honest about. The guide read does not say whether retargeting needs a particular plan. And changing the re-engagement window only affects what happens next: "It has no impact on existing re-engagements."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The win-back campaign with brand new users.</strong> A constructed composite: an agency runs a win-back campaign aimed at people who deleted a shopping app, and its monthly slide reports the result under the heading new installs. The client's acquisition numbers in AppsFlyer do not move at all, and a tense email follows. Both sides were reading correctly. Those returns were re-attributions, which live in the retargeting view and never in the user acquisition view. The campaign may well have worked. It brought people back; it did not find new ones, and the slide should have said so.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The attribution settings sheet</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One page that answers 'what are our windows?' without anyone opening a settings screen. One row per media source, four columns, plus two lines underneath. You fill it for Kettle &amp; Co first, using the documented defaults, then for your own sources with 'ask' wherever you do not know. Nobody needs an AppsFlyer login. One honest note before you start: the sheet records a window per source, as a real account has, while the lever in Part 2 is a simplified model with one window for every source.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The attribution settings sheet for Kettle and Co, constructed. Facebook Ads: click window 7 days, view-through 24 hours, set on the integration sliders, matches the Meta ads default of 7. Apple Search Ads: 30 days, 24 hours, integration sliders, matches the default of 30. steepmedia_int and brewreach_int: 7 days and 24 hours, set by link parameters, whether they match the network's own window is still to be asked. Email and teabox_qr: owned links, 7 days, no view-through, set on the OneLink link, no network to match. Re-attribution window 90 days, the default.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="42" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a2dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a2dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a2dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a2dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a2dM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="a2dH" x="40" y="26">THE ATTRIBUTION SETTINGS SHEET, KETTLE &amp; CO (CONSTRUCTED)</text>
+
+        <g filter="url(#a2dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="72" width="800" height="34" rx="8" transform="rotate(-0.15 440 89)" fill="#DCE9FF"/>
+          <rect x="40" y="114" width="800" height="34" rx="8" transform="rotate(0.15 440 131)" fill="#DCE9FF"/>
+          <rect x="40" y="156" width="800" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="40" y="198" width="800" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="40" y="240" width="800" height="34" rx="8" transform="rotate(-0.15 440 257)" fill="#FFFFFF"/>
+          <rect x="40" y="282" width="800" height="34" rx="8" transform="rotate(0.15 440 299)" fill="#FFFFFF"/>
+          <rect x="690" y="161" width="142" height="24" rx="6" fill="#FF6E6E"/>
+          <rect x="690" y="203" width="142" height="24" rx="6" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a2dA" x="56" y="60">MEDIA SOURCE</text>
+        <text class="a2dA" x="216" y="60">CLICK WINDOW</text>
+        <text class="a2dA" x="336" y="60">VIEW-THROUGH</text>
+        <text class="a2dA" x="466" y="60">WHO SETS IT</text>
+        <text class="a2dA" x="700" y="60">MATCHES NETWORK?</text>
+        <text class="a2dL" x="56" y="94">Facebook Ads</text>
+        <text class="a2dL" x="216" y="94">7 days</text>
+        <text class="a2dS" x="336" y="94">24 hours</text>
+        <text class="a2dS" x="466" y="94">sliders on the integration (SRN)</text>
+        <text class="a2dL" x="700" y="94">yes: default 7</text>
+        <text class="a2dL" x="56" y="136">Apple Search Ads</text>
+        <text class="a2dL" x="216" y="136">30 days</text>
+        <text class="a2dS" x="336" y="136">24 hours</text>
+        <text class="a2dS" x="466" y="136">sliders on the integration (SRN)</text>
+        <text class="a2dL" x="700" y="136">yes: default 30</text>
+        <text class="a2dM" x="56" y="178">steepmedia_int</text>
+        <text class="a2dL" x="216" y="178">7 days</text>
+        <text class="a2dS" x="336" y="178">24 hours</text>
+        <text class="a2dS" x="466" y="178">two parameters on the link</text>
+        <text class="a2dL" x="700" y="178">ask the network</text>
+        <text class="a2dM" x="56" y="220">brewreach_int</text>
+        <text class="a2dL" x="216" y="220">7 days</text>
+        <text class="a2dS" x="336" y="220">24 hours</text>
+        <text class="a2dS" x="466" y="220">two parameters on the link</text>
+        <text class="a2dL" x="700" y="220">ask the network</text>
+        <text class="a2dL" x="56" y="262">Email</text>
+        <text class="a2dL" x="216" y="262">7 days</text>
+        <text class="a2dS" x="336" y="262">none: a link</text>
+        <text class="a2dS" x="466" y="262">the OneLink link, marketing lead</text>
+        <text class="a2dS" x="700" y="262">owned, no network</text>
+        <text class="a2dM" x="56" y="304">teabox_qr</text>
+        <text class="a2dL" x="216" y="304">7 days</text>
+        <text class="a2dS" x="336" y="304">none: a link</text>
+        <text class="a2dS" x="466" y="304">the OneLink link, marketing lead</text>
+        <text class="a2dS" x="700" y="304">owned, no network</text>
+        <text class="a2dL" x="40" y="340">Re-attribution window: 90 days, the documented default, set once for the whole app.</text>
+        <text class="a2dN" x="40" y="362">The two coral cells are the open questions: nobody at Kettle has asked those networks which window they report on.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - constructed for Kettle &amp; Co; the windows are the documented defaults and the coral cells are what is still unknown</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List every media source, one per row.</strong> Paid and owned, large and small. Mark the self-reporting networks, because their windows live in a different place.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's source list (constructed)</span>Facebook Ads       self-reporting network
+Apple Search Ads   self-reporting network, iOS only
+steepmedia_int     ad network, works through attribution links
+brewreach_int      ad network, works through attribution links
+Email              owned, through a OneLink link
+teabox_qr          owned, the QR code on the insert in every tea tin</div>
+      </div>
+      <div class="step">
+        <p><strong>Write each window: click, then view-through.</strong> If nobody has ever changed a window, write the documented default and the word 'default' beside it. Then write what the network itself reports on, or 'ask'.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's windows (constructed; documented defaults)</span>Facebook Ads       click 7 days    view-through 24 hours   network's own default: 7 days
+Apple Search Ads   click 30 days   view-through 24 hours   network's own default: 30 days
+steepmedia_int     click 7 days    view-through 24 hours   network's own window: ask
+brewreach_int      click 7 days    view-through 24 hours   network's own window: ask
+Email              click 7 days    no view-through (a link, not an ad that is shown)
+teabox_qr          click 7 days    no view-through (a link, not an ad that is shown)</div>
+      </div>
+      <div class="step">
+        <p><strong>Mark who can change each one, and where.</strong> You are not clicking anything. You are writing down, from the official docs, where the setting lives, so that a change always has a name against it.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (Set up lookback windows)</span>Self-reporting networks
+  Collaborate &gt; Partner Marketplace, select the SRN, Integration tab,
+  sliders for Click-through attribution and View-through attribution
+
+Networks that use attribution links
+  Collaborate &gt; Active Integrations, select a partner, Attribution link tab,
+  sliders for Click-through attribution (af_click_lookback parameter)
+  and View-through attribution (af_viewthrough_lookback parameter)
+
+At Kettle &amp; Co: the marketing lead changes them, nobody else</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the re-attribution window under the table.</strong> It is one setting for the whole app, not one per source, so it gets its own line.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's line (constructed setting; documented default)</span>Re-attribution window   90 days (default; range 1 to 24 months; set on the App Settings page)
+Meaning                 a reinstall inside 90 days of the first install is not a new install,
+                        unless it follows a retargeting campaign</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the one-line rule for changing a window.</strong> Who approves it, and what gets re-read afterwards. This is the line that turns the account manager's suggestion into a decision instead of a favour.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's rule</span>A window changes only when the marketing lead approves it in writing, with the
+finance partner copied. The date goes on this sheet. The data team re-reads organic
+share and installs by media source for the four weeks after, and labels every
+comparison across the change date as 'different windows'.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The settings note that answers nothing</span>Windows: default
+(no source, no value, no owner, no date, nothing about the network's own window)</div>
+
+    <div class="callout tip">
+      <p><strong>Change a window and the history does not change with it. Note the date.</strong> The re-attribution article says installs are judged against the setting in force at the moment of install, and the retargeting guide says the same of its own window. The lookback article read does not say what happens to past installs when a click window changes, so assume the same and never compare a month before the change with a month after it as if nothing happened. A dated line on the sheet is the cheapest protection you will ever buy.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the sheet for your own sources.</strong> Every media source you ran last month, with its click and view-through window. Write 'ask' and a name wherever you are guessing.</li>
+      <li><strong>Find one mismatch.</strong> Pick your largest self-reporting network and compare its window in AppsFlyer with the window the network reports on. If they differ, you have found a standing discrepancy before session 5 goes looking for them.</li>
+      <li><strong>Ask about your re-attribution window.</strong> Is it still the 90-day default, and does anyone remember choosing it? Write the answer under your table.</li>
+      <li><strong>Move the lever three times.</strong> Set it to 1 day, 7 days and 30 days and write one sentence on which Kettle source gains most as the window opens. Bring the sentence to session 5.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · On the same morning a person clicks one network's ad at 09:00 and is shown another network's ad at 10:00 without clicking it. They install at 11:00. Who gets the install?</p>
+      <button class="qopt" type="button">A · The impression, because it is the most recent touch</button>
+      <button class="qopt" type="button">B · The click, because clicks are prioritised over impressions</button>
+      <button class="qopt" type="button">C · Both networks, half an install each</button>
+      <button class="qopt" type="button">D · Neither: two competing touches make the install organic</button>
+      <p class="qwhy">"In cases where both a click and an impression occur, the click always prevails". Recency only decides between touches of the same kind, and only one media source is ever credited per install.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · On Kettle &amp; Co's constructed rows, the click window on the lever goes from 7 days to 1 day. What happens to organic share?</p>
+      <button class="qopt" type="button">A · It falls from 16.6% to 13.8%, because fewer clicks qualify</button>
+      <button class="qopt" type="button">B · It stays at 16.6%: the window only affects view-through</button>
+      <button class="qopt" type="button">C · It falls, and total installs fall with it</button>
+      <button class="qopt" type="button">D · It rises from 16.6% to 34.8%: the same installs, with less of them credited to a source</button>
+      <p class="qwhy">A shorter window makes older clicks ineligible, and an install with no eligible touch is organic. The total stays at 1,630. Nothing happened to the users; the credit moved. 13.8% is what the 30-day setting gives.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A user installs, deletes the app and reinstalls it 20 days after the first install, with no retargeting click in between. The re-attribution window is the default. What does AppsFlyer record?</p>
+      <button class="qopt" type="button">A · No new install: the reinstall is inside the 90-day window</button>
+      <button class="qopt" type="button">B · A new organic install, because there was no click</button>
+      <button class="qopt" type="button">C · A new install credited to the original media source</button>
+      <button class="qopt" type="button">D · A re-attribution credited to the original media source</button>
+      <p class="qwhy">Inside the window a reinstall "is NOT attributed - it doesn't appear on the dashboard, nor on the data". It would only become a re-attribution if the user had engaged with a retargeting campaign first.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The seven attribution methods, the priority rule, primary method per platform, self-reporting networks</span><span class="note">AppsFlyer attribution model, support.appsflyer.com article 207447053, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Click and view-through windows, the two link parameters, SRN default windows</span><span class="note">Set up lookback windows, support.appsflyer.com article 208338403, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The 90-day default, reinstalls inside the window, re-attribution, iCloud restore</span><span class="note">Set up re-attribution window, support.appsflyer.com article 115002587066, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Last click; one media source per install</span><span class="note">About organic and non-organic installs, support.appsflyer.com article 115005995229, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Re-engagement and re-attribution, the re-engagement window, double attribution</span><span class="note">Retargeting attribution guide, support.appsflyer.com article 207033786, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The window lever and every Kettle &amp; Co number</span><span class="note">Modelled on constructed rows: one window for every source, last click inside it, else last impression inside 24 hours, else organic</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co's settings sheet and the three real-world stories</span><span class="note">Constructed: a fictional tea brand on documented defaults, and composites of common patterns</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Markov, Shapley and media mix models</span><span class="note">Not taught here; they belong to <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution</a></span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Who wins</b><span>Clicks over impressions, deterministic over probabilistic, last click among clicks. One source per install.</span></div>
+      <div class="cheat-item"><b>Click window</b><span>Default 7 days, range 1 to 30. After it closes, the install is organic.</span></div>
+      <div class="cheat-item"><b>View-through window</b><span>Default 1 day, 24 hours at most. Only counts when no click qualifies.</span></div>
+      <div class="cheat-item"><b>Self-reporting networks</b><span>Own default windows: Meta ads 7 days, Google and Apple Search Ads 30. Match both sides.</span></div>
+      <div class="cheat-item"><b>Re-attribution window</b><span>Default 90 days. A reinstall inside it is not a new install unless retargeting brought it back.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co lever (constructed)</b><span>Organic share 34.8% at 1 day, 16.6% at 7, 13.8% at 30. Always 1,630 installs.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Session 3, The event and revenue contract. An install is only the door. What the app tells AppsFlyer afterwards, which event names, which revenue field, which currency, which user ID, decides whether any revenue number downstream can be trusted. You will leave with the short list of things a leader is entitled to demand from the app team.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 2 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-what-a-measurement-partner-does.html">← Previous: What a measurement partner does</a> &nbsp;·&nbsp; <a href="a3-the-event-and-revenue-contract.html">Next: The event and revenue contract →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/appsflyer-bench-data.js?v=1"></script>
+<script src="../assets/appsflyer-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

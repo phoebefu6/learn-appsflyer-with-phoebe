@@ -1,0 +1,20 @@
+# b4 - a 6-bit conversion value schema, encoded and decoded; python 3.11.11
+
+-- 1. Four Kettle & Co users (constructed)
+opened the app, nothing else                                         -> value  0 = binary 000000
+registered, no purchase                                              -> value  8 = binary 001000
+registered, bought an 18.00 basket                                   -> value 11 = binary 001011
+registered, started a trial, subscribed at 14.00 and bought 24.00    -> value 61 = binary 111101
+
+-- 2. Decoding what a postback can say
+value  0 = 000000 -> {'revenue': 'no revenue', 'registered': False, 'trial': False, 'subscribed': False}
+value  8 = 001000 -> {'revenue': 'no revenue', 'registered': True, 'trial': False, 'subscribed': False}
+value 11 = 001011 -> {'revenue': '10 to under 20', 'registered': True, 'trial': False, 'subscribed': False}
+value 61 = 111101 -> {'revenue': '35 to under 60', 'registered': True, 'trial': True, 'subscribed': True}
+value 63 = 111111 -> {'revenue': '100 or more', 'registered': True, 'trial': True, 'subscribed': True}
+
+-- 3. What the schema cannot say
+distinct values available: 64
+revenue 20.00 and revenue 34.99 both land in bucket 4 and 4: the postback cannot tell them apart
+no user id, no order id, no timestamp of the purchase: the value is all there is
+round trip over all 64 values: ok

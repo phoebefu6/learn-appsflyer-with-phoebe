@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 5 of 6. Can I trust this number: the store gap split into its documented causes, why an ad network and an analytics tool report a different count for the same install, the two click-to-install shapes that suggest fraud, and a five-question trust checklist.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Can I trust this number - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 5 of 6. Three gaps, two fraud shapes and five questions to ask before an install number or a ROAS goes on a slide.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a5-can-i-trust-this-number.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can I trust this number - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 5 of 6. The store gap, the network gap, two fraud shapes and a trust checklist.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 5 · Can I trust this number - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 5 of 6</div>
+    <h1>Can I <span class="accent">trust</span> this number</h1>
+    <p class="sub">Every install number has a neighbour that disagrees with it. The store console is higher. The ad network is higher still. The analytics tool has a third opinion. Most of those gaps are documented, boring and explainable line by line. A few are not gaps at all but claims: installs a source was credited for and did not earn. Tonight we split the first kind into named causes, learn to recognise the two shapes of the second kind, and leave with five questions to ask before any number goes on a slide.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Three gaps and two fraud shapes</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the trust checklist</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Back to the 226. Kettle &amp; Co, the constructed direct-to-consumer tea brand we have followed since session 1, has two numbers for the same eight weeks: the store consoles say 1,856 downloads and AppsFlyer says 1,630 installs. Session 1 said the gap is expected and left it there. Tonight it gets split into named causes until nothing is left over. Then comes the harder question, the one the finance partner is really asking: of the 1,630 installs, how many did the credited source really earn?</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A five-question trust checklist, filled once with Kettle &amp; Co's constructed answers and once for a number of your own. Plus two pictures you will not forget: the long flat tail of click flooding and the first-seconds spike of install hijacking. You will not be able to prove fraud from a slide. You will know which question to ask, and of whom.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the store gap and its documented causes</span>
+      <h2>The 226, one cause at a time</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's article on app store discrepancies opens by admitting that the gap runs both ways: "in some instances, the app store records more installs than AppsFlyer. In other instances, AppsFlyer records more". It then lists the causes in two tables, one for each direction. A leader does not need to memorise the tables. A leader needs to know they exist, so that "the numbers do not match" becomes a list to work through and stops being an accusation.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A waterfall for Kettle and Co, constructed rows. Store downloads 1,856, of which Google Play 878 and App Store 978. Minus 207 downloads never opened or not yet opened. Minus 62 reinstalls inside the 90-day re-attribution window. Plus 2 downloaded before the window and first opened inside it. Plus 41 Android installs from outside the store. Result: 1,630 AppsFlyer installs. The gap of 226 is fully explained.">
+        <defs>
+          <filter id="a5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="51" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a5aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a5aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a5aV { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a5aC { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #A3222A; }
+          .a5aW { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a5aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a5aH" x="40" y="26">FROM 1,856 STORE DOWNLOADS TO 1,630 APPSFLYER INSTALLS, KETTLE &amp; CO (CONSTRUCTED)</text>
+
+        <g filter="url(#a5aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="230" y="58" width="570" height="30" rx="6" fill="#DCE9FF"/>
+          <path d="M800 90 L800 104" stroke-dasharray="3 4"/>
+          <rect x="736" y="106" width="64" height="30" rx="4" fill="#FF6E6E"/>
+          <path d="M736 138 L736 152" stroke-dasharray="3 4"/>
+          <rect x="717" y="154" width="19" height="30" rx="3" fill="#FFFFFF"/>
+          <path d="M717 186 L717 200" stroke-dasharray="3 4"/>
+          <rect x="717" y="202" width="4" height="30" rx="1" fill="#3A86FF"/>
+          <path d="M721 234 L721 248" stroke-dasharray="3 4"/>
+          <rect x="721" y="250" width="13" height="30" rx="3" fill="#3A86FF"/>
+          <path d="M734 282 L734 296" stroke-dasharray="3 4"/>
+          <rect x="230" y="298" width="504" height="30" rx="6" fill="#1757C2"/>
+        </g>
+
+        <text class="a5aA" x="40" y="46">WHAT IS BEING COUNTED</text>
+        <text class="a5aA" x="812" y="46">ROWS</text>
+        <text class="a5aL" x="40" y="71">Store downloads</text>
+        <text class="a5aS" x="40" y="85">counted at the download</text>
+        <text class="a5aL" x="246" y="78">Google Play 878 + App Store 978</text>
+        <text class="a5aV" x="812" y="79">1,856</text>
+        <text class="a5aL" x="40" y="119">Downloads never opened, or not yet opened when the extract ended</text>
+        <text class="a5aS" x="40" y="133">the store counts the download; AppsFlyer waits for the first launch</text>
+        <text class="a5aC" x="812" y="127">-207</text>
+        <text class="a5aL" x="40" y="167">Reinstalls inside the 90-day re-attribution window</text>
+        <text class="a5aS" x="40" y="181">a download for the store; not a new install for AppsFlyer</text>
+        <text class="a5aV" x="812" y="175">-62</text>
+        <text class="a5aL" x="40" y="215">Downloaded before the window, first opened inside it</text>
+        <text class="a5aS" x="40" y="229">the store dates the download; AppsFlyer dates the first launch</text>
+        <text class="a5aV" x="812" y="223">+2</text>
+        <text class="a5aL" x="40" y="263">Android installs from outside the store</text>
+        <text class="a5aS" x="40" y="277">Google Play never sees them; AppsFlyer counts them</text>
+        <text class="a5aV" x="812" y="271">+41</text>
+        <text class="a5aL" x="40" y="311">AppsFlyer installs</text>
+        <text class="a5aS" x="40" y="325">one row per first launch</text>
+        <text class="a5aW" x="246" y="318">counted at the first launch, one media source or organic</text>
+        <text class="a5aV" x="812" y="319">1,630</text>
+        <text class="a5aN" x="40" y="356">Constructed rows. 1,856 - 207 - 62 + 2 + 41 = 1,630: every one of the 226 has a documented cause.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the coral block is most of the gap: people who downloaded and have not opened the app</figcaption>
+    </figure>
+
+    <p>Tick the causes and watch the gap close.</p>
+    <div id="af-gap-mini"></div>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Four documented causes<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The article's first table is headed by the direction most teams meet first: the store shows more. Each row sets the store's rule beside AppsFlyer's, and they are worth reading side by side because neither is wrong.</p>
+        <table class="clean">
+          <thead><tr><th>Cause</th><th>The store</th><th>AppsFlyer</th></tr></thead>
+          <tbody>
+            <tr><td>Install definition</td><td>"App stores record installs after the user downloads and installs the app, whether the user later launches the app or not."</td><td>"AppsFlyer records new installs only after the first launch."</td></tr>
+            <tr><td>Record date</td><td>"App stores record the date of the download as the day of install."</td><td>"AppsFlyer records the date of the first launch as the day of install."</td></tr>
+            <tr><td>Time zone</td><td>"Data displays according to the local time zone of the advertiser."</td><td>"By default, data displays using UTC±00:00 time zone."</td></tr>
+            <tr><td>Reinstall inside the re-attribution window</td><td>Counted again: a second download.</td><td>"the user is not considered as new in AppsFlyer when re-installing"</td></tr>
+          </tbody>
+        </table>
+        <p>The second table runs the other way, and one of its rows matters to Kettle: out-of-store installs. "Google Play does not record these installs." and "AppsFlyer counts these installs." That is the plus 41 in the figure.</p>
+        <p><strong>The benchmark to carry.</strong> For the first row the article offers a rule of thumb, "About 90% of mobile app downloads result in at least one launch", and immediately qualifies it: "this can vary significantly in different geos and verticals". In Kettle's constructed rows, 88.8% of downloads were opened inside the window, and 207 of the 226 are downloads never opened or not yet opened. The gap is 12.2% of store downloads. The article gives no acceptable percentage, so do not invent one for your board: the right test is whether the causes add up, not whether the gap is under a magic line.</p>
+        <p>For the record-date row the article's own tip is the cheapest fix available: "use longer periods of time as your queried date range to minimize this discrepancy". Day by day the two tools disagree at the edges. Over eight weeks most of that washes out, which is why only 2 rows in Kettle's figure are down to dates.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What you cannot count directly<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>One honest caveat about the figure. Kettle's rows are constructed, so the generator knows exactly which downloads were never opened and the bench can print 207 as a counted line. In a real account nobody hands you that list. AppsFlyer hears nothing from an app that is never opened, and the store does not tell you which downloaders launched. The never-opened line is therefore the residual: what remains after you have counted the causes you can count (reinstalls, out-of-store installs, date edges).</p>
+        <p>That changes how you read a real gap. If the residual sits near the article's rule of thumb for your market, the gap is behaving. If the residual is far larger, the next suspects are the dull ones: a different date range, a different time zone, or a release where the SDK did not start. Builder session 6 runs the same split on the constructed rows with the query shown.</p>
+        <p>The article also documents three more ways for AppsFlyer to be higher than the store that Kettle's rows do not contain: an update that adds the SDK to an existing app (the upgrades show as organic installs), device ID reset fraud, and a reinstall after the re-attribution window has expired, where the same user is counted twice. The window is set by you: the article gives the range as 1 to 24 months, and Kettle left it at the documented default of 90 days.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The market where AppsFlyer was higher.</strong> A constructed composite: a retail app launches in an Android-heavy market where many phones install apps from places other than Google Play. The regional lead compares the two dashboards, sees AppsFlyer above the store and concludes the measurement tool is inflating installs. It is not. The store cannot see an install it did not deliver, and the measurement tool counts every first launch wherever the app came from. The fix was one line on the weekly report naming the out-of-store share, and the argument did not come back.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers ad network and analytics discrepancies</span>
+      <h2>One install, three calendars</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The store gap is the easy one, because the store only counts. An ad network counts and claims: it reports the installs it believes its ads produced, by its own rules, on its own clock. An analytics tool does neither: it counts users and sessions its own way. Put the same person through all three and they land on different days, sometimes in different piles. AppsFlyer publishes a discrepancy article for each of the big cases, and the causes repeat.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One person taps an ad on Monday at 21:10 and first opens the app on Wednesday at 00:30 in the app time zone. Three counters file the same install on three different days of the same week. The ad network dates it by the click, Monday, using its own window and time zone. AppsFlyer dates it by the first launch, Wednesday, in the app time zone, last touch wins. An analytics tool on a clock some hours behind shows the same launch on Tuesday, using its own session and user rules.">
+        <defs>
+          <filter id="a5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="57" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a5bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a5bV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a5bH" x="40" y="26">THE SAME INSTALL, FILED ON THREE DIFFERENT DAYS (ILLUSTRATION)</text>
+        <text class="a5bA" x="40" y="48">ONE PERSON: TAPS THE AD MONDAY 21:10, FIRST OPENS THE APP WEDNESDAY 00:30 (APP TIME ZONE)</text>
+
+        <g filter="url(#a5bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="272" y="80" width="76" height="44" rx="6" fill="#FF6E6E"/>
+          <rect x="352" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="432" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="512" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="592" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="672" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="752" y="80" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="272" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="352" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="432" y="150" width="76" height="44" rx="6" fill="#FF6E6E"/>
+          <rect x="512" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="592" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="672" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="752" y="150" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="272" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="352" y="220" width="76" height="44" rx="6" fill="#FF6E6E"/>
+          <rect x="432" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="512" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="592" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="672" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="752" y="220" width="76" height="44" rx="6" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a5bS" x="310" y="70" text-anchor="middle">Mon</text>
+        <text class="a5bS" x="390" y="70" text-anchor="middle">Tue</text>
+        <text class="a5bS" x="470" y="70" text-anchor="middle">Wed</text>
+        <text class="a5bS" x="550" y="70" text-anchor="middle">Thu</text>
+        <text class="a5bS" x="630" y="70" text-anchor="middle">Fri</text>
+        <text class="a5bS" x="710" y="70" text-anchor="middle">Sat</text>
+        <text class="a5bS" x="790" y="70" text-anchor="middle">Sun</text>
+        <text class="a5bA" x="40" y="93">THE AD NETWORK</text>
+        <text class="a5bL" x="40" y="108">dates it by the click</text>
+        <text class="a5bS" x="40" y="122">its own window and time zone</text>
+        <text class="a5bV" x="310" y="108" text-anchor="middle">1</text>
+        <text class="a5bA" x="40" y="163">APPSFLYER</text>
+        <text class="a5bL" x="40" y="178">dates it by the first launch</text>
+        <text class="a5bS" x="40" y="192">last touch wins, app time zone</text>
+        <text class="a5bV" x="470" y="178" text-anchor="middle">1</text>
+        <text class="a5bA" x="40" y="233">AN ANALYTICS TOOL</text>
+        <text class="a5bL" x="40" y="248">dates it by its own rules</text>
+        <text class="a5bS" x="40" y="262">own sessions, users and clock</text>
+        <text class="a5bV" x="390" y="248" text-anchor="middle">1</text>
+        <text class="a5bN" x="40" y="290">The analytics dashboard here runs on a clock some hours behind, so the same launch lands on Tuesday.</text>
+        <text class="a5bN" x="40" y="308">One install, three calendars. Line up the window, the clock and the date basis before comparing totals.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - nobody miscounted: each tool filed the same person under the day its own rule points at</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why the network's number is higher<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer's Meta ads and Google Ads discrepancy articles each carry a comparison table. Read together, five causes come up in both, and a leader can hold them on one hand.</p>
+        <table class="clean">
+          <thead><tr><th>Cause</th><th>What the articles say</th></tr></thead>
+          <tbody>
+            <tr><td>Attribution windows</td><td>Each side has a window and they need not match. For Meta, AppsFlyer's own column reads "1-30 days. Make sure to set to 7 days with Meta ads." Set AppsFlyer's window shorter than the network's and the article spells out the result: the late launchers show as organic in AppsFlyer while the network still reports them.</td></tr>
+            <tr><td>Click versus view</td><td>Views count on both sides but are shown differently. For Google the article says AppsFlyer shows "total installs number, click installs and VT installs", while Google keeps view-through out of its main conversions column.</td></tr>
+            <tr><td>Time zone</td><td>"Meta ads default reporting time zone is PST." against "AppsFlyer's default app time zone is UTC+0."</td></tr>
+            <tr><td>Date of record</td><td>"Google Ads attributes the conversion to the Click time." against "AppsFlyer attributes the conversion to the launch time (app open)."</td></tr>
+            <tr><td>Multiple-source credit</td><td>"Meta ads self-attributes installs regardless of other media sources." Google "attributes all installs following engagements with Google Ads, within their attribution window". On the other side: "AppsFlyer attributes the last click in a user's journey and treats engagements before it as assists."</td></tr>
+          </tbody>
+        </table>
+        <p>The last row is the one that makes a network's total structurally higher. Each self-reporting network credits itself for every install that followed one of its ads. AppsFlyer gives each install to one source. Add up three networks' own dashboards and you can exceed the number of people who installed. Nobody is cheating: that is what self-attribution means.</p>
+        <p>Neither article states an expected discrepancy percentage, so there is no official figure for what is normal. The articles also list causes this page does not teach: cross-device journeys, modelled conversions, validation rules and re-engagement campaigns among them. If the five above do not explain your gap, the articles named at the foot of this page are the next read.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Like for like before any argument<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer's troubleshooting article for its own dashboards and reports starts from the same instinct: compare the same thing with the same thing. Its checklist is eight items long and it works just as well between AppsFlyer and anyone else.</p>
+        <table class="clean">
+          <thead><tr><th>Check</th><th>The question to ask of both sides</th></tr></thead>
+          <tbody>
+            <tr><td>Platform</td><td>Android, iOS or both?</td></tr>
+            <tr><td>App IDs</td><td>The same app, and the same list of apps?</td></tr>
+            <tr><td>Filters</td><td>The same media sources, geographies and campaigns?</td></tr>
+            <tr><td>Currencies</td><td>The same currency, converted the same way?</td></tr>
+            <tr><td>Time zones</td><td>The same clock on both reports?</td></tr>
+            <tr><td>Data freshness</td><td>Pulled at the same time, after both had updated?</td></tr>
+            <tr><td>Aggregate versus raw</td><td>A dashboard total against a dashboard total, or against exported rows?</td></tr>
+            <tr><td>LTV versus activity</td><td>"Is the data LTV or activity?"</td></tr>
+          </tbody>
+        </table>
+        <p>The last line trips up revenue comparisons more than install comparisons. The article warns that outside tools mostly group by event date: "The vast majority of data sources, including Google and Apple, display activity data". Session 6 is about exactly that difference.</p>
+        <p><strong>And the analytics tool?</strong> AppsFlyer's Google Analytics discrepancy article documents six causes, and the one that surprises people is sessions. "AppsFlyer counts sessions each time the app is launched or comes back to the foreground." Its worked example is a user who leaves and returns four more times within a few minutes: "To AppsFlyer, this counts as 5 different sessions. However, to Google Analytics this counts as a single session." The two tools are answering different questions, so use each for its own. How people behave inside the product belongs to <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Product Analytics</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The invoice that settled itself.</strong> A constructed composite: a subscription app pays a network per install and the month-end invoice is well above the measurement partner's count. Two weeks of emails follow, each side attaching a screenshot. Then someone lines up three things before reading a single total: the reporting time zone, the click window and whether installs are dated by click or by first launch. Most of the difference disappears. What is left is small enough to discuss in one call, with a named cause beside each line. The order matters: settings first, totals second.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the shapes that suggest fraud</span>
+      <h2>Two shapes worth recognising</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Everything so far was two honest counters disagreeing. This part is different: a source that arranges to be the last touch on installs it did not cause. Last-touch attribution rewards whoever touched last, so the trick is to manufacture a touch. The tell is time. AppsFlyer's glossary defines click to install time, CTIT, as the interval that "describes the interval of time between when user clicks on an ad and an app is opened", and calls it a metric used "in the detection of install hijacking and click flooding." Real people leave a recognisable shape. The two tricks leave two different ones.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three sketches of click-to-install time, shapes only, not plotted data. A healthy source: most installs inside the first hour, then a quick fade; in Kettle and Co's constructed rows Facebook Ads has 25.1 percent of installs over 60 minutes and 3.63 installs per 100 clicks. A click-flooding shape: a long flat tail from hours to days; steepmedia_int has 90.4 percent of installs over 60 minutes and 0.09 installs per 100 clicks. A hijack-style spike: installs seconds after the click; brewreach_int has 72.2 percent of installs at 10 seconds or less and 37.74 installs per 100 clicks.">
+        <defs>
+          <filter id="a5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="63" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a5cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a5cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #A3222A; }
+          .a5cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a5cH" x="40" y="26">TIME FROM CLICK TO FIRST LAUNCH: THREE SHAPES (SKETCHES, NOT PLOTTED DATA)</text>
+
+        <g filter="url(#a5cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M48 200 L288 200"/>
+          <rect x="56" y="180" width="22" height="20" fill="#DCE9FF"/>
+          <rect x="84" y="104" width="22" height="96" fill="#DCE9FF"/>
+          <rect x="112" y="130" width="22" height="70" fill="#DCE9FF"/>
+          <rect x="140" y="156" width="22" height="44" fill="#DCE9FF"/>
+          <rect x="168" y="174" width="22" height="26" fill="#DCE9FF"/>
+          <rect x="196" y="186" width="22" height="14" fill="#DCE9FF"/>
+          <rect x="224" y="192" width="22" height="8" fill="#DCE9FF"/>
+          <rect x="252" y="195" width="22" height="5" fill="#DCE9FF"/>
+          <path d="M323 200 L563 200"/>
+          <rect x="331" y="196" width="22" height="4" fill="#FFFFFF"/>
+          <rect x="359" y="190" width="22" height="10" fill="#FFFFFF"/>
+          <rect x="387" y="186" width="22" height="14" fill="#FFFFFF"/>
+          <rect x="415" y="170" width="22" height="30" fill="#FF6E6E"/>
+          <rect x="443" y="166" width="22" height="34" fill="#FF6E6E"/>
+          <rect x="471" y="168" width="22" height="32" fill="#FF6E6E"/>
+          <rect x="499" y="166" width="22" height="34" fill="#FF6E6E"/>
+          <rect x="527" y="169" width="22" height="31" fill="#FF6E6E"/>
+          <path d="M598 200 L838 200"/>
+          <rect x="606" y="90" width="22" height="110" fill="#FF6E6E"/>
+          <rect x="634" y="178" width="22" height="22" fill="#FFFFFF"/>
+          <rect x="662" y="188" width="22" height="12" fill="#FFFFFF"/>
+          <rect x="690" y="192" width="22" height="8" fill="#FFFFFF"/>
+          <rect x="718" y="195" width="22" height="5" fill="#FFFFFF"/>
+          <rect x="746" y="196" width="22" height="4" fill="#FFFFFF"/>
+          <rect x="774" y="197" width="22" height="3" fill="#FFFFFF"/>
+          <rect x="802" y="198" width="22" height="2" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a5cA" x="48" y="58">A HEALTHY SOURCE</text>
+        <text class="a5cS" x="142" y="118">most inside the first hour</text>
+        <text class="a5cS" x="56" y="216">seconds</text>
+        <text class="a5cS" x="151" y="216" text-anchor="middle">1 hour</text>
+        <text class="a5cS" x="274" y="216" text-anchor="end">days</text>
+        <text class="a5cL" x="48" y="240">Facebook Ads (constructed)</text>
+        <text class="a5cS" x="48" y="256">25.1% of installs over 60 minutes</text>
+        <text class="a5cS" x="48" y="272">3.63 installs per 100 clicks</text>
+
+        <text class="a5cC" x="323" y="58">CLICK-FLOODING SHAPE</text>
+        <text class="a5cC" x="482" y="148" text-anchor="middle">long flat tail, hours to days</text>
+        <text class="a5cS" x="331" y="216">seconds</text>
+        <text class="a5cS" x="426" y="216" text-anchor="middle">1 hour</text>
+        <text class="a5cS" x="549" y="216" text-anchor="end">days</text>
+        <text class="a5cL" x="323" y="240">steepmedia_int (constructed)</text>
+        <text class="a5cS" x="323" y="256">90.4% of installs over 60 minutes</text>
+        <text class="a5cS" x="323" y="272">0.09 installs per 100 clicks</text>
+
+        <text class="a5cC" x="598" y="58">HIJACK-STYLE SPIKE</text>
+        <text class="a5cC" x="640" y="104">installs seconds after the click</text>
+        <text class="a5cS" x="606" y="216">seconds</text>
+        <text class="a5cS" x="701" y="216" text-anchor="middle">1 hour</text>
+        <text class="a5cS" x="824" y="216" text-anchor="end">days</text>
+        <text class="a5cL" x="598" y="240">brewreach_int (constructed)</text>
+        <text class="a5cS" x="598" y="256">72.2% of installs at 10 s or less</text>
+        <text class="a5cS" x="598" y="272">37.74 installs per 100 clicks</text>
+        <text class="a5cN" x="40" y="300">People take minutes to open a new app. A source whose installs take days, or seconds, deserves a question.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the coral bars are the two shapes to remember; the percentages under each sketch are Kettle &amp; Co's constructed rows</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two shapes a leader should recognise<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Click flooding.</strong> The Protect360 guide describes it as a scheme where "large numbers of fraudulent clicks are sent, with the purpose of delivering the last-click prior to installs". Nobody saw an ad. The source sprays clicks across a huge number of devices and waits. Some of those people install later for their own reasons, and the sprayed click is sitting inside the lookback window to claim them. Two fingerprints follow: a very low conversion rate, because almost none of the clicks lead anywhere, and a long delay, because the click and the install have nothing to do with each other. The glossary's words for the shape: a "nearly flat distribution at scale between hours 2 and 24, as well as between days 2 and 7 after install".</p>
+        <p><strong>Install hijacking.</strong> The guide again: "Fraudsters plant malware on mobile devices that alerts when a download of an app takes place. Instantly a click is sent". The person was already installing. The malware slips a click in at the last moment and takes the credit. The fingerprint is the opposite one: the glossary says analyses look for a volume of installs during "the first 3-10 seconds after the click", faster than a person can download and open an app.</p>
+        <p><strong>The published yardsticks.</strong> The guide gives a few numbers a leader can quote. "Normal Conversion Rates are between 0.5% to 35%." For timing, "around 70% of normal installs take place within 1 hour of the ad engagement", and then two lines to hold a source against: "Over 60 minutes values should be around 30%. Suspect sources who have more than 50%" and "Over 5 hours values should be around 20%. Suspect sources who have more than 40%". It adds a caution about small numbers: "Sources with less than 30 installs, or even 50, are not significant enough".</p>
+        <p>Protect360 is AppsFlyer's anti-fraud product and a premium feature. The yardsticks above are guidance for reading a source. They are not the product's blocking rules, which the guide keeps private: "The exact time values cited above, are withheld to protect our clients." One more documented defence runs in the background: the Enhanced attribution model, under which, when flooding is detected on a device, "attribution is based on the last eligible click, which is not necessarily the most recent click". The article read does not say what makes a click eligible.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Kettle's two sources<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Hold Kettle &amp; Co's constructed media sources against those yardsticks and two stand out, one in each direction.</p>
+        <table class="clean">
+          <thead><tr><th>Media source</th><th>Installs</th><th>10 s or less</th><th>Over 60 min</th><th>Installs per 100 clicks</th><th>Reading</th></tr></thead>
+          <tbody>
+            <tr><td><code>Facebook Ads</code></td><td>550</td><td>0.0%</td><td>25.1%</td><td>3.63</td><td>ordinary</td></tr>
+            <tr><td><code>steepmedia_int</code></td><td>280</td><td>0.0%</td><td>90.4%</td><td>0.09</td><td>click-flooding shape</td></tr>
+            <tr><td><code>brewreach_int</code></td><td>180</td><td>72.2%</td><td>5.6%</td><td>37.74</td><td>hijack-style spike</td></tr>
+            <tr><td><code>Email</code></td><td>110</td><td>0.0%</td><td>70.9%</td><td>no paid clicks</td><td>not flagged</td></tr>
+          </tbody>
+        </table>
+        <p><code>steepmedia_int</code> has both flooding fingerprints at once: 90.4% of its installs came more than an hour after the click, and it took a flood of clicks to produce them, 0.09 installs per 100. <code>brewreach_int</code> is the mirror image: 72.2% of its installs arrived 10 seconds or less after the click. <code>Facebook Ads</code>, at 25.1% over 60 minutes and 3.63 installs per 100 clicks, looks like people.</p>
+        <p><strong>Why Email is not flagged.</strong> Email's installs are slow too, 70.9% over 60 minutes, and that is exactly why one number is never enough. Email is an owned channel. Someone reads a reorder reminder at lunch and opens the app that evening. There is no flood of paid clicks behind it and nobody is invoicing per install. A long delay on its own is a habit of the channel. A long delay together with a vanishing conversion rate on a paid source is a shape.</p>
+        <p><strong>What it does to the headline.</strong> With both sources set aside and their installs handed to the next qualifying touch or to organic, Kettle's organic share goes from 16.6% to 41.1% and ROAS goes from 206.6% to 118.5%. Same installs, same revenue, same cost. You can flip that switch yourself on <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>.</p>
+        <p><strong>Whose rule this is.</strong> The flag on the bench is ours: two of AppsFlyer's published benchmarks plus one threshold of our own for the seconds-after-click spike. It is not Protect360 and it does not imitate it. A shape opens a conversation with the network's account manager. It is not a verdict, and whether an ad truly caused an install is a different question again, one that belongs to <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The cheapest line on the plan.</strong> A constructed composite: a media plan has one network whose cost per install is far below every other line, and for two quarters it is held up as the efficient one and given more budget. Total installs do not rise when its budget does. Organic share falls instead. When an analyst finally charts click-to-install time by source, the cheap network is the one with the longest tail: its installs trail in over days. The cheapest source on the plan was the cheapest because it was buying clicks, not people, and collecting installs that were already on their way.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The trust checklist</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Five questions, on paper, before a number goes on a slide. You answer them once for Kettle &amp; Co with the constructed figures, then once for a number you presented in the last month. Nobody needs an AppsFlyer login: every Kettle figure below is printed by the validation and metrics bench in builder session 8, and every rule is quoted from AppsFlyer's published documentation. Where you cannot answer for your own number, write 'ask' and the role you will ask.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 338" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The trust checklist with Kettle and Co's constructed answers. One, counted when and by whom: first launches, by AppsFlyer, on London days. Two, same window, clock, currency and date basis: store by download day, AppsFlyer by launch day, both on London time. Three, how much of the gap is explained: all 226, as 207 plus 62 minus 2 minus 41. Four, any abnormal shape or conversion rate: two sources, steepmedia_int and brewreach_int. Five, what would change the decision: ROAS is 206.6 percent with them and 118.5 percent without.">
+        <defs>
+          <filter id="a5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a5dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a5dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a5dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a5dH" x="40" y="26">THE TRUST CHECKLIST, KETTLE &amp; CO, 1 AUGUST TO 30 SEPTEMBER 2026 (CONSTRUCTED)</text>
+
+        <g filter="url(#a5dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="72" width="800" height="38" rx="8" transform="rotate(-0.2 440 91)" fill="#FFFFFF"/>
+          <rect x="40" y="118" width="800" height="38" rx="8" transform="rotate(0.2 440 137)" fill="#FFFFFF"/>
+          <rect x="40" y="164" width="800" height="38" rx="8" transform="rotate(-0.2 440 183)" fill="#DCE9FF"/>
+          <rect x="40" y="210" width="800" height="38" rx="8" transform="rotate(0.2 440 229)" fill="#FFFFFF"/>
+          <rect x="40" y="256" width="800" height="38" rx="8" transform="rotate(-0.2 440 275)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a5dA" x="56" y="60">THE QUESTION</text>
+        <text class="a5dA" x="400" y="60">KETTLE &amp; CO'S ANSWER</text>
+        <text class="a5dH" x="56" y="96">1 · Counted when, by whom?</text>
+        <text class="a5dL" x="400" y="96">first launches, by AppsFlyer, on London days</text>
+        <text class="a5dH" x="56" y="142">2 · Same window, clock, currency, date basis?</text>
+        <text class="a5dL" x="400" y="142">store: download day; AppsFlyer: launch day; both London</text>
+        <text class="a5dH" x="56" y="188">3 · How much of the gap is explained?</text>
+        <text class="a5dL" x="400" y="188">all 226: 207 + 62 - 2 - 41</text>
+        <text class="a5dH" x="56" y="234">4 · Any abnormal shape or conversion rate?</text>
+        <text class="a5dL" x="400" y="234">two sources: steepmedia_int and brewreach_int</text>
+        <text class="a5dH" x="56" y="280">5 · What would change the decision?</text>
+        <text class="a5dL" x="400" y="280">ROAS 206.6% with them, 118.5% without</text>
+        <text class="a5dN" x="40" y="318">Four questions describe the number. The coral one says whether the answer is worth an argument.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the answers are constructed for Kettle &amp; Co; the five questions are the part to copy</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write who counted it, and at which moment.</strong> Pull out the three-count sheet from session 1. A number that cannot answer 'counted when, by whom' is not ready for the other four questions.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, constructed rows, 1 August to 30 September 2026</span>The number     1,630 installs
+Counted by     AppsFlyer
+The moment     the first launch of the app
+Not this       1,856 store downloads (Google Play 878, App Store 978), counted at the download</div>
+      </div>
+      <div class="step">
+        <p><strong>Line up window, time zone, currency and date basis on both sides.</strong> Before comparing your number with anyone else's, write the four settings for each side. If any line differs, fix the comparison before reading the totals.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's settings (constructed)</span>Window       click lookback 7 days, view-through on; re-attribution window 90 days
+Time zone    app time zone Europe/London; store consoles on London days
+Currency     GBP (the Japan storefront charges JPY, converted before any total)
+Date basis   store: day of download; AppsFlyer: day of first launch
+Ad networks  each network's own window and reporting time zone: ask</div>
+      </div>
+      <div class="step">
+        <p><strong>Work out what share of the gap the documented causes explain.</strong> List the causes you can count and see what is left. For Kettle the answer is all of it. For your app, the never-opened line will be the remainder, so write the size of that remainder and whether it is plausible.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's gap of 226, constructed rows</span>Store downloads                                   1,856
+Never opened, or not yet opened                    -207
+Reinstalls inside the 90-day window                 -62
+Downloaded before the window, opened inside it       +2
+Android installs from outside the store             +41
+AppsFlyer installs                                1,630
+Explained                                         226 of 226</div>
+      </div>
+      <div class="step">
+        <p><strong>Ask whether any source shows an abnormal click-to-install shape or conversion rate.</strong> You do not chart this yourself. You ask the data team for one table: by media source, the share of installs over 60 minutes, the share at 10 seconds or less, and installs per 100 clicks. Then you hold it against the published yardsticks from Part 3.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, constructed rows: two sources stand out</span>Media source      Installs   10 s or less   Over 60 min   Installs per 100 clicks
+Facebook Ads           550           0.0%         25.1%                      3.63
+Apple Search Ads       150           0.0%         29.3%                     12.00
+steepmedia_int         280           0.0%         90.4%                      0.09   click-flooding shape
+brewreach_int          180          72.2%          5.6%                     37.74   hijack-style spike
+Email                  110           0.0%         70.9%            no paid clicks
+teabox_qr               90           0.0%         21.1%            no paid clicks</div>
+      </div>
+      <div class="step">
+        <p><strong>Write what would change the decision.</strong> State the number both ways and say which decision each version supports. If both versions lead to the same decision, stop arguing about the number. If they do not, that is the meeting.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's line for the finance partner (constructed)</span>With the two sources counted as delivered     organic share 16.6%   ROAS 206.6%
+With the two sources set aside                organic share 41.1%   ROAS 118.5%
+Cost £4,354.04 and revenue £16,722.20 are the same in both lines.
+Decision: paid media still pays back, but by far less than the first line says, so the two
+network budgets are paused until each account manager has explained the shape.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that sounds fair</span>AppsFlyer and the network differ by 20%, so we average them
+(two counts of different moments, on different clocks, with different windows, blended into a number nobody counted)</div>
+
+    <div class="callout tip">
+      <p><strong>Never average two counts of different things.</strong> An average of a click-dated, self-attributed count and a launch-dated, last-touch count is not a compromise. It is a third number with no definition, and it cannot be reconciled with either source next month. Pick the count whose rules you can state, write the other one beside it with its rules, and explain the difference.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run the checklist on one real number.</strong> Take an install count or a ROAS you presented in the last month and answer all five questions. Write 'ask' and a role wherever you cannot answer.</li>
+      <li><strong>Split your own store gap.</strong> Same date range on both sides. Ask for reinstalls and out-of-store installs, then write down the remainder and compare it with the rule of thumb of about 90% of downloads launching.</li>
+      <li><strong>Ask for the shape table.</strong> By media source: share of installs over 60 minutes, share at 10 seconds or less, installs per 100 clicks. Circle anything outside the published yardsticks and ask one question about it. Do not accuse anyone.</li>
+      <li><strong>Find one revenue number with no date basis.</strong> A ROAS or revenue figure on a recent slide that does not say whether it is grouped by install date or by event date. Bring it: session 6 shows why that label changes the answer.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Kettle &amp; Co's store consoles show 226 more downloads than AppsFlyer shows installs. Which documented cause explains most of that gap?</p>
+      <button class="qopt" type="button">A · Reinstalls inside the 90-day re-attribution window</button>
+      <button class="qopt" type="button">B · Downloads never opened, or not yet opened</button>
+      <button class="qopt" type="button">C · Android installs from outside the store</button>
+      <button class="qopt" type="button">D · The two tools running on different time zones</button>
+      <p class="qwhy">207 of the 226 are downloads with no first launch. The store counts a download whether or not the app is ever opened; AppsFlyer records an install only after the first launch. Reinstalls account for 62, and the two smaller causes run the other way.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A paid source shows 0.09 installs per 100 clicks, and 90.4% of its installs arrive more than an hour after the click. Which shape is that?</p>
+      <button class="qopt" type="button">A · A healthy source with a patient audience</button>
+      <button class="qopt" type="button">B · Install hijacking</button>
+      <button class="qopt" type="button">C · An owned channel such as email</button>
+      <button class="qopt" type="button">D · Click flooding</button>
+      <p class="qwhy">A flood of clicks with almost no conversions, plus a long delay to install, is the click-flooding pair. AppsFlyer's published yardsticks put normal conversion rates at 0.5% to 35% and say to suspect a source with more than 50% of installs over 60 minutes. Hijacking is the opposite shape: installs within seconds of the click.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · An ad network reports more installs than AppsFlyer credits it with. What is the first thing to line up?</p>
+      <button class="qopt" type="button">A · Windows, time zone and date basis on both sides: like for like</button>
+      <button class="qopt" type="button">B · The average of the two numbers, as a fair middle</button>
+      <button class="qopt" type="button">C · The network's invoice, since it is the one being paid</button>
+      <button class="qopt" type="button">D · A fraud claim against the network</button>
+      <p class="qwhy">The documented causes come first: attribution windows, click versus view, time zone, date of record and self-attribution across sources. Only when the settings match is the remaining difference worth discussing. An average of two differently defined counts has no definition at all.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Store against AppsFlyer: install definition, record date, time zone, reinstalls, out-of-store installs; "about 90%"</span><span class="note">Resolve AppsFlyer App stores discrepancies, support.appsflyer.com article 207040726, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Meta ads against AppsFlyer: windows, time zone, self-attribution</span><span class="note">Meta ads discrepancies, support.appsflyer.com article 4410481130641, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google Ads against AppsFlyer: click time against launch time, assists, view-through</span><span class="note">Google Ads (AdWords) - FAQ and discrepancies, support.appsflyer.com article 4417303339921, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Analytics tool against AppsFlyer: sessions counted differently</span><span class="note">Google Analytics integration - Discrepancies, support.appsflyer.com article 4413026674833, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The like-for-like checklist; LTV or activity</span><span class="note">Troubleshooting discrepancies in AppsFlyer dashboards and reports, support.appsflyer.com article 115005600889, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Click flooding, install hijacking, the published conversion-rate and timing benchmarks</span><span class="note">Protect360 anti-fraud guide, support.appsflyer.com article 218254203, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The last eligible click when flooding is detected</span><span class="note">About the Enhanced attribution model, support.appsflyer.com article 41442782045073, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Click to install time and the two shapes</span><span class="note">Click to install time (CTIT), AppsFlyer glossary, appsflyer.com/glossary/ctit, a marketing page, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The flag rule on the bench</span><span class="note">Ours: two published benchmarks plus one threshold of our own. It is not Protect360, a premium feature whose blocking thresholds AppsFlyer does not publish</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Firebase</span><span class="note">No dedicated Firebase discrepancy article was found on 10 December 2026, so none is taught here</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its counts, and the three real-world stories</span><span class="note">Constructed: a fictional tea brand, seeded rows computed by the bench, and composites of common patterns</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The store gap</b><span>Definition, record date, time zone, reinstalls one way; out-of-store installs the other. Count the causes before doubting the tool.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>1,856 - 207 - 62 + 2 + 41 = 1,630. Gap 226, all explained; 88.8% of downloads opened inside the window.</span></div>
+      <div class="cheat-item"><b>The network gap</b><span>Windows, click versus view, time zone, date of record, self-attribution. Settings first, totals second.</span></div>
+      <div class="cheat-item"><b>Click flooding</b><span>Very low conversion rate and a long flat tail. Yardstick: suspect more than 50% of installs over 60 minutes.</span></div>
+      <div class="cheat-item"><b>Install hijacking</b><span>A spike of installs in the first seconds after the click, faster than a person can open an app.</span></div>
+      <div class="cheat-item"><b>The five questions</b><span>Counted when, by whom. Like for like. Gap explained. Any odd shape. What would change the decision.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The number is trusted. Now, what does it mean? Session 6 reads ROAS, cohorts and LTV: why the same revenue gives two different answers depending on whether it is grouped by install date or by event date, how a cohort table is read, and which of Kettle's campaigns still pays back once the checks from tonight are applied.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 5 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a4-what-privacy-took-away.html">← Previous: What privacy took away</a> &nbsp;·&nbsp; <a href="a6-reading-roas-cohorts-and-ltv.html">Next: Reading ROAS, cohorts and LTV →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/appsflyer-bench-data.js?v=1"></script>
+<script src="../assets/appsflyer-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

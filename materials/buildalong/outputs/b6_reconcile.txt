@@ -1,0 +1,43 @@
+# b6 - reconciling installs and events
+# constructed Kettle & Co rows (materials/data); python 3.11.11, duckdb 1.5.3
+
+-- 1. Duplicate install rows (same appsflyer_id and install_time)
+duplicate_install_rows
+58                    
+
+-- 2. Duplicate purchase rows (same af_order_id)
+duplicate_order_rows
+64                  
+
+-- 3. Revenue rows by currency and country (USD = no af_currency was sent)
+event_revenue_currency  country_code  row_count
+GBP                     GB            707      
+JPY                     JP            196      
+USD                     GB            37       
+USD                     JP            14       
+
+-- 4. Time zone: installs are in the app time zone (UTC+1), events in UTC
+events_before_install  still_before_after_shifting_installs_to_utc
+1266                   0                                          
+
+-- 5. Install-day drift once installs move to UTC
+install_rows_changing_day
+33                       
+
+-- 6. Reinstall rows loaded into the installs table
+reinstall_rows
+62            
+
+-- 7. Store console against AppsFlyer (the store dates downloads by London local day; device_download_time is UTC)
+store_downloads  appsflyer_installs  gap  out_of_store  downloaded_before_window
+1856             1630                226  41            2                       
+
+-- 8. The split: store downloads 1856 - never opened (residual) 207 - reinstalls 62 + downloaded before the window 2 + out of store 41 = 1630 AppsFlyer installs
+
+-- 9. Event-plan conformance: names that are not in the plan
+event_name   row_count
+add_to_cart  41       
+
+-- 10. Purchases that carried af_price and no af_revenue
+purchase_rows_without_af_revenue
+23                              

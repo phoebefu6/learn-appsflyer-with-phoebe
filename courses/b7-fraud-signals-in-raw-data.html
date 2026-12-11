@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 7 of 8. Fraud signals in raw data: click-to-install time from two columns, the click-flooding shape, the install-hijacking spike, the benchmarks AppsFlyer publishes, and a flag rule of our own run in SQL on constructed rows.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Fraud signals in raw data - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 7 of 8. One column subtraction, two abnormal shapes, and why the two cheapest sources on the plan keep none of their installs once you look at the distribution.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b7-fraud-signals-in-raw-data.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fraud signals in raw data - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 7 of 8. Click-to-install time, click flooding, install hijacking and a flag rule in SQL.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 7 · Fraud signals in raw data - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 7 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 7 of 8</div>
+    <h1>Fraud signals in <span class="accent">raw data</span></h1>
+    <p class="sub">Every non-organic install row carries two timestamps: when the credited ad was touched, and when the app was first opened. Subtract one from the other and you get click-to-install time. Plot it by media source and honest traffic has a recognisable shape. Two kinds of attribution fraud each bend that shape in their own direction, and you can see both with a GROUP BY. Tonight we compute it on Kettle &amp; Co's constructed rows, hold it against the benchmarks AppsFlyer publishes, and find out why the two cheapest sources on the plan are the two to stop and ask about.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">SQL run locally on constructed rows</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · CTIT, two shapes, published benchmarks</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: CTIT by source</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">At Kettle &amp; Co (constructed) the rows are now deduplicated, in one currency and on one clock, and the marketing lead is reading cost per install by media source. Facebook Ads comes out at £5.95 an install and Apple Search Ads at £5.20. The two ad networks are far cheaper: steepmedia_int at £2.20 and brewreach_int at £1.90. The marketing lead wants to move budget to them. Before anyone does, one of the three analysts subtracts one column from another, and the answer says wait. Nobody here needs an AppsFlyer account: everything you run tonight is SQL on constructed rows, and anything about AppsFlyer's own fraud product is shown from the official docs.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Five short queries that turn an installs table into a click-to-install profile for every media source, a flag rule you can defend line by line because two of its three thresholds are published by AppsFlyer, and two messages to two networks, each written as a question with the evidence attached. On Kettle's constructed rows the rule flags two sources out of six.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers click-to-install time and how to compute it</span>
+      <h2>One subtraction, read as a distribution</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Click-to-install time, CTIT, is the gap from the ad touch that got the credit to the first time the app was opened. It is not a column in the installs report. It is two columns and a minus sign, and its value is in the spread across a source's installs, never in one row.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 364" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Click-to-install time is install_time minus attributed_touch_time, in seconds. install_time is the first launch after install, and attributed_touch_time is the time of the touch that got the credit. Below, the distribution for Facebook Ads click installs in Kettle and Co's constructed rows, 490 installs in six buckets: 0 at 10 seconds or less, 92 from 11 to 60 seconds, 145 from 1 to 10 minutes, 130 from 10 to 60 minutes, 106 from 1 to 24 hours and 17 over 1 day. 25.1 percent take over 60 minutes, close to the published normal of around 30 percent.">
+        <defs>
+          <filter id="b7aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b7aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b7aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b7aH" x="40" y="26">ONE INSTALL ROW, TWO TIMESTAMPS, ONE SUBTRACTION</text>
+
+        <g filter="url(#b7aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="230" height="70" rx="12" transform="rotate(-0.4 155 91)" fill="#FFFFFF"/>
+          <rect x="330" y="56" width="230" height="70" rx="12" transform="rotate(0.4 445 91)" fill="#FFFFFF"/>
+          <path d="M564 91 L614 91" marker-end="url(#b7aAr)"/>
+          <rect x="620" y="56" width="220" height="70" rx="12" transform="rotate(-0.4 730 91)" fill="#FF6E6E"/>
+          <path d="M50 300 L830 300"/>
+          <rect x="190" y="237" width="110" height="63" rx="4" fill="#DCE9FF"/>
+          <rect x="320" y="200" width="110" height="100" rx="4" fill="#DCE9FF"/>
+          <rect x="450" y="210" width="110" height="90" rx="4" fill="#DCE9FF"/>
+          <rect x="580" y="227" width="110" height="73" rx="4" fill="#FFFFFF"/>
+          <rect x="710" y="288" width="110" height="12" rx="3" fill="#FFFFFF"/>
+          <path d="M570 184 L570 296" stroke-dasharray="5 6"/>
+        </g>
+
+        <text class="b7aM" x="56" y="80">install_time</text>
+        <text class="b7aS" x="56" y="98">first launch after install,</text>
+        <text class="b7aS" x="56" y="113">not the moment of download</text>
+        <text class="b7aL" x="300" y="95" text-anchor="middle">minus</text>
+        <text class="b7aM" x="346" y="80">attributed_touch_time</text>
+        <text class="b7aS" x="346" y="98">time of the touch that got</text>
+        <text class="b7aS" x="346" y="113">the credit</text>
+        <text class="b7aH" x="636" y="80">CLICK-TO-INSTALL TIME</text>
+        <text class="b7aL" x="636" y="98">in seconds, one per install</text>
+        <text class="b7aL" x="636" y="113">click installs only</text>
+
+        <text class="b7aA" x="40" y="152">THEN READ THE SPREAD: FACEBOOK ADS, 490 CLICK INSTALLS (CONSTRUCTED)</text>
+        <text class="b7aA" x="570" y="176" text-anchor="middle">60 minutes</text>
+
+        <text class="b7aL" x="115" y="292" text-anchor="middle">0</text>
+        <text class="b7aL" x="245" y="229" text-anchor="middle">92</text>
+        <text class="b7aL" x="375" y="192" text-anchor="middle">145</text>
+        <text class="b7aL" x="505" y="202" text-anchor="middle">130</text>
+        <text class="b7aL" x="635" y="219" text-anchor="middle">106</text>
+        <text class="b7aL" x="765" y="280" text-anchor="middle">17</text>
+
+        <text class="b7aS" x="115" y="318" text-anchor="middle">0-10 s</text>
+        <text class="b7aS" x="245" y="318" text-anchor="middle">11-60 s</text>
+        <text class="b7aS" x="375" y="318" text-anchor="middle">1-10 min</text>
+        <text class="b7aS" x="505" y="318" text-anchor="middle">10-60 min</text>
+        <text class="b7aS" x="635" y="318" text-anchor="middle">1-24 h</text>
+        <text class="b7aS" x="765" y="318" text-anchor="middle">over 1 day</text>
+
+        <text class="b7aN" x="40" y="346">Constructed rows: 25.1% of these installs take over 60 minutes. The published normal is around 30%.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the subtraction gives one number per install; the shape across a source's installs is what you read</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>One subtraction<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer's glossary, a marketing page, gives the definition: CTIT "describes the interval of time between when user clicks on an ad and an app is opened". Note where it ends. Not at the download, at the open. The raw data field dictionary gives you both ends as columns. <code>attributed_touch_time</code> is, for user acquisition, the "time of the touch we attributed to". <code>install_time</code> is "First launch after install."</p>
+        <p>So CTIT always includes three things: the time to reach the store, the download, and however long the person waited before opening the app. Someone who taps an ad on the train and opens the app that evening has a CTIT of hours, and nothing is wrong. That is why a single row tells you nothing and a distribution tells you a lot.</p>
+        <p>One filter before you subtract. The dictionary lists four values for <code>attributed_touch_type</code>: <code>click</code>, <code>download</code>, <code>impression</code> and <code>pre-install</code>. A view of an ad and a click on an ad are different behaviours with different timings, so the click benchmarks only make sense on click installs. In Kettle's rows, 490 of the 550 Facebook Ads installs were credited to a click, and those 490 are the ones in the figure. The glossary also says what the measure is for: it is "used in the detection of install hijacking and click flooding", the two shapes in Parts 2 and 3.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What normal looks like, as published<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>You do not have to guess at normal. AppsFlyer's Protect360 anti-fraud guide publishes four benchmarks you can hold your own rows against. Protect360 is AppsFlyer's fraud product, a premium feature; the benchmarks below are printed in its public guide and need no product to apply.</p>
+        <p><strong>The first hour.</strong> "Usually, around 70% of normal installs take place within 1 hour of the ad engagement."</p>
+        <p><strong>Over 60 minutes.</strong> "Normally, Over 60 minutes values should be around 30%. Suspect sources who have more than 50% with this metric."</p>
+        <p><strong>Over 5 hours.</strong> "Normally, Over 5 hours values should be around 20%. Suspect sources who have more than 40% with this metric."</p>
+        <p><strong>Conversion rate.</strong> "Normal Conversion Rates are between 0.5% to 35%." Tonight we measure this as installs per 100 clicks.</p>
+        <p>Kettle's two self-reporting sources sit where the guide says normal sits. Facebook Ads has 25.1% of its click installs over 60 minutes and Apple Search Ads has 29.3%. Keep those two numbers in mind as the reference for the rest of the session.</p>
+        <p>One caution from the same guide, on sample size: "Sources with less than 30 installs, or even 50, are not significant enough to draw conclusions from." A share computed on a dozen installs is noise. And one honest gap: these are the screening benchmarks the guide prints for a human reader. The thresholds Protect360 itself blocks on are not published, a point Part 3 returns to.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The source that only worked nights.</strong> A constructed composite: an analyst plots install hour by media source for a routine review. Every source follows the waking day of its market except one, whose installs all land in the small hours, with first launches spaced almost evenly apart. The clicks credited for them carry daytime stamps from the day before. People do not tap an ad at lunch and all wait until the middle of the night to open the app. Nothing in the daily install count was wrong, which is why it had gone unnoticed. The timing columns were in the export the whole time.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers click flooding</span>
+      <h2>Click flooding: a wall of clicks waiting for someone else's install</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Under last-click rules, whoever holds the most recent click inside the lookback window gets the install. Click flooding turns that rule into a business: report clicks for as many devices as possible, all the time, and wait. Some of those people will install the app for reasons of their own, and the last click in the pile claims them.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Click flooding as a mechanism. A network reports a wall of clicks spread over every day of the week. People who would have installed anyway open the app, and for each of them the last click in the wall takes the credit. Because the clicks and the installs are unrelated, the time between them is long and evenly spread, and the conversion rate is tiny. In Kettle and Co's constructed rows steepmedia_int shows this shape: 90.4 percent of its click installs take over 60 minutes and 86.4 percent over 5 hours, and it has 280 installs from 311,107 clicks, which is 0.09 installs per 100 clicks.">
+        <defs>
+          <filter id="b7bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b7bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b7bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b7bH" x="40" y="26">CLICK FLOODING: THE LAST CLICK IN THE WALL CLAIMS AN INSTALL IT DID NOT CAUSE</text>
+
+        <g filter="url(#b7bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 96v28M88 96v28M106 96v28M124 96v28M142 96v28M160 96v28M178 96v28M196 96v28M214 96v28M232 96v28M250 96v28M268 96v28M286 96v28M304 96v28M322 96v28M340 96v28M358 96v28M376 96v28M394 96v28M412 96v28M430 96v28M448 96v28M466 96v28M484 96v28M502 96v28M520 96v28M538 96v28M556 96v28M574 96v28M592 96v28M610 96v28M628 96v28M646 96v28M664 96v28M682 96v28M700 96v28M718 96v28M736 96v28M754 96v28M772 96v28M790 96v28"/>
+          <path d="M286 131 L296 164" marker-end="url(#b7bAr)"/>
+          <path d="M502 131 L514 164" marker-end="url(#b7bAr)"/>
+          <path d="M736 131 L739 164" marker-end="url(#b7bAr)"/>
+          <circle cx="300" cy="180" r="10" fill="#FF6E6E"/>
+          <circle cx="520" cy="180" r="10" fill="#FF6E6E"/>
+          <circle cx="740" cy="180" r="10" fill="#FF6E6E"/>
+          <rect x="40" y="222" width="380" height="64" rx="10" transform="rotate(-0.3 230 254)" fill="#FFFFFF"/>
+          <rect x="460" y="222" width="380" height="64" rx="10" transform="rotate(0.3 650 254)" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b7bA" x="60" y="58">CLICKS THE NETWORK REPORTS: A WALL OF THEM, EVERY DAY OF THE WEEK</text>
+        <text class="b7bS" x="60" y="76">each tick stands for thousands of clicks; none of them needs a person to have seen an ad</text>
+        <text class="b7bA" x="316" y="152">last click takes the credit</text>
+        <text class="b7bL" x="60" y="176">installs that were</text>
+        <text class="b7bL" x="60" y="191">coming anyway</text>
+
+        <text class="b7bA" x="56" y="244">TRACE 1: A LONG, FLAT TAIL</text>
+        <text class="b7bL" x="56" y="262">90.4% of click installs take over 60 minutes</text>
+        <text class="b7bS" x="56" y="278">86.4% take over 5 hours; published normal is near 20%</text>
+        <text class="b7bA" x="476" y="244">TRACE 2: A TINY CONVERSION RATE</text>
+        <text class="b7bL" x="476" y="262">280 installs from 311,107 clicks</text>
+        <text class="b7bS" x="476" y="278">0.09 per 100 clicks; published normal starts at 0.5%</text>
+
+        <text class="b7bN" x="40" y="312">Numbers: steepmedia_int in Kettle &amp; Co's constructed rows. The tick spacing is a sketch, not data.</text>
+        <text class="b7bN" x="40" y="330">Coral: the installs the last click claims. The click and the install have nothing to do with each other.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - unrelated clicks and installs leave two traces together: time gaps spread across days, and almost no installs per click</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The shape: long tail, low conversion<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Protect360 guide defines click flooding as fraud where "large numbers of fraudulent clicks are sent, with the purpose of delivering the last-click prior to installs". It also says what the product looks at to catch it: "clicks from site IDs with a low conversion rate and long CTIT". The glossary describes the same thing as a picture: a "nearly flat distribution at scale between hours 2 and 24, as well as between days 2 and 7 after install". Two traces, then, and they come together.</p>
+        <p><strong>steepmedia_int in Kettle's constructed rows has both.</strong> Its cost file reports 311,107 clicks over the two months. Those clicks are credited with 280 installs, which is 0.09 installs per 100 clicks, well under the published floor of 0.5%. And of those 280 click installs, 90.4% took over 60 minutes and 86.4% took over 5 hours. Facebook Ads, for the same app in the same weeks, is at 25.1% and 10.6%.</p>
+        <p><strong>The lookback window is the fraudster's lever.</strong> A flood can only claim installs that fall inside the click lookback window, so widening the window feeds it. The bench in session 8 has a modelled window lever (last click inside the window wins, one window for every source; a simplification of ours). Move it and steepmedia_int goes from 69 installs at a 1-day window to 280 at the default 7 days and 307 at 30. Apple Search Ads, across the same three settings, goes from 143 to 150 and stays at 150. A source whose installs grow with every extra day of window is a source whose clicks are not causing the installs.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a long tail alone is not enough<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>If you flagged every source with more than 50% of click installs over 60 minutes, you would flag Kettle's own email. The <code>Email</code> source, a reorder reminder sent through a OneLink link, has 70.9% over 60 minutes and 64.5% over 5 hours. Nothing is wrong with it.</p>
+        <p>Think about how the channel behaves. A reminder email sits in an inbox. Someone taps the link on Tuesday, means to reorder, and opens the app on Friday when the tin is empty. Long gaps are the nature of an owned channel that people answer in their own time. What the email does not have is the other trace: there is no wall of paid clicks behind those installs. It has no clicks in the cost file at all, because nobody buys clicks from their own mailing list.</p>
+        <p>That is why the rule in tonight's build-along needs both conditions at once: a long tail and a conversion rate under the published floor. One without the other describes a slow channel or a badly targeted one. The two together describe clicks and installs that are unrelated. It also follows the guide's own wording, which pairs "low conversion rate and long CTIT" in a single phrase.</p>
+        <p>The benchmark is a screen, not a verdict. It tells you which source to look at and what question to ask. It cannot tell you what happened on a device.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The week organic went missing.</strong> A constructed composite: a new network goes live on a Monday. By Friday its dashboard line looks healthy, and the weekly report praises the launch. An analyst notices something else in the same report. Total installs for the app are flat week on week, and the organic line has dropped by about as much as the new network gained. No new people arrived. The same people were relabelled, and the company was now paying for installs it used to get for nothing. The first clue was not in any fraud report. It was two lines moving in opposite directions under a flat total.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers install hijacking and what happens after a flag</span>
+      <h2>Install hijacking: a click that arrives after the decision</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Flooding guesses who will install. Hijacking does not need to guess. Software already on the phone notices a download starting and fires a click in the seconds before the app is first opened. That click is the last one, so it wins. In the data it leaves the opposite trace to flooding: not a long tail, a spike at the very start.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Install hijacking as a mechanism. A person clicks a real Facebook Ads ad and the download starts. Malware on the phone sees the download and sends an injected click seconds before the first launch. Last click wins, so the install is credited to the injecting network, brewreach_int, and not to Facebook Ads, which did the work. The trace in the data is a spike of installs in the first seconds after the click. In Kettle and Co's constructed rows brewreach_int has 180 click installs in six buckets: 130 at 10 seconds or less, 13 from 11 to 60 seconds, 19 from 1 to 10 minutes, 8 from 10 to 60 minutes, 10 from 1 to 24 hours and 0 over 1 day. That is 72.2 percent at 10 seconds or less.">
+        <defs>
+          <filter id="b7cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="45" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b7cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b7cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7cM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b7cH" x="40" y="26">INSTALL HIJACKING: THE LAST CLICK ARRIVES AFTER THE PERSON HAS ALREADY DECIDED</text>
+
+        <g filter="url(#b7cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="60" width="170" height="64" rx="12" transform="rotate(-0.4 125 92)" fill="#DCE9FF"/>
+          <path d="M214 92 L254 92" marker-end="url(#b7cAr)"/>
+          <rect x="260" y="60" width="170" height="64" rx="12" transform="rotate(0.4 345 92)" fill="#FFFFFF"/>
+          <path d="M434 92 L474 92" marker-end="url(#b7cAr)"/>
+          <rect x="480" y="60" width="190" height="64" rx="12" transform="rotate(-0.4 575 92)" fill="#FF6E6E"/>
+          <path d="M674 92 L714 92" marker-end="url(#b7cAr)"/>
+          <rect x="720" y="60" width="120" height="64" rx="12" transform="rotate(0.4 780 92)" fill="#FFFFFF"/>
+          <path d="M575 128 L575 150" marker-end="url(#b7cAr)"/>
+          <rect x="40" y="156" width="390" height="56" rx="10" transform="rotate(0.3 235 184)" fill="#FFFFFF"/>
+          <rect x="450" y="156" width="390" height="56" rx="10" transform="rotate(-0.3 645 184)" fill="#DCE9FF"/>
+          <path d="M50 330 L830 330"/>
+          <rect x="60" y="260" width="110" height="70" rx="4" fill="#3A86FF"/>
+          <rect x="190" y="323" width="110" height="7" rx="2" fill="#FFFFFF"/>
+          <rect x="320" y="320" width="110" height="10" rx="2" fill="#FFFFFF"/>
+          <rect x="450" y="326" width="110" height="4" rx="1" fill="#FFFFFF"/>
+          <rect x="580" y="325" width="110" height="5" rx="1" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b7cA" x="56" y="82">1. A REAL CLICK</text>
+        <text class="b7cS" x="56" y="100">on a Facebook Ads ad</text>
+        <text class="b7cS" x="56" y="114">the ad that worked</text>
+        <text class="b7cA" x="276" y="82">2. DOWNLOAD STARTS</text>
+        <text class="b7cS" x="276" y="100">malware on the phone</text>
+        <text class="b7cS" x="276" y="114">sees it begin</text>
+        <text class="b7cH" x="496" y="82">3. INJECTED CLICK</text>
+        <text class="b7cL" x="496" y="100">sent seconds before</text>
+        <text class="b7cL" x="496" y="114">the first launch</text>
+        <text class="b7cA" x="736" y="82">4. FIRST LAUNCH</text>
+        <text class="b7cM" x="736" y="100">install_time</text>
+
+        <text class="b7cA" x="56" y="178">WHO DID THE WORK</text>
+        <text class="b7cL" x="56" y="198">Facebook Ads: the real click, minutes earlier</text>
+        <text class="b7cH" x="466" y="178">WHO GETS THE INSTALL</text>
+        <text class="b7cL" x="466" y="198">brewreach_int: the last click before first launch</text>
+
+        <text class="b7cA" x="40" y="236">THE TRACE IN THE DATA: BREWREACH_INT, 180 CLICK INSTALLS (CONSTRUCTED)</text>
+        <text class="b7cH" x="115" y="252" text-anchor="middle">130</text>
+        <text class="b7cL" x="245" y="315" text-anchor="middle">13</text>
+        <text class="b7cL" x="375" y="312" text-anchor="middle">19</text>
+        <text class="b7cL" x="505" y="318" text-anchor="middle">8</text>
+        <text class="b7cL" x="635" y="317" text-anchor="middle">10</text>
+        <text class="b7cL" x="765" y="322" text-anchor="middle">0</text>
+
+        <text class="b7cS" x="115" y="348" text-anchor="middle">0-10 s</text>
+        <text class="b7cS" x="245" y="348" text-anchor="middle">11-60 s</text>
+        <text class="b7cS" x="375" y="348" text-anchor="middle">1-10 min</text>
+        <text class="b7cS" x="505" y="348" text-anchor="middle">10-60 min</text>
+        <text class="b7cS" x="635" y="348" text-anchor="middle">1-24 h</text>
+        <text class="b7cS" x="765" y="348" text-anchor="middle">over 1 day</text>
+
+        <text class="b7cN" x="40" y="374">Constructed rows: 130 of 180 click installs at 10 seconds or less, 72.2%. Coral: the injected click.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - nobody taps an ad, downloads an app and opens it inside ten seconds, 130 times out of 180</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The shape: a spike in the first seconds<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Protect360 guide describes the mechanism: "Fraudsters plant malware on mobile devices that alerts when a download of an app takes place. Instantly a click is sent". The glossary says where to look for it: hijacking analysis looks for a volume of installs during "the first 3-10 seconds after the click".</p>
+        <p>Hold that against what Part 1 said CTIT contains: reaching the store, the download and the wait before opening. A real person cannot fit all three into ten seconds. A click that was sent after the download had already started can.</p>
+        <p><strong>brewreach_int in Kettle's constructed rows.</strong> It has 180 installs, all credited to a click, and 130 of them have a CTIT of 10 seconds or less. That is 72.2%. Every other source in the table has 0.0% in that bucket. There is a second trace as well: 37.74 installs per 100 clicks, from only 477 clicks in the cost file. The guide's normal range tops out at 35%. A network that reports a click only when an install is already under way will convert almost every click it reports, which is the mirror image of a flood.</p>
+        <p>The threshold we use for this shape in the build-along, 20% or more of click installs at 10 seconds or less, is our own. The glossary gives the 3-10 second range; it gives no share. We say so wherever the rule appears.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Set the credit aside, keep the user<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A flagged install is still a real person with the app on a real phone. The question a flag raises is never whether the user exists. It is who, if anyone, should be paid for them. So nothing gets deleted. The credit moves.</p>
+        <p><strong>On the bench.</strong> The last rung of the bench in session 8 sets both flagged sources aside and hands each of their installs to the next touch that qualifies, or to organic if there is none. This is a modelled rule of ours. Both sources drop to 0 installs. Of brewreach_int's 180 installs, 60 return to an earlier Facebook Ads click, so Facebook Ads goes from 550 to 610. The other 400 installs across the two sources had no other touch and become organic, taking organic from 270 to 670. The app's total stays at 1,630 installs.</p>
+        <p><strong>What that does to the headline.</strong> Organic share goes from 16.6% to 41.1%. Cost does not change, because the invoices were paid, so eCPI goes from £4.15 to £6.70 and ROAS from 206.6% to 118.5%. The two cheapest sources were cheap because they were being paid for installs that Facebook Ads and nobody at all had produced.</p>
+        <p><strong>One more thing about the best-looking source.</strong> On the raw rows as delivered, brewreach_int shows a ROAS of 6115.7%. Much of that figure is a different defect altogether: its campaign runs in Japan, and revenue in yen was being added up as if it were pounds, the currency defect from session 6. With the currency fixed its ROAS reads 300.4%. Once flagged, it has no installs of its own to earn a return on. Two unrelated problems were stacked on one row of a report, and both made it look good.</p>
+        <p><strong>What AppsFlyer's own product does, shown from the official docs.</strong> Protect360, the premium feature, is described in its guide as providing "real-time fraud protection and post-attribution detection". It takes the same stance on the user: "app installs complete normally, and only attribution recording is affected". For hijacking caught in real time the outcome is that "Attribution is corrected to the last valid source". For fraud found later, the guide says "Once attributed, an install can't be erased.", so those installs are labelled, not removed. What it blocks on is not something we can teach: "The exact time values cited above, are withheld to protect our clients." Our rule tonight is not Protect360 and makes no claim to reproduce it. We also had no Protect360 raw reports to look at.</p>
+        <p><strong>The Enhanced attribution model.</strong> A separate article describes a model that works on flooding inside attribution itself. When flooding is detected on a device, AppsFlyer considers only eligible engagements, and "attribution is based on the last eligible click, which is not necessarily the most recent click". The article does not say what makes a click eligible, and it states no threshold.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The best source on the slide.</strong> A constructed composite: a quarterly review ranks media sources by return on ad spend, and a small network tops the table by a wide margin. The recommendation writes itself: give it more budget. An analyst asks one question first, which is what its installs did between the click and the open. Nearly all of them opened within moments of the click. The users were real, and they did buy. They had come from other channels, and some from no channel at all. The network's return was high because its cost was low and the revenue belonged to someone else's customers. Scaling it would have bought nothing.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Click-to-install time by media source, from the raw rows</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">You have Kettle &amp; Co's constructed installs and its cost file as CSV files. The queries below were run locally in DuckDB 1.5.3 with Python 3.11, and the outputs are pasted exactly as printed. The column names follow AppsFlyer's raw data field dictionary, so the same queries work on a real installs export with only the table names changed. The flag rule at the end is ours, and it is not Protect360.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Click installs by media source in six click-to-install time buckets, from Kettle and Co's constructed rows. The buckets are 0 to 10 seconds, 11 to 60 seconds, 1 to 10 minutes, 10 to 60 minutes, 1 to 24 hours and over 1 day. Apple Search Ads: 0, 21, 49, 36, 37, 7. Email: 0, 5, 18, 9, 15, 63. Facebook Ads: 0, 92, 145, 130, 106, 17. brewreach_int: 130, 13, 19, 8, 10, 0, flagged as a hijack-style spike. steepmedia_int: 0, 3, 15, 9, 42, 211, flagged as a click-flooding shape. teabox_qr: 0, 19, 28, 24, 19, 0.">
+        <defs>
+          <filter id="b7dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b7dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b7dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b7dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b7dM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b7dH" x="40" y="26">SIX SOURCES, SIX BUCKETS: FOUR ORDINARY SHAPES AND TWO THAT ARE NOT (CONSTRUCTED)</text>
+
+        <g filter="url(#b7dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M218 106 L258 106"/>
+          <rect x="324" y="91" width="40" height="15" rx="2" fill="#DCE9FF"/>
+          <rect x="430" y="72" width="40" height="34" rx="2" fill="#DCE9FF"/>
+          <rect x="536" y="81" width="40" height="25" rx="2" fill="#DCE9FF"/>
+          <rect x="642" y="80" width="40" height="26" rx="2" fill="#DCE9FF"/>
+          <rect x="748" y="101" width="40" height="5" rx="1" fill="#DCE9FF"/>
+
+          <path d="M218 152 L258 152"/>
+          <rect x="324" y="149" width="40" height="3" rx="1" fill="#DCE9FF"/>
+          <rect x="430" y="142" width="40" height="10" rx="2" fill="#DCE9FF"/>
+          <rect x="536" y="147" width="40" height="5" rx="1" fill="#DCE9FF"/>
+          <rect x="642" y="144" width="40" height="8" rx="2" fill="#DCE9FF"/>
+          <rect x="748" y="118" width="40" height="34" rx="2" fill="#DCE9FF"/>
+
+          <path d="M218 198 L258 198"/>
+          <rect x="324" y="176" width="40" height="22" rx="2" fill="#DCE9FF"/>
+          <rect x="430" y="164" width="40" height="34" rx="2" fill="#DCE9FF"/>
+          <rect x="536" y="168" width="40" height="30" rx="2" fill="#DCE9FF"/>
+          <rect x="642" y="173" width="40" height="25" rx="2" fill="#DCE9FF"/>
+          <rect x="748" y="194" width="40" height="4" rx="1" fill="#DCE9FF"/>
+
+          <rect x="218" y="210" width="40" height="34" rx="2" fill="#FF6E6E"/>
+          <rect x="324" y="241" width="40" height="3" rx="1" fill="#DCE9FF"/>
+          <rect x="430" y="239" width="40" height="5" rx="1" fill="#DCE9FF"/>
+          <rect x="536" y="242" width="40" height="2" rx="1" fill="#DCE9FF"/>
+          <rect x="642" y="241" width="40" height="3" rx="1" fill="#DCE9FF"/>
+          <path d="M748 244 L788 244"/>
+
+          <path d="M218 290 L258 290"/>
+          <path d="M324 290 L364 290"/>
+          <rect x="430" y="288" width="40" height="2" rx="1" fill="#DCE9FF"/>
+          <path d="M536 290 L576 290"/>
+          <rect x="642" y="283" width="40" height="7" rx="2" fill="#DCE9FF"/>
+          <rect x="748" y="256" width="40" height="34" rx="2" fill="#FF6E6E"/>
+
+          <path d="M218 336 L258 336"/>
+          <rect x="324" y="313" width="40" height="23" rx="2" fill="#DCE9FF"/>
+          <rect x="430" y="302" width="40" height="34" rx="2" fill="#DCE9FF"/>
+          <rect x="536" y="307" width="40" height="29" rx="2" fill="#DCE9FF"/>
+          <rect x="642" y="313" width="40" height="23" rx="2" fill="#DCE9FF"/>
+          <path d="M748 336 L788 336"/>
+        </g>
+
+        <text class="b7dA" x="218" y="52">0-10 s</text>
+        <text class="b7dA" x="324" y="52">11-60 s</text>
+        <text class="b7dA" x="430" y="52">1-10 min</text>
+        <text class="b7dA" x="536" y="52">10-60 min</text>
+        <text class="b7dA" x="642" y="52">1-24 h</text>
+        <text class="b7dA" x="748" y="52">over 1 day</text>
+
+        <text class="b7dL" x="40" y="101">Apple Search Ads</text>
+        <text class="b7dL" x="266" y="101">0</text>
+        <text class="b7dL" x="372" y="101">21</text>
+        <text class="b7dL" x="478" y="101">49</text>
+        <text class="b7dL" x="584" y="101">36</text>
+        <text class="b7dL" x="690" y="101">37</text>
+        <text class="b7dL" x="796" y="101">7</text>
+
+        <text class="b7dL" x="40" y="147">Email</text>
+        <text class="b7dL" x="266" y="147">0</text>
+        <text class="b7dL" x="372" y="147">5</text>
+        <text class="b7dL" x="478" y="147">18</text>
+        <text class="b7dL" x="584" y="147">9</text>
+        <text class="b7dL" x="690" y="147">15</text>
+        <text class="b7dL" x="796" y="147">63</text>
+
+        <text class="b7dL" x="40" y="193">Facebook Ads</text>
+        <text class="b7dL" x="266" y="193">0</text>
+        <text class="b7dL" x="372" y="193">92</text>
+        <text class="b7dL" x="478" y="193">145</text>
+        <text class="b7dL" x="584" y="193">130</text>
+        <text class="b7dL" x="690" y="193">106</text>
+        <text class="b7dL" x="796" y="193">17</text>
+
+        <text class="b7dH" x="40" y="224">brewreach_int</text>
+        <text class="b7dA" x="40" y="239">hijack-style spike</text>
+        <text class="b7dH" x="266" y="239">130</text>
+        <text class="b7dL" x="372" y="239">13</text>
+        <text class="b7dL" x="478" y="239">19</text>
+        <text class="b7dL" x="584" y="239">8</text>
+        <text class="b7dL" x="690" y="239">10</text>
+        <text class="b7dL" x="796" y="239">0</text>
+
+        <text class="b7dH" x="40" y="270">steepmedia_int</text>
+        <text class="b7dA" x="40" y="285">click-flooding shape</text>
+        <text class="b7dL" x="266" y="285">0</text>
+        <text class="b7dL" x="372" y="285">3</text>
+        <text class="b7dL" x="478" y="285">15</text>
+        <text class="b7dL" x="584" y="285">9</text>
+        <text class="b7dL" x="690" y="285">42</text>
+        <text class="b7dH" x="796" y="285">211</text>
+
+        <text class="b7dL" x="40" y="331">teabox_qr</text>
+        <text class="b7dL" x="266" y="331">0</text>
+        <text class="b7dL" x="372" y="331">19</text>
+        <text class="b7dL" x="478" y="331">28</text>
+        <text class="b7dL" x="584" y="331">24</text>
+        <text class="b7dL" x="690" y="331">19</text>
+        <text class="b7dL" x="796" y="331">0</text>
+
+        <text class="b7dN" x="40" y="362">Click installs, constructed rows; bars are scaled within each row. Coral: the two cells unlike the rest.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four sources peak in the middle; one has its installs in the first ten seconds and one has them after a full day</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Build one row per attributed install, with its click-to-install time in seconds.</strong> Three choices are in this query. <code>DISTINCT</code> removes the exact duplicate rows found in session 6. <code>event_name = 'install'</code> keeps the reinstall rows out. <code>media_source &lt;&gt; ''</code> drops organic installs, which have no touch to subtract.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>CREATE TEMP TABLE ctit AS
+  SELECT DISTINCT appsflyer_id, media_source, attributed_touch_type,
+         date_diff('second', CAST(attributed_touch_time AS TIMESTAMP),
+                             CAST(install_time AS TIMESTAMP)) AS ctit_s
+  FROM installs
+  WHERE event_name = 'install' AND media_source &lt;&gt; '';</div>
+      </div>
+      <div class="step">
+        <p><strong>Compute the three shares for every source.</strong> Ten seconds or less for the hijack shape, over 60 minutes and over 5 hours for the two published benchmarks. Each share is taken over click installs only.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT media_source, count(*) AS installs,
+       count(*) FILTER (WHERE attributed_touch_type = 'click') AS click_installs,
+       round(100.0 * count(*) FILTER (WHERE attributed_touch_type = 'click' AND ctit_s &lt;= 10)
+             / count(*) FILTER (WHERE attributed_touch_type = 'click'), 1) AS pct_10s_or_less,
+       round(100.0 * count(*) FILTER (WHERE attributed_touch_type = 'click' AND ctit_s &gt; 3600)
+             / count(*) FILTER (WHERE attributed_touch_type = 'click'), 1) AS pct_over_60_min,
+       round(100.0 * count(*) FILTER (WHERE attributed_touch_type = 'click' AND ctit_s &gt; 18000)
+             / count(*) FILTER (WHERE attributed_touch_type = 'click'), 1) AS pct_over_5_h
+FROM ctit GROUP BY 1 ORDER BY 2 DESC;
+
+media_source      installs  click_installs  pct_10s_or_less  pct_over_60_min  pct_over_5_h
+Facebook Ads      550       490             0.0              25.1             10.6
+steepmedia_int    280       280             0.0              90.4             86.4
+brewreach_int     180       180             72.2             5.6              1.1
+Apple Search Ads  150       150             0.0              29.3             14.7
+Email             110       110             0.0              70.9             64.5
+teabox_qr         90        90              0.0              21.1             0.0</div>
+        <p>Read it against the published lines. Facebook Ads and Apple Search Ads sit near 30% over 60 minutes, as the guide says normal traffic does. Three rows stand out: steepmedia_int and Email on the long side, brewreach_int on the short side. The next query separates the first two.</p>
+      </div>
+      <div class="step">
+        <p><strong>Add the conversion rate from the cost file.</strong> Clicks come from the networks' cost reporting, so only sources with cost rows appear. Email and teabox_qr are owned channels with no paid clicks and drop out of the join.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>WITH k AS (SELECT media_source, sum(CAST(clicks AS BIGINT)) AS clicks
+           FROM cost GROUP BY 1),
+     i AS (SELECT media_source, count(*) AS installs FROM ctit GROUP BY 1)
+SELECT i.media_source, i.installs, k.clicks,
+       round(100.0 * i.installs / k.clicks, 2) AS installs_per_100_clicks
+FROM i JOIN k USING (media_source) ORDER BY 4;
+
+media_source      installs  clicks  installs_per_100_clicks
+steepmedia_int    280       311107  0.09
+Facebook Ads      550       15133   3.63
+Apple Search Ads  150       1250    12.0
+brewreach_int     180       477     37.74</div>
+        <p>The published normal range is 0.5% to 35%. The two sources in the middle are inside it. steepmedia_int is under the floor and brewreach_int is over the ceiling.</p>
+      </div>
+      <div class="step">
+        <p><strong>Look at the distribution itself, in six buckets.</strong> Shares summarise; buckets show the shape. This is the table the figure above draws.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT media_source,
+       count(*) FILTER (WHERE ctit_s &lt;= 10) AS s_0_10,
+       count(*) FILTER (WHERE ctit_s &gt; 10 AND ctit_s &lt;= 60) AS s_11_60,
+       count(*) FILTER (WHERE ctit_s &gt; 60 AND ctit_s &lt;= 600) AS min_1_10,
+       count(*) FILTER (WHERE ctit_s &gt; 600 AND ctit_s &lt;= 3600) AS min_10_60,
+       count(*) FILTER (WHERE ctit_s &gt; 3600 AND ctit_s &lt;= 86400) AS h_1_24,
+       count(*) FILTER (WHERE ctit_s &gt; 86400) AS over_1_day
+FROM ctit WHERE attributed_touch_type = 'click' GROUP BY 1 ORDER BY 1;
+
+media_source      s_0_10  s_11_60  min_1_10  min_10_60  h_1_24  over_1_day
+Apple Search Ads  0       21       49        36         37      7
+Email             0       5        18        9          15      63
+Facebook Ads      0       92       145       130        106     17
+brewreach_int     130     13       19        8          10      0
+steepmedia_int    0       3        15        9          42      211
+teabox_qr         0       19       28        24         19      0</div>
+        <p>teabox_qr is worth a second look for the opposite reason: someone scans the code on the tin insert with the tin in their hand, and nobody takes more than a day. A healthy source has the shape of how people really use it.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the flag rule down as SQL, and say whose rule it is.</strong> A source gets the click-flooding flag when more than 50% of its click installs take over 60 minutes and it has under 0.5 installs per 100 clicks. Both numbers are benchmarks AppsFlyer publishes, and we require them together. It gets the hijack-style flag when 20% or more of its click installs land at 10 seconds or less. That threshold is our own. None of this is Protect360.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>WITH s AS (
+       SELECT media_source,
+              100.0 * count(*) FILTER (WHERE ctit_s &lt;= 10) / count(*) AS short_share,
+              100.0 * count(*) FILTER (WHERE ctit_s &gt; 3600) / count(*) AS long_share
+       FROM ctit WHERE attributed_touch_type = 'click' GROUP BY 1),
+     k AS (
+       SELECT c.media_source,
+              100.0 * (SELECT count(*) FROM ctit i WHERE i.media_source = c.media_source)
+                    / sum(CAST(c.clicks AS BIGINT)) AS cvr
+       FROM cost c GROUP BY 1)
+SELECT s.media_source,
+       CASE WHEN s.long_share &gt; 50 AND k.cvr &lt; 0.5 THEN 'click-flooding shape'
+            WHEN s.short_share &gt;= 20 THEN 'hijack-style spike'
+            ELSE '-' END AS flag
+FROM s LEFT JOIN k USING (media_source) ORDER BY 1;
+
+media_source      flag
+Apple Search Ads  -
+Email             -
+Facebook Ads      -
+brewreach_int     hijack-style spike
+steepmedia_int    click-flooding shape
+teabox_qr         -</div>
+        <p>Notice what the <code>LEFT JOIN</code> does for Email. It has a long share of 70.9%, but no row in the cost file, so its conversion rate is empty and the first condition cannot be true. The rule leaves the slow owned channel alone without a special case.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write to each network, with the evidence, as a question.</strong> No code. A flag is a shape in your data, not proof of what happened on a device, and the network can see things you cannot: site IDs, publishers, its own click logs. Ask for the breakdown that would explain the shape. The Protect360 guide suggests the cadence for the real thing: "At the start of each month contact the account manager in each ad network where fraud occurred."</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's two messages (constructed)</span>To brewreach_int, campaign jp_launch_cpi
+In August and September, 130 of the 180 installs attributed to you (72.2%)
+had a first launch 10 seconds or less after your click. Your cost reporting
+shows 477 clicks, so 37.74 installs per 100 clicks. Other sources on this app
+have no installs at all inside 10 seconds.
+Can you send clicks and installs by site ID, and explain how a click, a
+download and a first open fit inside 10 seconds?
+
+To steepmedia_int, campaign uk_autumn_blend_cpi
+In August and September your cost reporting shows 311,107 clicks and we
+attribute 280 installs to them: 0.09 installs per 100 clicks. 90.4% of those
+installs opened more than 60 minutes after the click and 86.4% more than
+5 hours after; 211 of the 280 opened more than a day after.
+Can you send clicks and installs by site ID, and tell us which placements
+produce clicks at this volume?</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The ranking that started the trouble</span>eCPI by media source, cheapest first
+brewreach_int      £1.90
+steepmedia_int     £2.20
+Apple Search Ads   £5.20
+Facebook Ads       £5.95
+-- decision: move budget to the top two
+-- eCPI is cost / installs. It cannot tell an install a source caused
+-- from an install a source claimed.</div>
+
+    <div class="callout tip">
+      <p><strong>Look at the distribution before the average.</strong> A mean click-to-install time hides both shapes: a few thousand seconds could be an ordinary source, or a spike at zero blended with a handful of slow installs. Buckets cost one query and cannot be averaged away. To see what the two flags do to eCPI, ROAS and organic share, switch the last rung on and off on <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>. For the SQL itself, <code>FILTER</code> and common table expressions are taught in <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">learn-sql-with-phoebe</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 8</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run the first two queries on your own installs export.</strong> One row per attributed install, then the three shares by media source. Write down every source with more than 50% over 60 minutes or any installs at all at 10 seconds or less.</li>
+      <li><strong>Add clicks.</strong> Find where click counts live for each paid source, join them, and compute installs per 100 clicks. Mark every source outside 0.5 to 35.</li>
+      <li><strong>Explain your slow sources.</strong> For each source with a long tail, write one sentence on whether the channel's nature explains it, as it does for a reminder email. If you cannot write the sentence, that source goes on the list.</li>
+      <li><strong>Draft one message.</strong> Pick the source with the strangest shape and write to its account manager: the numbers, the period, and one question. Do not send it until someone who owns the relationship has read it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 7 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Which two raw data columns give you click-to-install time?</p>
+      <button class="qopt" type="button">A · <code>event_time</code> and <code>install_time</code></button>
+      <button class="qopt" type="button">B · <code>device_download_time</code> and <code>install_time</code></button>
+      <button class="qopt" type="button">C · <code>attributed_touch_time</code> and <code>install_time</code></button>
+      <button class="qopt" type="button">D · <code>attributed_touch_time</code> and <code>device_download_time</code></button>
+      <p class="qwhy">attributed_touch_time is the time of the touch that got the credit, and install_time is the first launch after install. The gap between them runs from the click to the first open, so it includes the download and the wait before opening. Compute it on click installs only.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · A source has 90.4% of its click installs over 60 minutes and 0.09 installs per 100 clicks. What does that pair describe?</p>
+      <button class="qopt" type="button">A · The click-flooding shape: a long tail together with a tiny conversion rate</button>
+      <button class="qopt" type="button">B · The install-hijacking shape: clicks injected just before first launch</button>
+      <button class="qopt" type="button">C · A normal source: about 70% of installs arrive within the hour</button>
+      <button class="qopt" type="button">D · An owned channel such as email, where people respond days later</button>
+      <p class="qwhy">Both published benchmarks are broken at once: more than 50% over 60 minutes, and under 0.5 installs per 100 clicks. Hijacking leaves the opposite trace, a spike in the first seconds. An email channel can have the long tail, but it has no wall of paid clicks behind it, which is why the rule needs both conditions.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · On the bench's last rung brewreach_int is flagged. Where do its 180 installs go?</p>
+      <button class="qopt" type="button">A · They are deleted, and the app's install total falls by 180</button>
+      <button class="qopt" type="button">B · 60 return to an earlier Facebook Ads click and the rest become organic; none are deleted</button>
+      <button class="qopt" type="button">C · All 180 move to Facebook Ads, the largest source</button>
+      <button class="qopt" type="button">D · They stay with brewreach_int and only its cost is removed</button>
+      <p class="qwhy">The users are real, so the installs stay in the total of 1,630. Only the credit moves: to the next touch that qualifies, which for 60 of them is an earlier Facebook Ads click, and to organic where there is no other touch. That handover is a modelled rule on the bench, not Protect360.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Click flooding and install hijacking as defined, the conversion-rate and CTIT benchmarks, what Protect360 does and withholds</span><span class="note">Protect360 anti-fraud guide, support.appsflyer.com article 218254203, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The last eligible click when flooding is detected</span><span class="note">About the Enhanced attribution model, support.appsflyer.com article 41442782045073, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The CTIT definition, the 3-10 second range, the flat tail</span><span class="note">Click to install time (CTIT), AppsFlyer glossary, appsflyer.com/glossary/ctit, a marketing page, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>attributed_touch_time</code>, <code>attributed_touch_type</code>, <code>install_time</code></span><span class="note">Raw data field dictionary, support.appsflyer.com article 208387843, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The flag rule and its 20% threshold</span><span class="note">Ours: two published benchmarks required together, plus one threshold of our own for the 10-second spike. It is not Protect360</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Protect360 raw reports and blocking thresholds</span><span class="note">Not covered: no Protect360 reports were available, and the guide states that the exact values are withheld</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its rows, and the three real-world stories</span><span class="note">Constructed: seeded rows queried locally in DuckDB 1.5.3, and composites of common incidents</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 7 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>CTIT</b><span><code>install_time</code> minus <code>attributed_touch_time</code>, click installs only. Ends at first open, not at download.</span></div>
+      <div class="cheat-item"><b>Published normal</b><span>Around 30% over 60 minutes, around 20% over 5 hours, 0.5% to 35% conversion. Suspect above 50% and 40%.</span></div>
+      <div class="cheat-item"><b>Click flooding</b><span>Long flat tail together with a tiny conversion rate. Grows as the lookback window widens.</span></div>
+      <div class="cheat-item"><b>Install hijacking</b><span>A spike in the first 3-10 seconds after the click, and a conversion rate that is too good.</span></div>
+      <div class="cheat-item"><b>After a flag</b><span>Move the credit, keep the user. Ask the network a question, with the numbers. Our rule is not Protect360.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>steepmedia_int: 90.4% over 60 minutes, 0.09 per 100 clicks. brewreach_int: 72.2% at 10 seconds or less.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Every check from sessions 5, 6 and 7 now meets on one page. Session 8, The validation and metrics bench, starts from the rows exactly as they were delivered and climbs the ladder one fix at a time: deduplicate, fix the currency, align the clocks, set the flagged sources aside. Kettle's ROAS walks from 1097.3% down to 118.5%, and you write the one-page readout the marketing lead should have had in the first place.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 7 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b6-reconciling-installs-and-events.html">← Previous: Reconciling installs and events</a> &nbsp;·&nbsp; <a href="b8-the-validation-and-metrics-bench.html">Next: The validation and metrics bench →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

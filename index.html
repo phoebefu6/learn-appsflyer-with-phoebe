@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Fourteen sessions on AppsFlyer for marketing attribution: what a measurement partner counts, who gets the install, events and revenue, privacy, discrepancies and fraud shapes, ROAS and LTV, and builder sessions from the SDK to a validation and metrics bench.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="AppsFlyer for Marketing Attribution - Learn with Phoebe">
+<meta property="og:description" content="On 1,750 constructed install rows, ROAS reads 1097.3% as delivered and 118.5% once duplicates, currencies, time zones and two flagged sources are handled. The bench shows which fix moved it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AppsFlyer for Marketing Attribution - Learn with Phoebe">
+<meta name="twitter:description" content="Implementation, data collection, data validation, metric building and analytics on AppsFlyer data, with a bench that computes every number.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn AppsFlyer with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  .bench-link { margin-top: 1rem; }
+  .bench-link a { display: inline-block; font-weight: 800; color: var(--indigo-deep); background: var(--amber-50); border: 1.5px solid var(--amber); border-radius: 999px; padding: .35rem 1rem; text-decoration: none; }
+  .bench-link a:hover { background: var(--amber); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data &amp; Analytics</div>
+    <h1>AppsFlyer for <span class="accent">Marketing Attribution</span></h1>
+    <p class="sub">AppsFlyer counts the first time an app is opened and decides which media source, if any, gets the credit. Everything a marketing team later calls installs, ROAS or LTV is built on that count and on the events the app sends afterwards. Six leader sessions teach you to read those numbers and to know when not to trust them, with no code and no account. Eight builder sessions follow the data from the SDK to the warehouse on the constructed Kettle &amp; Co, and end in a bench that validates the raw rows before it builds a single metric.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="14">14</b><span>sessions, two tracks</span></div>
+      <div class="stat"><b data-count="1750">1750</b><span>install rows on the bench</span></div>
+      <div class="stat"><b data-count="12">12</b><span>validation checks</span></div>
+      <div class="stat"><b data-count="7">7</b><span>build-alongs really run</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Leader track 🧭 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· six sessions, no code, no account</span></h2>
+      <p class="plede">For marketing, product and data leaders who sign off on app budgets. What gets counted and when, who gets the credit, what the app must send, what privacy removed, when a number is safe to act on, and how to read ROAS, cohorts and LTV.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-what-a-measurement-partner-does.html" style="--diff:#34D399">
+        <span class="cicon">🧭</span>
+        <span class="cnum">Leader session 1 · start here</span>
+        <h3>What a measurement partner does</h3>
+        <p>One app and three honest counts: the store&#x27;s download, the ad network&#x27;s engagement and AppsFlyer&#x27;s first launch. Where AppsFlyer sits, and what organic really means.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/a2-who-gets-the-install.html" style="--diff:#34D399">
+        <span class="cicon">🎯</span>
+        <span class="cnum">Leader session 2</span>
+        <h3>Who gets the install</h3>
+        <p>Attribution methods and their priority, click over view, lookback windows and their defaults, self-reporting networks, re-attribution and retargeting, with a live window lever.</p>
+      </a>
+      <a class="course-card" href="courses/a3-the-event-and-revenue-contract.html" style="--diff:#FBBF24">
+        <span class="cicon">🧾</span>
+        <span class="cnum">Leader session 3</span>
+        <h3>The event and revenue contract</h3>
+        <p>An event plan as a contract between marketing, the developer and the data team: names, parameters, revenue and currency, and what a missing currency turns into.</p>
+      </a>
+      <a class="course-card" href="courses/a4-what-privacy-took-away.html" style="--diff:#FBBF24">
+        <span class="cicon">🕶️</span>
+        <span class="cnum">Leader session 4</span>
+        <h3>What privacy took away</h3>
+        <p>App Tracking Transparency, SKAdNetwork postbacks and conversion values, aggregated privacy, and what an iOS number can and cannot tell you now.</p>
+      </a>
+      <a class="course-card" href="courses/a5-can-i-trust-this-number.html" style="--diff:#FB923C">
+        <span class="cicon">⚖️</span>
+        <span class="cnum">Leader session 5</span>
+        <h3>Can I trust this number</h3>
+        <p>Why the store, the ad network and AppsFlyer disagree, the documented causes one by one, the shapes that suggest fraud, with a live discrepancy splitter.</p>
+      </a>
+      <a class="course-card" href="courses/a6-reading-roas-cohorts-and-ltv.html" style="--diff:#F87171">
+        <span class="cicon">📈</span>
+        <span class="cnum">Leader session 6</span>
+        <h3>Reading ROAS, cohorts and LTV</h3>
+        <p>Lifetime value data against activity data, eCPI, ARPU, ROI and ROAS as documented, cohorts and retention, and the one-page readout a leader should ask for.</p>
+        <span class="meta"><span class="pill amber">the leader capstone</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Builder track 🔬 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· eight sessions, a laptop, no AppsFlyer account</span></h2>
+      <p class="plede">The Builder spine is implementation, data collection, data validation, metric building and analytics, in that order. SDK and dashboard steps are shown from AppsFlyer's official documentation and labelled. Every query runs on a laptop against constructed rows, with the tool and version named.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/b1-sdk-integration-and-test-devices.html" style="--diff:#34D399">
+        <span class="cicon">🧱</span>
+        <span class="cnum">Builder session 1 · start here</span>
+        <h3>SDK integration and test devices</h3>
+        <p>The dev key and app ID, init and start on Android and iOS as documented, debug logs, the ATT wait, test devices, and why a repeat install never shows up.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/b2-attribution-links-onelink-and-deep-linking.html" style="--diff:#34D399">
+        <span class="cicon">🔗</span>
+        <span class="cnum">Builder session 2</span>
+        <h3>Attribution links, OneLink and deep linking</h3>
+        <p>The parameters that name a media source and a campaign, OneLink for email and the QR code on the tin, deep linking, and eight links parsed and audited.</p>
+      </a>
+      <a class="course-card" href="courses/b3-in-app-events-revenue-and-server-to-server.html" style="--diff:#FBBF24">
+        <span class="cicon">🛒</span>
+        <span class="cnum">Builder session 3</span>
+        <h3>In-app events, revenue and server-to-server</h3>
+        <p>Event names and parameters, af_revenue and af_currency, the customer user ID, server-to-server events and what is never deduplicated, with an event-plan audit.</p>
+      </a>
+      <a class="course-card" href="courses/b4-skan-and-consent-in-the-data.html" style="--diff:#FBBF24">
+        <span class="cicon">🔐</span>
+        <span class="cnum">Builder session 4</span>
+        <h3>SKAN and consent in the data</h3>
+        <p>What consent leaves in a raw row, SKAN postbacks, and a 6-bit conversion value schema encoded and decoded by hand.</p>
+      </a>
+      <a class="course-card" href="courses/b5-getting-the-data-out.html" style="--diff:#FB923C">
+        <span class="cicon">📤</span>
+        <span class="cnum">Builder session 5</span>
+        <h3>Getting the data out</h3>
+        <p>The export page, Pull API, Push API, Data Locker and Master API, the field dictionary, two spellings of every column, and a first profile of the files.</p>
+      </a>
+      <a class="course-card" href="courses/b6-reconciling-installs-and-events.html" style="--diff:#FB923C">
+        <span class="cicon">🧮</span>
+        <span class="cnum">Builder session 6</span>
+        <h3>Reconciling installs and events</h3>
+        <p>Duplicates, missing currency, time zones and install-day drift, reinstall rows, the store gap split into its causes, and event-plan conformance.</p>
+      </a>
+      <a class="course-card" href="courses/b7-fraud-signals-in-raw-data.html" style="--diff:#FB923C">
+        <span class="cicon">🚩</span>
+        <span class="cnum">Builder session 7</span>
+        <h3>Fraud signals in raw data</h3>
+        <p>Click-to-install time by media source, the click-flooding shape and the hijack spike, published benchmarks, and a flag rule you can read line by line.</p>
+      </a>
+      <a class="course-card" href="courses/b8-the-validation-and-metrics-bench.html" style="--diff:#F87171">
+        <span class="cicon">🎛️</span>
+        <span class="cnum">Builder session 8</span>
+        <h3>The validation and metrics bench</h3>
+        <p>Twelve checks on 1,750 install rows and 6,789 event rows, then a five-rung ladder to installs, eCPI, ROAS, ROI, ARPU and retention, with two levers and three break buttons.</p>
+        <span class="meta"><span class="pill amber">the builder capstone</span></span>
+      </a>
+    </div>
+    <p class="bench-link"><a href="courses/b8-the-validation-and-metrics-bench.html#bench">🎛️ Open the validation and metrics bench →</a></p>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>foundations</span>
+      <span><i style="background:#FB923C"></i>hands-on</span>
+      <span><i style="background:#F87171"></i>advanced and capstone</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same data. Each track starts at its own session 1, because the definition of an install is what makes the rest arguable.</p>
+      <div class="path"><b>💼 I sign off on the app budget</b>
+        <a class="pstep" href="courses/a1-what-a-measurement-partner-does.html">L1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a2-who-gets-the-install.html">L2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-can-i-trust-this-number.html">L5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-reading-roas-cohorts-and-ltv.html">L6</a>
+        <span style="font-size:.82rem;color:var(--muted)">the counts, the credit, trust, then ROAS and LTV</span>
+      </div>
+      <div class="path"><b>🧾 I own the tracking plan</b>
+        <a class="pstep" href="courses/a3-the-event-and-revenue-contract.html">L3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b1-sdk-integration-and-test-devices.html">B1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b2-attribution-links-onelink-and-deep-linking.html">B2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b3-in-app-events-revenue-and-server-to-server.html">B3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b4-skan-and-consent-in-the-data.html">B4</a>
+        <span style="font-size:.82rem;color:var(--muted)">the contract, the SDK, links, events, then privacy</span>
+      </div>
+      <div class="path"><b>🔬 I build the metrics</b>
+        <a class="pstep" href="courses/b5-getting-the-data-out.html">B5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b6-reconciling-installs-and-events.html">B6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b7-fraud-signals-in-raw-data.html">B7</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b8-the-validation-and-metrics-bench.html">B8</a>
+        <span style="font-size:.82rem;color:var(--muted)">export, reconcile, fraud signals, then the bench</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Fourteen stamps across both tracks, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">Pages about attribution should be exact about which of their own numbers are documented, which are computed, and which are constructed.</p>
+    </div>
+    <table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+      <tr><td>Definitions, windows, field names and formulas</td><td>Quoted from AppsFlyer's help center and developer hub as read on 10 December 2026, with the article named on each page. Products change: re-verify before relying on a default</td></tr>
+      <tr><td>Dashboard and SDK steps</td><td>Shown, from the official documentation. Nobody needed an AppsFlyer account to write or to follow these pages, and no screen was clicked through. Premium features are tagged as such</td></tr>
+      <tr><td>The bench</td><td>Computed in the page from seeded rows with defects planted in known quantities. A Python twin recomputes every figure and the two agree. It is not AppsFlyer and it is not Protect360: a real account also applies attribution, fraud and privacy rules that are not public</td></tr>
+      <tr><td>Builder outputs</td><td>Really run on a laptop: DuckDB 1.5.3 with Python 3.11, and Node 22 for the link audit. Outputs are pasted as printed</td></tr>
+      <tr><td>The fraud rule</td><td>Ours: two benchmarks AppsFlyer publishes and one threshold of our own, written out beside the table that uses it</td></tr>
+      <tr><td>Kettle &amp; Co</td><td>Constructed: a fictional tea brand, its app, campaigns, media sources, people and every row</td></tr>
+      <tr><td>The AppsFlyer Learning Portal</td><td>The official self-study route for customers. It needs a customer login and its content was not read</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">Both tracks at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-marketing-analytics-with-phoebe/">Marketing Analytics ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Product Analytics ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">Data Observability ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "AppsFlyer for\nMarketing Attribution",
+  "centerColor": "#1757C2",
+  "sessions": [
+    {
+      "label": "Measurement partner",
+      "href": "courses/a1-what-a-measurement-partner-does.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Three counts",
+          "href": "courses/a1-what-a-measurement-partner-does.html"
+        },
+        {
+          "label": "Organic",
+          "href": "courses/a1-what-a-measurement-partner-does.html"
+        }
+      ]
+    },
+    {
+      "label": "Who gets the install",
+      "href": "courses/a2-who-gets-the-install.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Lookback windows",
+          "href": "courses/a2-who-gets-the-install.html"
+        },
+        {
+          "label": "Last touch",
+          "href": "courses/a2-who-gets-the-install.html"
+        }
+      ]
+    },
+    {
+      "label": "Event contract",
+      "href": "courses/a3-the-event-and-revenue-contract.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Event plan",
+          "href": "courses/a3-the-event-and-revenue-contract.html"
+        },
+        {
+          "label": "af_revenue",
+          "href": "courses/a3-the-event-and-revenue-contract.html"
+        }
+      ]
+    },
+    {
+      "label": "Privacy",
+      "href": "courses/a4-what-privacy-took-away.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "ATT",
+          "href": "courses/a4-what-privacy-took-away.html"
+        },
+        {
+          "label": "SKAN",
+          "href": "courses/a4-what-privacy-took-away.html"
+        }
+      ]
+    },
+    {
+      "label": "Trust the number",
+      "href": "courses/a5-can-i-trust-this-number.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Discrepancies",
+          "href": "courses/a5-can-i-trust-this-number.html"
+        },
+        {
+          "label": "Fraud shapes",
+          "href": "courses/a5-can-i-trust-this-number.html"
+        }
+      ]
+    },
+    {
+      "label": "ROAS and LTV",
+      "href": "courses/a6-reading-roas-cohorts-and-ltv.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "LTV vs activity",
+          "href": "courses/a6-reading-roas-cohorts-and-ltv.html"
+        },
+        {
+          "label": "ROAS",
+          "href": "courses/a6-reading-roas-cohorts-and-ltv.html"
+        }
+      ]
+    },
+    {
+      "label": "SDK + test devices",
+      "href": "courses/b1-sdk-integration-and-test-devices.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "init and start",
+          "href": "courses/b1-sdk-integration-and-test-devices.html"
+        },
+        {
+          "label": "Test devices",
+          "href": "courses/b1-sdk-integration-and-test-devices.html"
+        }
+      ]
+    },
+    {
+      "label": "Links + OneLink",
+      "href": "courses/b2-attribution-links-onelink-and-deep-linking.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "pid and c",
+          "href": "courses/b2-attribution-links-onelink-and-deep-linking.html"
+        },
+        {
+          "label": "OneLink",
+          "href": "courses/b2-attribution-links-onelink-and-deep-linking.html"
+        }
+      ]
+    },
+    {
+      "label": "Events + revenue",
+      "href": "courses/b3-in-app-events-revenue-and-server-to-server.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Event structure",
+          "href": "courses/b3-in-app-events-revenue-and-server-to-server.html"
+        },
+        {
+          "label": "S2S events",
+          "href": "courses/b3-in-app-events-revenue-and-server-to-server.html"
+        }
+      ]
+    },
+    {
+      "label": "SKAN + consent",
+      "href": "courses/b4-skan-and-consent-in-the-data.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Conversion value",
+          "href": "courses/b4-skan-and-consent-in-the-data.html"
+        },
+        {
+          "label": "Consent",
+          "href": "courses/b4-skan-and-consent-in-the-data.html"
+        }
+      ]
+    },
+    {
+      "label": "Data out",
+      "href": "courses/b5-getting-the-data-out.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Raw data reports",
+          "href": "courses/b5-getting-the-data-out.html"
+        },
+        {
+          "label": "Field dictionary",
+          "href": "courses/b5-getting-the-data-out.html"
+        }
+      ]
+    },
+    {
+      "label": "Reconciling",
+      "href": "courses/b6-reconciling-installs-and-events.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Deduplication",
+          "href": "courses/b6-reconciling-installs-and-events.html"
+        },
+        {
+          "label": "Time zones",
+          "href": "courses/b6-reconciling-installs-and-events.html"
+        }
+      ]
+    },
+    {
+      "label": "Fraud signals",
+      "href": "courses/b7-fraud-signals-in-raw-data.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "CTIT",
+          "href": "courses/b7-fraud-signals-in-raw-data.html"
+        },
+        {
+          "label": "Click flooding",
+          "href": "courses/b7-fraud-signals-in-raw-data.html"
+        }
+      ]
+    },
+    {
+      "label": "The bench",
+      "href": "courses/b8-the-validation-and-metrics-bench.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Validation ladder",
+          "href": "courses/b8-the-validation-and-metrics-bench.html"
+        },
+        {
+          "label": "Metric building",
+          "href": "courses/b8-the-validation-and-metrics-bench.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/app.js?v=1"></script>
+<script src="assets/mindmap.js?v=1"></script>
+</body>
+</html>

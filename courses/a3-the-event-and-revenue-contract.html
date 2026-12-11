@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 3 of 6. The event and revenue contract: what an in-app event is and why its name is a promise, why only af_revenue counts and what a missing af_currency does, the two doors for events (SDK and server-to-server), the customer user ID, and a one-page event plan with three acceptance checks.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The event and revenue contract - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 3 of 6. App revenue reads three and a half times too high and nothing was stolen: the events did not keep a contract nobody had written down. Tonight you write it on one page.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a3-the-event-and-revenue-contract.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The event and revenue contract - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 3 of 6. Event names, af_revenue and af_currency, two doors for events, and a one-page event plan someone actually checks.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 3 · The event and revenue contract - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 3 of 6</div>
+    <h1>The event and <span class="accent">revenue contract</span></h1>
+    <p class="sub">An install tells you someone arrived. Everything you want to know afterwards, did they register, did they buy, how much, in which currency, reaches AppsFlyer only if the app says it, in words AppsFlyer and your partners understand. Those words are a contract between the marketing lead, the mobile developer and the data team. Tonight we read what AppsFlyer's documentation promises about event names, revenue, currency and duplicates, see what a loose contract did to one constructed brand's numbers, and write the contract on one page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Events, revenue, identity</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the event plan</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, is eight weeks into its Tea Club app. The finance partner has put two numbers side by side and wants to know why app revenue in the AppsFlyer rows is three and a half times what the bank saw. The rows say £59,975.96. With every amount read in the currency it was really charged in, the same rows say £16,722.20. Nothing was stolen and nobody lied. The app's events did not keep their side of a contract that nobody had written down: which event names exist, which parameter carries the money, which currency it is in, and who is allowed to send an order.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page event plan for your own app, written as a contract: every event name, when it fires, who sends it, whether it carries revenue, which parameters are required, and three acceptance checks with a named owner. Kettle &amp; Co's constructed plan is the worked example, with the three counts where its rows fail: 41, 51 and 64.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers what an in-app event is and how it is named</span>
+      <h2>An event is a sentence the app says about one install</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's overview article describes in-app events in one line: "Record post-install in-app events (such as login, register, or in-app purchase) attributed to media sources and campaigns." Two things are packed in there. An event is something the app chooses to report: "An in-app event comprises an event name and can include event parameters." And an event never stands alone. It belongs to an install, and it inherits whatever source that install was credited to in session 2.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One constructed Kettle and Co user and the eight event names in the event plan: af_complete_registration, af_add_to_cart, af_initiated_checkout, af_purchase, af_start_trial, af_subscribe, reorder_tapped and brew_timer_started. Every event is tied back to one install, credited to Facebook Ads and the campaign uk_subscribe_prospecting. Six names are predefined and two are custom. The two revenue events, af_purchase and af_subscribe, are highlighted.">
+        <defs>
+          <filter id="a3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a3aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a3aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3aM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="a3aH" x="40" y="26">ONE KETTLE &amp; CO USER (CONSTRUCTED), EIGHT EVENT NAMES, ONE INSTALL THAT OWNS THEM</text>
+
+        <g filter="url(#a3aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="188" height="54" rx="10" transform="rotate(-0.4 134 77)" fill="#FFFFFF"/>
+          <rect x="244" y="50" width="188" height="54" rx="10" transform="rotate(0.4 338 77)" fill="#FFFFFF"/>
+          <rect x="448" y="50" width="188" height="54" rx="10" transform="rotate(-0.3 542 77)" fill="#FFFFFF"/>
+          <rect x="652" y="50" width="188" height="54" rx="10" transform="rotate(0.4 746 77)" fill="#FF6E6E"/>
+          <path d="M134 108 L134 135" marker-end="url(#a3aAr)"/>
+          <path d="M338 108 L338 135" marker-end="url(#a3aAr)"/>
+          <path d="M542 108 L542 135" marker-end="url(#a3aAr)"/>
+          <path d="M746 108 L746 135" marker-end="url(#a3aAr)"/>
+          <rect x="40" y="140" width="800" height="44" rx="10" fill="#DCE9FF"/>
+          <path d="M134 216 L134 189" marker-end="url(#a3aAr)"/>
+          <path d="M338 216 L338 189" marker-end="url(#a3aAr)"/>
+          <path d="M542 216 L542 189" marker-end="url(#a3aAr)"/>
+          <path d="M746 216 L746 189" marker-end="url(#a3aAr)"/>
+          <rect x="40" y="220" width="188" height="54" rx="10" transform="rotate(0.4 134 247)" fill="#FFFFFF"/>
+          <rect x="244" y="220" width="188" height="54" rx="10" transform="rotate(-0.4 338 247)" fill="#FF6E6E"/>
+          <rect x="448" y="220" width="188" height="54" rx="10" transform="rotate(0.3 542 247)" fill="#FFFFFF"/>
+          <rect x="652" y="220" width="188" height="54" rx="10" transform="rotate(-0.4 746 247)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a3aM" x="52" y="73">af_complete_registration</text>
+        <text class="a3aS" x="52" y="91">predefined · signs up</text>
+        <text class="a3aM" x="256" y="73">af_add_to_cart</text>
+        <text class="a3aS" x="256" y="91">predefined · adds a tin</text>
+        <text class="a3aM" x="460" y="73">af_initiated_checkout</text>
+        <text class="a3aS" x="460" y="91">predefined · checkout</text>
+        <text class="a3aM" x="664" y="73">af_purchase</text>
+        <text class="a3aL" x="664" y="91">revenue in af_revenue</text>
+        <text class="a3aA" x="56" y="158">THE INSTALL THAT OWNS ALL EIGHT EVENTS</text>
+        <text class="a3aL" x="56" y="175">one appsflyer_id · media source Facebook Ads · campaign uk_subscribe_prospecting</text>
+        <text class="a3aM" x="52" y="243">af_start_trial</text>
+        <text class="a3aS" x="52" y="261">predefined · free trial</text>
+        <text class="a3aM" x="256" y="243">af_subscribe</text>
+        <text class="a3aL" x="256" y="261">revenue in af_revenue</text>
+        <text class="a3aM" x="460" y="243">reorder_tapped</text>
+        <text class="a3aS" x="460" y="261">custom · taps reorder</text>
+        <text class="a3aM" x="664" y="243">brew_timer_started</text>
+        <text class="a3aS" x="664" y="261">custom · starts a timer</text>
+        <text class="a3aN" x="40" y="300">Every event row carries the media source of its install. Coral: the two events that carry revenue.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - eight names, one install: whoever was credited with the install is credited with everything the user does next</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Events belong to an install<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The credit travels with the user.</strong> The overview article states the rule: "In-app events are attributed to the media source responsible for the install throughout the lifetime of the user." A purchase three weeks after install lands on the same media source and campaign as the install did. That is why the argument in session 2 about who gets the install matters so much: the winner collects every later event too, revenue included.</p>
+        <p><strong>Two kinds of name.</strong> AppsFlyer publishes a list of predefined event names, all starting with <code>af_</code>, such as <code>af_purchase</code> ("Used to record purchase events (and associate revenue to them).") and <code>af_subscribe</code> ("Used to record paid subscription purchases."). Anything else is a custom event with a name you invent. The article's reason for preferring the predefined ones is practical: "Predefined naming allows for smooth mapping of events to partners." Kettle's plan has six predefined names and two custom ones, <code>reorder_tapped</code> and <code>brew_timer_started</code>, for things no standard name covers.</p>
+        <table class="clean">
+          <thead><tr><th>The documented rule</th><th>In AppsFlyer's words</th></tr></thead>
+          <tbody>
+            <tr><td>Names are case-sensitive in raw data</td><td>"af_purchase and af_PURCHASE are two different events in the raw data"</td></tr>
+            <tr><td>No spaces</td><td>"Event names cannot contain empty spaces."</td></tr>
+            <tr><td>First character</td><td>A name cannot begin with a double quote mark, an equals sign, a plus sign or a minus sign.</td></tr>
+            <tr><td>Length, from the developer docs</td><td>"Valid custom event names: up to 100 characters, non-English characters supported."</td></tr>
+            <tr><td>How many different names</td><td>"There is a cardinality limit of 300 unique events per day."</td></tr>
+            <tr><td>Where to begin</td><td>"It is recommended to start with 3-5 events that you can use as KPIs"</td></tr>
+          </tbody>
+        </table>
+        <p>The developer page does not say what happens to a name longer than 100 characters, so the plan should simply never get near it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why names are a contract<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>A renamed event is a new event.</strong> AppsFlyer does not know that <code>add_to_cart</code> and <code>af_add_to_cart</code> mean the same thing. They are two names, so they are two events, each with its own count. Every dashboard, every funnel and every query that was built on the old name keeps running and quietly shows less.</p>
+        <p><strong>Partners map by name.</strong> When events are shared with an ad network, the mapping is name to name. The event structure article lists, for each predefined event, "the event mapping used for Meta ads, Google Ads, TikTok, Snap, X Ads, Amazon Ads, and Criteo". A name that is not the agreed one does not reach the partner as the agreed event, and the network's optimisation is fed less than you think.</p>
+        <p><strong>Kettle's rows show it.</strong> The constructed in-app event rows hold 41 event rows named <code>add_to_cart</code>, without the prefix. That name is not in the plan. One old Android build still sends it. Nobody decided to change the name; one build simply never kept the promise, and until someone compared the rows with the plan, nobody could have known.</p>
+        <p>Designing which events a product should have in the first place, and analysing the funnels they form, is the business of <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Product Analytics</a>. Here we keep to AppsFlyer's side: names, revenue parameters and identity.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The funnel that lost a third of its users.</strong> A constructed composite: a shopping app ships a tidy-up release in which a developer renames the checkout event to match a new naming style. The previous version is still on many phones, so for weeks the same action arrives under two names. The funnel on the old name loses about a third of its users overnight and the growth team spends a fortnight hunting for a checkout bug that does not exist. The fix was never technical. It was a list of agreed names that a release could be checked against.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers revenue and currency</span>
+      <h2>One parameter carries the money, another says which money</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer does not read your bank account or your order system. The overview article is blunt: "In-app events are the only source of revenue data in AppsFlyer." So revenue is whatever number the app or the backend puts in one specific parameter, in whatever currency a second parameter names. If the second parameter is missing, AppsFlyer does not guess from the user's country. It applies a default, and the default is not your currency.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 298" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three constructed Kettle and Co purchases. A UK order sends af_revenue 18.00 with af_currency GBP and is recorded as 18.00 GBP. A Japan order sends af_revenue 1800 with af_currency JPY and is recorded as 1,800 JPY. A Japan order from an old Android build sends af_revenue 1800 with no af_currency and is recorded as 1,800 USD, the default. The bench uses fixed constructed rates of 1 GBP to 190 JPY and 1 USD to 0.80 GBP.">
+        <defs>
+          <filter id="a3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a3bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a3bV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3bM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="a3bH" x="40" y="26">THREE PURCHASES LEAVE THE APP, ONE ARRIVES IN THE WRONG CURRENCY (KETTLE &amp; CO, CONSTRUCTED)</text>
+
+        <g filter="url(#a3bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="62" width="250" height="64" rx="10" transform="rotate(-0.4 165 94)" fill="#FFFFFF"/>
+          <rect x="315" y="62" width="250" height="64" rx="10" transform="rotate(0.3 440 94)" fill="#FFFFFF"/>
+          <rect x="590" y="62" width="250" height="64" rx="10" transform="rotate(-0.3 715 94)" fill="#FFFFFF"/>
+          <path d="M165 131 L165 160" marker-end="url(#a3bAr)"/>
+          <path d="M440 131 L440 160" marker-end="url(#a3bAr)"/>
+          <path d="M715 131 L715 160" marker-end="url(#a3bAr)"/>
+          <rect x="40" y="166" width="250" height="64" rx="10" transform="rotate(0.3 165 198)" fill="#EEF4FF"/>
+          <rect x="315" y="166" width="250" height="64" rx="10" transform="rotate(-0.3 440 198)" fill="#EEF4FF"/>
+          <rect x="590" y="166" width="250" height="64" rx="10" transform="rotate(0.4 715 198)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a3bA" x="40" y="52">A UK ORDER</text>
+        <text class="a3bA" x="315" y="52">A JAPAN ORDER</text>
+        <text class="a3bA" x="590" y="52">A JAPAN ORDER, OLD ANDROID BUILD</text>
+        <text class="a3bM" x="56" y="88">af_revenue:  18.00</text>
+        <text class="a3bM" x="56" y="106">af_currency: GBP</text>
+        <text class="a3bM" x="331" y="88">af_revenue:  1800</text>
+        <text class="a3bM" x="331" y="106">af_currency: JPY</text>
+        <text class="a3bM" x="606" y="88">af_revenue:  1800</text>
+        <text class="a3bM" x="606" y="106">af_currency: (not sent)</text>
+        <text class="a3bS" x="177" y="150">recorded as</text>
+        <text class="a3bS" x="452" y="150">recorded as</text>
+        <text class="a3bS" x="727" y="150">recorded as</text>
+        <text class="a3bV" x="56" y="193">18.00 GBP</text>
+        <text class="a3bS" x="56" y="214">eighteen pounds, as charged</text>
+        <text class="a3bV" x="331" y="193">1,800 JPY</text>
+        <text class="a3bS" x="331" y="214">yen, as charged</text>
+        <text class="a3bV" x="606" y="193">1,800 USD</text>
+        <text class="a3bL" x="606" y="214">the default, not what was paid</text>
+        <text class="a3bL" x="40" y="258">Fixed constructed rates on the bench: 1 GBP = 190 JPY, 1 USD = 0.80 GBP.</text>
+        <text class="a3bN" x="40" y="278">The same 1,800 is a tin of tea in yen and a very large order in dollars. Nothing in the row says which was meant.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the amount was right all three times; the third row lost the one word that says what the amount means</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>af_revenue is the only number that counts<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The money parameter.</strong> The event structure article defines it: "Total amount of purchases. af_revenue is counted as revenue in the AppsFlyer platform. It also counts negative revenue, from cancellations or refunds." A refund is sent as a negative value: "all you have to do is append the minus sign (-) to the revenue value that you pass to af_revenue".</p>
+        <p><strong>The look-alike.</strong> There is a second money-shaped parameter, <code>af_price</code>, and it does not count: "You can use af_price as a monetary parameter that is not counted as revenue". It is meant for things like the price of an item added to a cart. A purchase that carries <code>af_price</code> and no <code>af_revenue</code> records no revenue at all, and nothing warns you.</p>
+        <p><strong>The currency parameter.</strong> <code>af_currency</code> says which money. The developer docs give the format: "The currency code should be a 3 character ISO 4217 code", so GBP, JPY, USD. And the overview article gives the sentence every leader should know by heart: "If af_currency is missing from the event's parameters, AppsFlyer sends it with the default value" USD. Not the app's currency. Not the user's country. US dollars.</p>
+        <table class="clean">
+          <thead><tr><th>Also documented</th><th>In AppsFlyer's words</th></tr></thead>
+          <tbody>
+            <tr><td>The number must be a bare number</td><td>"This means no commas, currency signs, for example, ($), special characters, or text."</td></tr>
+            <tr><td>It is gross, as sent</td><td>"It does not include any calculations for VAT or app store commissions"</td></tr>
+            <tr><td>Conversion for dashboards</td><td>"AppsFlyer uses Open Exchange Rates for currency conversion. The exchange rate is updated on an hourly basis."</td></tr>
+          </tbody>
+        </table>
+        <p>So AppsFlyer converts carefully, at hourly market rates, from whatever currency the event names. It cannot convert carefully from a currency the event never named.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What that did to Kettle<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Kettle &amp; Co's app currency is GBP and its Japan storefront charges JPY. The constructed rows carry three revenue defects, each one a broken clause of the contract.</p>
+        <table class="clean">
+          <thead><tr><th>What the data team found</th><th>Rows</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue rows tagged USD because no <code>af_currency</code> was sent</td><td>51</td><td>14 from Japan and 37 from the UK. Yen amounts and pound amounts, all read as dollars.</td></tr>
+            <tr><td>Revenue rows in JPY</td><td>196</td><td>Correctly labelled, and not the app currency. Anyone who adds the amounts up as if they were pounds is adding yen to pounds.</td></tr>
+            <tr><td><code>af_purchase</code> rows with no <code>af_revenue</code></td><td>23</td><td>Purchases that happened and recorded no money.</td></tr>
+          </tbody>
+        </table>
+        <p>Read naively, the deduplicated rows say revenue is £59,975.96 and ROAS is 1070.0%. With the currency fixed, the same rows say £16,722.20 and 206.6%. No install changed, no order changed, no cost changed. The bench uses fixed constructed rates to do this (1 GBP = 190 JPY, 1 USD = 0.80 GBP), where AppsFlyer itself uses hourly market rates. You can step through the rungs yourself on <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>.</p>
+        <p>One caution about the 51 rows. Once a row has arrived tagged USD, the row no longer says what the amount really was. The data team can repair it only because they know which build and which storefront sent it. Guessing is not a repair.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The market that looked a hundred times richer.</strong> A constructed composite: an app that has only ever charged in one currency opens a second market with a much smaller currency unit. The purchase call was written years earlier and never sent a currency, because there had only been one. In the first week the new market's revenue per user appears to jump a hundredfold and a regional manager is congratulated in a leadership meeting. Finance cannot find the money. The amounts were correct; the word that says which money was missing, so every one of them was read as dollars.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers identity, server-to-server events and what is not deduplicated</span>
+      <h2>Two doors, one user, and nobody checking for copies</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Not everything a customer does happens inside the app. A subscription renews on a server at three in the morning; nobody opened anything. AppsFlyer gives events a second door for this, server-to-server, S2S for short: "Send events from your servers to AppsFlyer to measure mobile events that occur outside the app." Two doors are useful. Two doors are also how one order gets counted twice, because the documentation describes a check for copies on only one of them.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two doors into AppsFlyer for one constructed Kettle and Co install. The app sends events through the SDK, where an identical SDK event under 10 seconds is removed. Kettle's backend sends subscription renewals server-to-server and must send the appsflyer_id; there is no filter on that door. Order A was sent by the app and again by the backend, so the install holds two revenue rows for one order. Kettle's rows hold 64 such duplicate purchase rows.">
+        <defs>
+          <filter id="a3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a3cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a3cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3cM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="a3cH" x="40" y="26">TWO DOORS INTO APPSFLYER, ONE INSTALL (KETTLE &amp; CO, CONSTRUCTED)</text>
+
+        <g filter="url(#a3cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="220" height="70" rx="10" transform="rotate(-0.4 150 85)" fill="#FFFFFF"/>
+          <path d="M265 85 L315 85" marker-end="url(#a3cAr)"/>
+          <rect x="320" y="60" width="190" height="50" rx="10" transform="rotate(0.4 415 85)" fill="#DCE9FF"/>
+          <path d="M515 85 L604 85" marker-end="url(#a3cAr)"/>
+          <rect x="40" y="170" width="220" height="70" rx="10" transform="rotate(0.4 150 205)" fill="#FFFFFF"/>
+          <path d="M265 205 L604 205" marker-end="url(#a3cAr)"/>
+          <rect x="610" y="44" width="230" height="200" rx="12" fill="#EEF4FF"/>
+          <rect x="626" y="84" width="198" height="28" rx="6" fill="#FFFFFF"/>
+          <rect x="626" y="120" width="198" height="28" rx="6" fill="#FF6E6E"/>
+          <rect x="626" y="156" width="198" height="28" rx="6" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a3cA" x="56" y="72">THE APP, THROUGH THE SDK</text>
+        <text class="a3cL" x="56" y="90">purchases, carts, sign-ups</text>
+        <text class="a3cS" x="56" y="106">knows its own appsflyer_id</text>
+        <text class="a3cS" x="320" y="50">the only deduplication documented</text>
+        <text class="a3cL" x="334" y="82">identical SDK event</text>
+        <text class="a3cS" x="334" y="98">under 10 seconds: removed</text>
+        <text class="a3cA" x="56" y="192">KETTLE'S BACKEND, S2S</text>
+        <text class="a3cL" x="56" y="210">subscription renewals</text>
+        <text class="a3cS" x="56" y="226">must send the appsflyer_id</text>
+        <text class="a3cA" x="280" y="192">NO FILTER ON THIS DOOR: EVERY S2S EVENT IS KEPT</text>
+        <text class="a3cS" x="280" y="224">renewals, and a second copy of order A</text>
+        <text class="a3cA" x="626" y="66">ONE INSTALL, ONE appsflyer_id</text>
+        <text class="a3cM" x="638" y="102">af_purchase, order A, SDK</text>
+        <text class="a3cM" x="638" y="138">af_purchase, order A, S2S</text>
+        <text class="a3cM" x="638" y="174">af_subscribe renewal, S2S</text>
+        <text class="a3cL" x="626" y="208">order A: two revenue rows</text>
+        <text class="a3cS" x="626" y="226">64 such rows in Kettle's data</text>
+        <text class="a3cN" x="40" y="270">The app and the backend both sent order A. Different doors, so nothing removed the copy: its revenue counts twice.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the SDK door has a ten-second filter for identical events, the server door has none, and an order sent through both is two rows</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two doors for events<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>What the server door is for.</strong> The S2S article's own example is exactly Kettle's case: "a user renews their subscription using your web interface". Kettle's backend sends each monthly renewal this way, as an <code>af_subscribe</code> event.</p>
+        <p><strong>What the server must know.</strong> A server has no SDK, so it has to say whose event this is. "The AppsFlyer ID is mandatory and is used to attribute events." That ID is created on the device: "It is generated when a user first installs the mobile app." So the app has to hand it to the backend, and the backend has to store it next to the customer. If that handover was never built, the server door cannot be used at all.</p>
+        <p><strong>What is checked for copies, and what is not.</strong> For events from the SDK, AppsFlyer describes one mechanism. It looks for "an identical in-app event that came from the same appsflyer_id less than 10 seconds beforehand" and removes the duplicate. Identical means the same name, the same value, the same app and the same AppsFlyer ID. Then comes a five-word sentence that costs companies real money: "S2S in-app events don't get deduplicated."</p>
+        <p>The articles read describe no deduplication by order number either. <code>af_order_id</code> is documented as the ID of the transaction, and nothing more. So if the app sends an order and the backend sends the same order, AppsFlyer records two revenue rows. Kettle's constructed rows hold 64 duplicate purchase rows of exactly this kind. The order ID is still worth demanding on every revenue event, because it is what lets your own data team find the copies.</p>
+        <p>Two neighbours, one sentence each, both shown, from the official docs. Uninstall measurement exists: AppsFlyer asks the Android and Apple push services each day, and they "send a silent push notification to verify if an app is still installed on a given device", so an uninstall is detected rather than witnessed and "The event time that is reported represents the time that AppsFlyer determined the app was uninstalled, and not the actual uninstall itself." And purchase validation is in transition: a bulletin says "On September 7, 2026, AppsFlyer will stop supporting the legacy Receipt validation backend service.", names a free replacement and a premium feature called ROI360 Store Revenue, and, as read on 10 December 2026, is still written in the future tense, so ask your developer which method your app calls today.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The customer user ID<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The AppsFlyer ID names an install on one device. Your business thinks in customers. The bridge is a field you fill in yourself: "The Customer User ID (CUID) is a unique user identifier." and "The app owner usually generates and sets it at the time of user registration." Its purpose, in the article's words: "The CUID enables you to group events of the same user across different devices, media sources, or channels." It is also the key that lets the data team join AppsFlyer rows to the order system, which is how the finance partner's question gets answered at all.</p>
+        <p><strong>Timing is part of the contract.</strong> "You can only associate the CUID with in-app events occurring after you set it." Events sent before the app sets it arrive without it, and the article explains that the install itself carries the CUID only when it is set before the SDK starts. Ask the mobile developer one question: at which moment does our app set the customer user ID?</p>
+        <p><strong>Never personal data.</strong> The article is firm: "you must not design the CUID to contain information that directly identifies the user", and "Never send unhashed CUIDs containing personal data to AppsFlyer." An internal customer number is fine. An email address is not. The same care applies to every event value: "Don't populate in-app event values with restricted data that can directly identify them."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The retry that doubled a week.</strong> A constructed composite: a backend team adds a sensible safety rule, if a message to a partner times out, send it again. One slow evening the measurement endpoint answers late, every order from that evening is sent a second time, and both copies are accepted. The weekly revenue report shows the best week on record, the paid campaigns look brilliant, and the budget for the following month is raised on the strength of it. The retry rule was reasonable. What was missing was one line in the event plan saying who sends an order, and one check that counts rows per order ID.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The event plan as a one-page contract</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Paper and a pen, or one shared page. You copy Kettle &amp; Co's constructed plan row by row, then write the same six columns for your own app. Nobody needs an AppsFlyer login: the names and parameters are quoted from AppsFlyer's published documentation, and every Kettle count is printed by the validation and metrics bench in builder session 8. The point of the page is not the table. It is the last two steps, where the table gets checks and signatures.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 406" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kettle and Co's constructed event plan as a table with six columns: event name, when it fires, sender, revenue, required parameters and owner. Six events are sent by the SDK and carry no revenue: af_complete_registration, af_add_to_cart, af_initiated_checkout, af_start_trial, reorder_tapped and brew_timer_started. Two carry revenue and require af_revenue, af_currency and af_order_id: af_purchase, sent by the SDK only, and af_subscribe, first payment by the SDK and each renewal server-to-server. The mobile developer owns every call. Three checks on Kettle's rows fail: 41 rows with a name not in the plan, 51 revenue rows without a currency, 64 duplicate purchase rows.">
+        <defs>
+          <filter id="a3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a3dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a3dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a3dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a3dM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="a3dH" x="40" y="26">THE EVENT PLAN AS A ONE-PAGE CONTRACT, KETTLE &amp; CO (CONSTRUCTED)</text>
+
+        <g filter="url(#a3dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="68" width="800" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="102" width="800" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="136" width="800" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="170" width="800" height="44" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="218" width="800" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="252" width="800" height="44" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="300" width="800" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="334" width="800" height="30" rx="7" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a3dA" x="52" y="58">EVENT NAME</text>
+        <text class="a3dA" x="228" y="58">WHEN IT FIRES</text>
+        <text class="a3dA" x="404" y="58">SENDER</text>
+        <text class="a3dA" x="470" y="58">REVENUE</text>
+        <text class="a3dA" x="530" y="58">REQUIRED PARAMETERS</text>
+        <text class="a3dA" x="700" y="58">OWNER</text>
+
+        <text class="a3dM" x="52" y="88">af_complete_registration</text>
+        <text class="a3dS" x="228" y="88">completes sign-up</text>
+        <text class="a3dL" x="404" y="88">SDK</text>
+        <text class="a3dS" x="470" y="88">no</text>
+        <text class="a3dM" x="530" y="88">af_registration_method</text>
+        <text class="a3dS" x="700" y="88">mobile developer</text>
+
+        <text class="a3dM" x="52" y="122">af_add_to_cart</text>
+        <text class="a3dS" x="228" y="122">adds a product to the cart</text>
+        <text class="a3dL" x="404" y="122">SDK</text>
+        <text class="a3dS" x="470" y="122">no</text>
+        <text class="a3dM" x="530" y="122">af_price af_content_id</text>
+        <text class="a3dS" x="700" y="122">mobile developer</text>
+
+        <text class="a3dM" x="52" y="156">af_initiated_checkout</text>
+        <text class="a3dS" x="228" y="156">starts the checkout</text>
+        <text class="a3dL" x="404" y="156">SDK</text>
+        <text class="a3dS" x="470" y="156">no</text>
+        <text class="a3dM" x="530" y="156">af_price af_currency</text>
+        <text class="a3dS" x="700" y="156">mobile developer</text>
+
+        <text class="a3dM" x="52" y="197">af_purchase</text>
+        <text class="a3dL" x="228" y="197">order confirmed</text>
+        <text class="a3dL" x="404" y="197">SDK only</text>
+        <text class="a3dH" x="470" y="197">YES</text>
+        <text class="a3dM" x="530" y="189">af_revenue af_currency</text>
+        <text class="a3dM" x="530" y="205">af_order_id</text>
+        <text class="a3dL" x="700" y="197">mobile developer</text>
+
+        <text class="a3dM" x="52" y="238">af_start_trial</text>
+        <text class="a3dS" x="228" y="238">starts the free trial</text>
+        <text class="a3dL" x="404" y="238">SDK</text>
+        <text class="a3dS" x="470" y="238">no</text>
+        <text class="a3dM" x="530" y="238">af_price af_currency</text>
+        <text class="a3dS" x="700" y="238">mobile developer</text>
+
+        <text class="a3dM" x="52" y="279">af_subscribe</text>
+        <text class="a3dL" x="228" y="271">first payment in app</text>
+        <text class="a3dL" x="228" y="287">each renewal, backend</text>
+        <text class="a3dL" x="404" y="271">SDK</text>
+        <text class="a3dL" x="404" y="287">S2S</text>
+        <text class="a3dH" x="470" y="279">YES</text>
+        <text class="a3dM" x="530" y="271">af_revenue af_currency</text>
+        <text class="a3dM" x="530" y="287">af_order_id</text>
+        <text class="a3dL" x="700" y="279">mobile developer</text>
+
+        <text class="a3dM" x="52" y="320">reorder_tapped</text>
+        <text class="a3dS" x="228" y="320">taps reorder</text>
+        <text class="a3dL" x="404" y="320">SDK</text>
+        <text class="a3dS" x="470" y="320">no</text>
+        <text class="a3dS" x="530" y="320">none required</text>
+        <text class="a3dS" x="700" y="320">mobile developer</text>
+
+        <text class="a3dM" x="52" y="354">brew_timer_started</text>
+        <text class="a3dS" x="228" y="354">starts the brew timer</text>
+        <text class="a3dL" x="404" y="354">SDK</text>
+        <text class="a3dS" x="470" y="354">no</text>
+        <text class="a3dS" x="530" y="354">none required</text>
+        <text class="a3dS" x="700" y="354">mobile developer</text>
+
+        <text class="a3dL" x="40" y="388">Checks on Kettle's rows: name in plan, 41 fail · currency on revenue, 51 fail · one row per order, 64 fail</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - constructed plan for Kettle &amp; Co; the two coral rows are the ones the finance partner's number depends on</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the business questions before any event name.</strong> An event earns its row only if someone will act on its count. AppsFlyer's own advice is to start small, with three to five events you would use as KPIs. Kettle has eight because it sells both one-off orders and a subscription.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's questions (constructed)</span>Do installs become registered customers?           the marketing lead
+Where do people drop out before an order?         the marketing lead
+How much revenue did each campaign's users bring?  the finance partner
+Do trials turn into paid subscriptions?            the marketing lead
+Do people reorder, and do they use the timer?      the brand manager</div>
+      </div>
+      <div class="step">
+        <p><strong>Pick the names, predefined first.</strong> For each question, look for a predefined <code>af_</code> name before inventing one, because partners already know how to map those. Invent a custom name only where no standard one fits, and write it in lowercase with no spaces.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (In-app events - Event structure)</span>af_complete_registration   Used to record user registration methods
+af_add_to_cart             Used to record add to cart events of specific items.
+af_initiated_checkout      Used to record checkout events.
+af_purchase                Used to record purchase events (and associate revenue to them).
+af_start_trial             Used to record the start of a free trial of a product.
+af_subscribe               Used to record paid subscription purchases.
+
+Kettle's two custom names:  reorder_tapped, brew_timer_started</div>
+      </div>
+      <div class="step">
+        <p><strong>Mark the revenue events and require three parameters on each.</strong> Circle the rows that carry money. On those rows, and only those, three parameters are not optional: the amount, the currency and the order ID. Write that <code>af_price</code> is never a substitute for <code>af_revenue</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's revenue clause (constructed)</span>Revenue events:   af_purchase, af_subscribe. No other event carries revenue.
+af_revenue        required. A bare number, no commas or symbols. Negative for a refund.
+af_currency       required. GBP for the UK storefront, JPY for the Japan storefront.
+af_order_id       required. The order number from Kettle's order system.
+A revenue event without all three does not pass review.</div>
+      </div>
+      <div class="step">
+        <p><strong>Name one sender for every event.</strong> For each row write SDK or S2S, never both. Where one event name covers two moments, as with a first subscription payment and its renewals, split the moments and give each exactly one sender. This single column is what prevents the double order.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's sender clause (constructed)</span>af_purchase     the app, through the SDK. The backend never sends an order.
+af_subscribe    first payment: the app, through the SDK
+                each renewal:  the backend, server-to-server, with the stored appsflyer_id
+All others      the app, through the SDK
+Customer user ID: set by the app at registration; an internal customer number, never an email</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the three acceptance checks the data team will run.</strong> A clause nobody tests is a wish. Each check is one question about the rows with a number as its answer, and the passing answer is zero. Kettle's constructed rows fail all three, which is the honest state of most apps the first time anyone looks.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's three checks, with the counts from the constructed rows</span>1  Every event name is in the plan            41 rows fail  (add_to_cart, an old Android build)
+2  Every revenue row was sent with a currency  51 rows fail  (tagged USD: 14 from Japan, 37 from the UK)
+3  One row per order ID                        64 rows fail  (the same order sent twice)
+
+Also watched: af_purchase rows with no af_revenue   23</div>
+      </div>
+      <div class="step">
+        <p><strong>Get three signatures, by role.</strong> The plan changes only when all three agree, and a new app version ships only when the checks have been run against it. Use the job, not the person, so the page survives a reorganisation.</p>
+        <div class="prompt-box good"><span class="label">★ Signatures on Kettle &amp; Co's plan (constructed)</span>The marketing lead      owns the questions and the names; tells partners when a name changes
+The mobile developer    owns every event call, in the app and from the backend
+The data team           owns the three checks and reports the counts after every release</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The plan that produced the finance partner's question</span>Tracking requirements for the app: "track purchases"
+(no event name, no revenue parameter, no currency, no order ID, no sender, no check, no owner)</div>
+
+    <div class="callout tip">
+      <p><strong>A plan is a contract only if someone checks it.</strong> Everything on tonight's page can be agreed in a meeting and broken by the next release without anyone noticing. The three checks are what make it binding. Builder session 3 runs exactly this audit on Kettle's rows, query by query, and finds the 41, the 51 and the 64.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Ask for your app's event list.</strong> Every event name the app sends today, with who added it and why. Mark the ones nobody can explain. If no list exists, that is the finding.</li>
+      <li><strong>Ask the currency question.</strong> Does every revenue event send <code>af_currency</code>, on every app version still in use, in every market? Write down who answered and how they knew.</li>
+      <li><strong>Ask the two-doors question.</strong> Does anything other than the app send events to AppsFlyer? If the backend does, which events, and can the same order ever leave through both doors?</li>
+      <li><strong>Draft your one-page plan.</strong> Six columns, your revenue events circled, three checks at the bottom, three roles to sign. Bring it to session 4, where privacy rules decide how much of it still reaches you on iOS.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A purchase event is sent with <code>af_price</code> 18 and no <code>af_revenue</code>. What revenue does AppsFlyer record for it?</p>
+      <button class="qopt" type="button">A · 18, because the price is used when revenue is missing</button>
+      <button class="qopt" type="button">B · None: only af_revenue is counted as revenue</button>
+      <button class="qopt" type="button">C · 18 US dollars, because the default currency is applied to the price</button>
+      <button class="qopt" type="button">D · The event is rejected and never appears</button>
+      <p class="qwhy">Only <code>af_revenue</code> counts. The documentation describes <code>af_price</code> as "a monetary parameter that is not counted as revenue". The purchase is recorded as an event and brings no money with it. Kettle's constructed rows hold 23 such purchases.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A user in Japan pays 1,800 yen. The app sends <code>af_revenue</code> 1800 and no <code>af_currency</code>. How is the amount read?</p>
+      <button class="qopt" type="button">A · As 1,800 yen, from the user's country</button>
+      <button class="qopt" type="button">B · As 1,800 pounds, the app's own currency</button>
+      <button class="qopt" type="button">C · As zero, because a revenue event without a currency is dropped</button>
+      <button class="qopt" type="button">D · As 1,800 US dollars: the default currency is USD</button>
+      <p class="qwhy">When <code>af_currency</code> is missing, AppsFlyer applies the default value USD. It does not infer the currency from the country or from the app settings. In Kettle's constructed rows 51 revenue rows arrived this way, 14 of them from Japan.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · The app sends an order through the SDK, and the backend sends the same order server-to-server. What does AppsFlyer hold?</p>
+      <button class="qopt" type="button">A · Two revenue rows: server-to-server events are not deduplicated</button>
+      <button class="qopt" type="button">B · One row: the second is removed because the order ID matches</button>
+      <button class="qopt" type="button">C · One row: the ten-second filter removes the copy</button>
+      <button class="qopt" type="button">D · One row from the backend, which replaces the SDK row</button>
+      <p class="qwhy">The only documented deduplication is for an identical SDK event from the same AppsFlyer ID less than 10 seconds earlier, and "S2S in-app events don't get deduplicated." The articles read describe no deduplication by order ID. Kettle's constructed rows hold 64 duplicate purchase rows.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What an in-app event is; events follow the install's media source; af_revenue, af_price and the USD default; the ten-second rule and no S2S deduplication</span><span class="note">In-app events - Overview, support.appsflyer.com article 115005544169, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Predefined event names and the definitions of <code>af_revenue</code>, <code>af_currency</code> and <code>af_order_id</code></span><span class="note">In-app events - Event structure, support.appsflyer.com article 4410481112081, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">When a shop's events fire and which parameters they typically carry</span><span class="note">Recommended eCommerce app events, support.appsflyer.com article 360019347957, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Server-to-server events and the mandatory AppsFlyer ID</span><span class="note">Server-to-server events API for mobile (S2S-mobile), support.appsflyer.com article 207034486, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The customer user ID: what it is, when it attaches, no personal data</span><span class="note">Customer User ID field (CUID), support.appsflyer.com article 207032016, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Uninstall measurement, in one sentence</span><span class="note">Measure uninstalls, support.appsflyer.com article 4408933557137, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Legacy receipt validation and its stated sunset, in one sentence</span><span class="note">Bulletin: Legacy Receipt validation is deprecated, support.appsflyer.com article 42133487071121, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Event name length and the three-letter currency code</span><span class="note">In-app events (Android), AppsFlyer developer hub, dev.appsflyer.com, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its event plan, its counts and the three real-world stories</span><span class="note">Constructed: a fictional tea brand, seeded rows computed by the bench, fixed constructed exchange rates, and composites of common patterns</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Funnels, tracking-plan design and product analysis</span><span class="note">Not taught here; they belong to <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Learn Product Analytics with Phoebe</a></span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Events belong to an install</b><span>Every event is credited to the media source of its install, for the lifetime of the user.</span></div>
+      <div class="cheat-item"><b>Names are a contract</b><span>Predefined <code>af_</code> names first. Case-sensitive, no spaces. A renamed event is a new event.</span></div>
+      <div class="cheat-item"><b>The money</b><span>Only <code>af_revenue</code> counts. <code>af_price</code> does not. Negative values record refunds.</span></div>
+      <div class="cheat-item"><b>Which money</b><span><code>af_currency</code>, a three-letter code. Missing means USD, whatever the user paid in.</span></div>
+      <div class="cheat-item"><b>Two doors</b><span>SDK: identical events under 10 seconds removed. S2S: never deduplicated. One sender per order.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>41 off-plan names, 51 rows tagged USD, 64 duplicate purchases. £59,975.96 becomes £16,722.20.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The contract assumes every event arrives with its user attached. On iOS that is no longer a given. Session 4, What privacy took away, walks through the consent prompt, Apple's own attribution framework and AppsFlyer's privacy mode: which rows vanish, which totals survive, and what a leader can still ask of the numbers.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 3 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a2-who-gets-the-install.html">← Previous: Who gets the install</a> &nbsp;·&nbsp; <a href="a4-what-privacy-took-away.html">Next: What privacy took away →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

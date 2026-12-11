@@ -1,0 +1,344 @@
+URL-SLUG: dev-integrate-android-sdk.html
+READ: 2026-12-10
+
+Integrate SDK
+Jump to Content
+HomeGuidesRecipesAPI reference🚀 Developer Journey
+Guides
+Jump to Content
+HomeGuidesRecipesAPI reference🚀 Developer Journey
+Integrate SDK
+AppsFlyer SDKs
+Getting startedIntegrate SDK with AI
+Android SDKAndroid Release Notes
+Android SDK 7Migrate Android SDK to V7
+Integrate SDKImport Android SDK 7
+Integrate Android SDK 7
+Conversion data
+Setting the Customer User ID
+Troubleshooting
+In-app eventsIn-app events
+Purchase and subscription validationValidate and log purchase
+Purchase connector
+Ad revenue
+Preserve user privacy
+FeaturesPush notifications
+Uninstall measurement
+Send consent for DMA compliance
+OAID
+Android SDK 6Integrate SDKImport SDK
+Integrate SDK
+Conversion data
+Setting the Customer User ID
+Troubleshooting
+In-app eventsIn-app events
+Purchase and subscription validationValidate and log purchase
+Purchase connector
+Ad revenue
+Preserve user privacy
+FeaturesPush notifications
+Uninstall measurement
+Send consent for DMA compliance
+OAID
+Android SDK referenceAppsFlyerLib
+DeepLinkListener
+DeepLink
+DeepLinkResult
+AppsFlyerConversionListener
+AppsFlyerInAppPurchaseValidatorListener (LEGACY)
+ShareInviteHelper
+LinkGenerator
+AppsFlyerRequestListener
+AppsFlyerAdRevenue [LEGACY]
+AppsFlyerInAppPurchaseValidationCallback
+AppsFlyerConsent
+Android security plugin
+iOS SDKiOS Release Notes
+iOS SDK 7Migrate iOS SDK to V7
+Integrate SDKImport iOS SDK 7
+Integrate iOS SDK 7
+Conversion data
+Setting the Customer User ID
+Troubleshooting
+In-app eventsIn-app events
+Purchase and subscription validationValidate and log purchase
+Purchase connector
+Ad revenue
+Preserve user privacy
+FeaturesPush notifications
+Uninstall measurement
+Send consent for DMA compliance
+iOS SDK 6Integrate SDKImport SDK
+Integrate SDK
+Conversion data
+Setting the Customer User ID
+Troubleshooting
+In-app eventsIn-app events
+Purchase and subscription validationValidate and log purchase
+Purchase connector
+Ad revenue
+Preserve user privacy
+FeaturesPush notifications
+Uninstall measurement
+Send consent for DMA compliance
+iOS SDK referenceAppsFlyerLib
+AppsFlyerLibDelegate
+AppsFlyerDeepLink
+AppsFlyerDeepLinkDelegate
+AppsFlyerDeepLinkResult
+AppsFlyerShareInviteHelper
+AppsFlyerLinkGenerator
+AppsFlyerAdRevenue [LEGACY]
+AppsFlyerConsent
+Unity PluginIntroduction
+Installation
+Integration
+Test Integration
+In-App Events
+Conversion data
+Sending Consent Data for DMA Compliance
+Uninstall Measurement
+Deep Linking - Installation
+Unified Deep Linking (UDL)
+User Invite
+Troubleshooting
+Push Notifications
+Migration guide from v4
+API reference
+Ad revenue
+Purchase and subscription validationValidate and log purchase
+Purchase connector
+React Native PluginInstallation
+Integration
+Expo Installation
+Test integration
+In-App Events
+Deep linking integration
+Uninstall measurement
+Unified Deep Linking (UDL)
+Expo Deep linking integration
+User invite
+API reference
+Send consent for DMA compliance
+Purchase Connector
+ESP (Email Service Provider) Integration
+Unreal Engine Plugin
+Deep Linking and OneLink
+Getting started
+Deep Linking work flow
+AndroidAndroid initial setup
+Android Unified Deep Linking
+Android Extended Deferred Deep Linking
+Android Deep Linking post user event
+Android Legacy APIs
+Android User Invite
+Android: Set parameters based on the clicked URL domain
+Android Deep Linking ESP 2.0
+iOSiOS initial setup
+iOS Unified Deep Linking
+iOS Extended Deferred Deep Linking
+iOS Deep Linking post user event
+iOS Legacy APIs
+iOS user invite
+iOS deferred deep linking with iOS Private Relay
+iOS: Set parameters based on the clicked URL domain
+iOS Deep Linking ESP 2.0
+User invite attribution
+Smart Script: Web toolOneLink Smart Script V2
+Smart script for PC, console, and Steam
+[Legacy] OneLink Smart Script V1
+Smart Banner: Web toolSmart Banner migration guide v1 to v2
+OneLink Smart Banner V2
+Apple App Clips integration
+Overview
+App Clip SDK integrationIn-app events for App Clips
+App Clip-to-full app install configuration
+Gaming and CTV SDKs (BETA)
+Overview
+Set Customer User ID
+SteamUnity Steam
+Steam C++
+Unreal Steam
+EpicUnity Epic
+Unreal Epic
+Epic C++
+Meta Quest (Oculus)Meta Quest 2 Unity
+Meta Quest 2 Unreal
+NativeNative PC Unity
+Native PC Unreal
+Native PC C++
+CTVRoku (BrightScript)
+LG Webos
+Samsung Tizen
+MobileUnreal mobile plugin
+Unity Plugin
+Log Event - Event Parameters
+Google Play Games on PC
+Auxiliary tools
+Install the IDFV test tool app
+Integrate SDK
+Learn how to initialize and start the Android SDK.
+Recommended
+ Get started with our SDK integration wizard
+ Let's go
+You must install the Android SDK.
+Ensure that in your app build.gradle file, applicationId's value (in the defaultConfig block) matches the app's app ID in AppsFlyer.
+Get the AppsFlyer dev key. It is required to successfully initialize the SDK.
+Initializing the Android SDK
+It's recommended to initialize the SDK in the global Application class/subclass. That is to ensure the SDK can start in any scenario (for example, deep linking).
+Step 1: Import AppsFlyerLib
+In your global Application class, import AppsFlyerLib:
+JavaKotlin
+import com.appsflyer.AppsFlyerLib;
+import com.appsflyer.AppsFlyerLib
+Step 2: Initialize the SDK
+In the global Application onCreate, call init with the following arguments:
+JavaKotlin
+AppsFlyerLib.getInstance().init(<YOUR_DEV_KEY>, null, this);
+AppsFlyerLib.getInstance().init(<YOUR_DEV_KEY>, null, this)
+The first argument is your AppsFlyer dev key.
+The second argument is a Nullable AppsFlyerConversionListener. If you don't need conversion data, we recommend passing a null as the second argument. For more information, see Conversion data.
+The third argument is the Application Context.
+Starting the Android SDK
+In the Application's onCreate method, after calling init, call start and pass it the Application's Context as the first argument:
+JavaKotlin
+AppsFlyerLib.getInstance().start(this);
+AppsFlyerLib.getInstance().start(this)
+Deferring SDK start
+Optional
+You can defer the SDK initialization by calling start from an Activity class, instead of calling it in the Application class. init should still be called in the Application class.
+Typical usage of deferred SDK start is when an app would like to request consent from the user to collect data in the Main Activity, and call start after getting the user's consent.
+⚠️
+Important notice
+If the app calls start from an Activity, it should pass the Activity Context to the SDK.
+Failing to pass the activity context will not trigger the SDK, thus losing attribution data and in-app events.
+Starting with a response listener
+To receive confirmation that the SDK was started successfully, create an AppsFlyerRequestListener object and pass it as the third argument of start:
+JavaKotlin
+AppsFlyerLib.getInstance().start(getApplicationContext(), <YOUR_DEV_KEY>, new AppsFlyerRequestListener() {
+ @Override
+ public void onSuccess() {
+ Log.d(LOG_TAG, "Launch sent successfully, got 200 response code from server");
+ }
+ @Override
+ public void onError(int i, @NonNull String s) {
+ Log.d(LOG_TAG, "Launch failed to be sent:\n" +
+ "Error code: " + i + "\n"
+ + "Error description: " + s);
+ }
+});
+AppsFlyerLib.getInstance().start(this, <YOUR_DEV_KEY>, object : AppsFlyerRequestListener {
+ override fun onSuccess() {
+ Log.d(LOG_TAG, "Launch sent successfully")
+ }
+ override fun onError(errorCode: Int, errorDesc: String) {
+ Log.d(LOG_TAG, "Launch failed to be sent:\n" +
+ "Error code: " + errorCode + "\n"
+ + "Error description: " + errorDesc)
+ }
+})
+The onSuccess() callback method is invoked for every 200 response to an attribution request made by the SDK.
+The onError(String error) callback method is invoked for any other response and returns the response as the error string.
+Full example
+The following example demonstrates how to initialize and start the SDK from the Application class.
+JavaKotlin
+import android.app.Application;
+import com.appsflyer.AppsFlyerLib;
+// ...
+public class AFApplication extends Application {
+ // ...
+ @Override
+ public void onCreate() {
+ super.onCreate();
+ // ...
+ AppsFlyerLib.getInstance().init(<YOUR_DEV_KEY>, null, this);
+ AppsFlyerLib.getInstance().start(this);
+ // ...
+ }
+ // ...
+}
+import android.app.Application
+import com.appsflyer.AppsFlyerLib
+// ...
+class AFApplication : Application() {
+ override fun onCreate() {
+ super.onCreate()
+ // ...
+ AppsFlyerLib.getInstance().init(<YOUR_DEV_KEY>, null, this)
+ AppsFlyerLib.getInstance().start(this)
+ // ...
+ }
+ // ...
+}
+Github link
+See Setting the Customer User ID to associate a CUID with this integration.
+Log sessions
+The SDK sends an af_app_opened message whenever the app is opened or brought to the foreground. Before the message is sent, the SDK makes sure that the time passed since sending the last message is not smaller than a predefined interval.
+Setting the time interval between app launches
+Call setMinTimeBetweenSessions to set the minimal time interval that must lapse between two af_app_opened messages. The default interval is 5 seconds.
+Logging sessions manually
+You can log sessions manually by calling logSession.
+Enabling debug mode
+Optional
+You can enable debug logs by calling setDebugLog:
+JavaKotlin
+AppsFlyerLib.getInstance().setDebugLog(true);
+AppsFlyerLib.getInstance().setDebugLog(true)
+📘
+Note
+To see full debug logs, make sure to call setDebugLog before invoking other SDK methods.
+See example.
+🚧
+Warning
+To avoid leaking sensitive information, make sure debug logs are disabled before distributing the app.
+Test the integration
+Testing verifies that the SDK starts and successfully establishes a connection to AppsFlyer, with no networking or authentication issues, and relays attribution data correctly.
+It's performed by:
+Creating an AppsFlyer attribution link and using it to simulate a user clicking an ad.
+Installing the app on a registered test device.
+Inspecting the conversion data.
+ Easily test with our SDK wizard
+ Let's go
+Note
+If you prefer not to use our recommended wizard, you can find detailed manual testing instructions here.
+For a full troubleshooting checklist, see Troubleshooting.
+Creating an Android debug app
+To avoid mixing production data with test conversions and in-app events, you can test the SDK integration using a debug app. Debug apps differ from production apps in that they have a different app ID, their own instance in the AppsFlyer dashboard, and aren't published to app stores.
+Optional
+You can utilize Android Studio's build variants to configure an easy-to-use debug app for testing purposes.
+All tests can be performed for both production and debug apps.
+Step 1: Configure Gradle's debug build type
+In your app-level build.gradle file, configure the debug build type and set applicationIdSuffix to the test app's name (in this case, .debug).
+Groovy
+android {
+ // ...
+ buildTypes {
+ // Prevents a signing error when building the production app
+ release {
+ signingConfig signingConfigs.debug
+ } 
+ debug {
+ applicationIdSuffix ".debug"
+ }
+ }
+}
+Step 2: Add a new app to AppsFlyer
+Use the resulting package name as the app ID when adding the app to the AppsFlyer dashboard, or ask a team member with dashboard access to add it.
+For example, if you have an app with the package name com.your.app and you use the Gradle configuration above, the test app's name will be com.your.app.debug. Pass this name as the app ID when adding the app to AppsFlyer.
+Updated 2 months ago
+Import SDK
+Conversion data
+Did this page help you?Yes
+No
+Recommended
+Initializing the Android SDK
+Starting the Android SDK
+Deferring SDK start
+Starting with a response listener
+Full example
+Log sessions
+Setting the time interval between app launches
+Logging sessions manually
+Enabling debug mode
+Test the integration
+Creating an Android debug app

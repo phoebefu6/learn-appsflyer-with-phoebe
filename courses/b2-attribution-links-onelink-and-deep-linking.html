@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 2 of 8. Attribution links, OneLink and deep linking: what pid and c do, the lookback parameters, one OneLink link for email and a QR code, deep_link_value as a contract with the developer, and a JavaScript audit of eight constructed campaign links.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Attribution links, OneLink and deep linking - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 2 of 8. A link with no pid has no media source. Pull one link apart, route one OneLink link three ways, then audit eight links: 5 with findings, 3 clean.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b2-attribution-links-onelink-and-deep-linking.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Attribution links, OneLink and deep linking - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 2 of 8. pid, c, lookback parameters, OneLink for owned media, deep linking, and an eight-link audit.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 2 · Attribution links, OneLink and deep linking - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 2 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 2 of 8</div>
+    <h1>Attribution links, OneLink and <span class="accent">deep linking</span></h1>
+    <p class="sub">Session 1 got the app to report an install. This one is about the touch before it. For every channel that is not a self-reporting network, the touch is a link, and the link is the only place the media source and the campaign are ever written down. Nobody types them into a form afterwards. If the link is wrong, the row is wrong, and it stays wrong. Tonight we pull one link apart, see how one OneLink link serves an email and a QR code, read what deep linking asks of the developer, and then audit eight of Kettle &amp; Co's constructed links in a few lines of JavaScript.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">Links shown from the docs, JavaScript run locally</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Link anatomy, OneLink, deep links</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: audit eight links</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co (constructed) sends a newsletter. The brand manager wants the footer to point at the Tea Club app, so they paste in a link. It works beautifully: it opens the right store on every phone, people install, and the brand manager is pleased. A month later the marketing lead asks how many installs the newsletter drove, and the answer in AppsFlyer is none. Every one of those installs is organic. The link opened the store, but it had no media source on it, so there was nothing to give the credit to. Nobody here needs an AppsFlyer account: the link shapes are shown from the official documentation, and everything you run tonight is JavaScript on constructed links.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A link audit you can paste into any browser console: five rules, about twenty lines, no account needed. On Kettle's eight constructed links it reports 5 with findings and 3 clean, and one of the five is the newsletter footer.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the anatomy of an attribution link</span>
+      <h2>A link is a row waiting to happen</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">An attribution link is an ordinary URL with a query string. When someone taps it, AppsFlyer records the click with whatever the query string says, sends the person on to the store, and later matches the install to that click. So the pieces of the link become the columns of the install row. Read a link the way you would read a row.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 386" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One constructed Kettle and Co attribution link pulled apart into five pieces. The host app.appsflyer.com is the documented host of a link for one app on one platform. co.kettleandco.teaclub is the app ID; a OneLink link carries a template ID in that place. pid equals steepmedia_int is the media source, the piece that decides who gets the install. c equals uk_autumn_blend_cpi is the campaign name. af_click_lookback equals 7d and af_viewthrough_lookback equals 24h set how long after the click or view an install still counts.">
+        <defs>
+          <filter id="b2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b2aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b2aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b2aH" x="40" y="26">ONE LINK, PULLED APART (CONSTRUCTED)</text>
+
+        <g filter="url(#b2aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="800" height="54" rx="10" fill="#EEF4FF"/>
+
+          <rect x="40" y="118" width="370" height="38" rx="8" fill="#FFFFFF"/>
+          <path d="M414 137 L434 137" marker-end="url(#b2aAr)"/>
+          <rect x="440" y="118" width="400" height="38" rx="8" fill="#FFFFFF"/>
+
+          <rect x="40" y="166" width="370" height="38" rx="8" fill="#FFFFFF"/>
+          <path d="M414 185 L434 185" marker-end="url(#b2aAr)"/>
+          <rect x="440" y="166" width="400" height="38" rx="8" fill="#FFFFFF"/>
+
+          <rect x="40" y="214" width="370" height="38" rx="8" fill="#FF6E6E"/>
+          <path d="M414 233 L434 233" marker-end="url(#b2aAr)"/>
+          <rect x="440" y="214" width="400" height="38" rx="8" fill="#FFEFEF"/>
+
+          <rect x="40" y="262" width="370" height="38" rx="8" fill="#FFFFFF"/>
+          <path d="M414 281 L434 281" marker-end="url(#b2aAr)"/>
+          <rect x="440" y="262" width="400" height="38" rx="8" fill="#FFFFFF"/>
+
+          <rect x="40" y="310" width="370" height="38" rx="8" fill="#DCE9FF"/>
+          <path d="M414 329 L434 329" marker-end="url(#b2aAr)"/>
+          <rect x="440" y="310" width="400" height="38" rx="8" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b2aM" x="56" y="65">https://app.appsflyer.com/co.kettleandco.teaclub?pid=steepmedia_int&amp;c=uk_autumn_blend_cpi</text>
+        <text class="b2aM" x="56" y="83">&amp;af_click_lookback=7d&amp;af_viewthrough_lookback=24h</text>
+
+        <text class="b2aM" x="56" y="141">https://app.appsflyer.com/</text>
+        <text class="b2aA" x="456" y="134">HOST</text>
+        <text class="b2aS" x="456" y="149">the documented host of a link for one app on one platform</text>
+
+        <text class="b2aM" x="56" y="189">co.kettleandco.teaclub</text>
+        <text class="b2aA" x="456" y="182">APP ID</text>
+        <text class="b2aS" x="456" y="197">which app. A OneLink link carries a template ID here</text>
+
+        <text class="b2aM" x="56" y="237">?pid=steepmedia_int</text>
+        <text class="b2aH" x="456" y="230">PID: THE MEDIA SOURCE</text>
+        <text class="b2aS" x="456" y="245">who gets the install. Leave it off and nobody does</text>
+
+        <text class="b2aM" x="56" y="285">&amp;c=uk_autumn_blend_cpi</text>
+        <text class="b2aA" x="456" y="278">C: THE CAMPAIGN</text>
+        <text class="b2aS" x="456" y="293">the campaign name, typed by a person, split by one typo</text>
+
+        <text class="b2aM" x="56" y="333">&amp;af_click_lookback=7d&amp;af_viewthrough_lookback=24h</text>
+        <text class="b2aA" x="456" y="326">LOOKBACK WINDOWS</text>
+        <text class="b2aS" x="456" y="341">how long after this click or view an install still counts</text>
+
+        <text class="b2aN" x="40" y="370">The link is constructed; steepmedia_int is a fictional ad network. The parameter names are AppsFlyer's.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five pieces, and only one of them decides who gets the install: pid</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>pid and c name the touch<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two parameters do most of the work. AppsFlyer's OneLink article says where the media source lives: "The media source is included in your link as the pid parameter value." The testing article gives both in one breath: "pid parameter: Specify the name of the media source to which the install is attributed." and "c parameter: Specify the name of the campaign." That same article shows the plainest link there is, for one app on one platform.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (Testing the SDK integration for marketers)</span>https://app.appsflyer.com/&lt;app_id&gt;?pid=Test&amp;c=Test&amp;advertising_id=&lt;GAID&gt;</div>
+        <p>Swap in Kettle's Android app ID and a real source and campaign and you have the link in the figure: <code>pid=steepmedia_int</code> becomes the <code>media_source</code> column, <code>c=uk_autumn_blend_cpi</code> becomes <code>campaign</code>. Whatever is typed is what is stored.</p>
+        <p>Two more parameters set the windows from Leader session 2 on a single link. The lookback article, as shown from the docs, describes sliders for "Click-through attribution (af_click_lookback parameter) and View-through attribution (af_viewthrough_lookback parameter)" and adds: "The selected time is automatically reflected in the attribution link." The documented ranges are 1-30 days or 1-23 hours for click-through, with a default of 7 days, and 1-24 hours for view-through. The click window is the "Maximum period of time after an ad is clicked within which an install can be attributed to the ad." Past it, the article is blunt: "Installs that take place after the lookback window are considered Organic." One hard limit from the OneLink article applies to the whole string: "Total URL length must not exceed 2000 characters".</p>
+        <p>Why last touch inside a window, and what the alternatives are, is attribution modelling: see <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">learn-marketing-attribution-with-phoebe</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the documentation read does not define<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Be honest about the edges of what was read. The OneLink article never defines <code>c</code> in words: it appears only in example URLs beside a campaign name, and the one-line definition quoted above comes from the testing article.</p>
+        <p>The same goes for the finer-grained parameters. The OneLink article, as shown from the docs, says a link can carry extra parameters "such as Campaign, Ad set name, Ad name, Channel, your own custom parameters, or 1-5 subscriber parameters". Those are the labels on the screen. The parameter keys behind them, which you may have seen written as <code>af_adset</code>, <code>af_ad</code>, <code>af_channel</code> or <code>af_sub1</code>, are not stated in the article read. Before you write a parser or a naming convention that depends on those keys, check them in AppsFlyer's documentation, or generate one link and read its query string.</p>
+        <p>The lookback parameters have the mirror-image gap: the lookback article names <code>af_click_lookback</code>, the OneLink article does not mention it. Tonight's audit applies the documented ranges to every link and says so.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The campaign that became two.</strong> A constructed composite: halfway through a campaign someone tidies the naming and changes the <code>c</code> value on the link from a name with underscores to one with hyphens. Nothing breaks. Installs keep arriving. But the dashboard now shows two campaigns, each with half the installs and one with all the cost, and the weekly report calls the older one a collapse. The campaign name is a free-text key. Rename it mid-flight and you have split a row.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers OneLink for owned media</span>
+      <h2>One link for the email and the tin</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The link in Part 1 knows about one app on one platform. An email goes to iPhones and Android phones alike, and a QR code printed on a tin insert cannot ask which phone is about to scan it. OneLink is AppsFlyer's answer for owned channels like these: one link, and the routing happens at the tap. In the article's words, "Users who click the link are redirected to the correct app store, web URL, or into the app".</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One constructed OneLink link, kettleandco.onelink.me/Tc7b, is placed in an email and behind a QR code on the tin insert. When someone taps or scans it, OneLink decides the destination from the device and from whether the app is already installed. An iPhone without the app goes to the App Store. An Android phone without the app goes to Google Play. A phone that already has the app goes straight into the app.">
+        <defs>
+          <filter id="b2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b2bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b2bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b2bH" x="40" y="26">ONE LINK, THREE DESTINATIONS (CONSTRUCTED)</text>
+
+        <g filter="url(#b2bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="52" width="180" height="50" rx="10" transform="rotate(-0.4 130 77)" fill="#FFFFFF"/>
+          <rect x="40" y="124" width="180" height="50" rx="10" transform="rotate(0.4 130 149)" fill="#FFFFFF"/>
+          <path d="M224 80 L272 102" marker-end="url(#b2bAr)"/>
+          <path d="M224 146 L272 124" marker-end="url(#b2bAr)"/>
+          <rect x="278" y="78" width="240" height="70" rx="12" fill="#DCE9FF"/>
+          <path d="M522 113 L584 113" marker-end="url(#b2bAr)"/>
+          <rect x="590" y="72" width="250" height="82" rx="12" transform="rotate(-0.3 715 113)" fill="#FF6E6E"/>
+          <path d="M610 158 L170 226" marker-end="url(#b2bAr)"/>
+          <path d="M660 158 L445 226" marker-end="url(#b2bAr)"/>
+          <path d="M715 158 L715 226" marker-end="url(#b2bAr)"/>
+          <rect x="40" y="232" width="250" height="60" rx="10" transform="rotate(0.3 165 262)" fill="#FFFFFF"/>
+          <rect x="315" y="232" width="250" height="60" rx="10" transform="rotate(-0.3 440 262)" fill="#FFFFFF"/>
+          <rect x="590" y="232" width="250" height="60" rx="10" transform="rotate(0.3 715 262)" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b2bA" x="56" y="73">THE EMAIL</text>
+        <text class="b2bS" x="56" y="90">a button in the newsletter</text>
+        <text class="b2bA" x="56" y="145">THE QR CODE</text>
+        <text class="b2bS" x="56" y="162">on the insert in every tin</text>
+        <text class="b2bA" x="294" y="100">ONE ONELINK LINK</text>
+        <text class="b2bM" x="294" y="120">kettleandco.onelink.me/Tc7b</text>
+        <text class="b2bS" x="294" y="137">plus its own pid and c each time</text>
+        <text class="b2bH" x="606" y="98">ONELINK DECIDES AT THE TAP</text>
+        <text class="b2bL" x="606" y="118">Which device is this, and is</text>
+        <text class="b2bL" x="606" y="134">the app already installed?</text>
+        <text class="b2bA" x="56" y="256">iPHONE, NO APP</text>
+        <text class="b2bL" x="56" y="276">to the App Store</text>
+        <text class="b2bA" x="331" y="256">ANDROID, NO APP</text>
+        <text class="b2bL" x="331" y="276">to Google Play</text>
+        <text class="b2bA" x="606" y="256">APP ALREADY INSTALLED</text>
+        <text class="b2bL" x="606" y="276">straight into the app</text>
+        <text class="b2bN" x="40" y="320">The routing is the template's job. Naming the touch is still yours: the email and the QR code each carry</text>
+        <text class="b2bN" x="40" y="336">their own pid and c on the same template, or their installs have no source.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the link routes by device on its own, but it only names a media source if you wrote one on it</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>One link, three destinations<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Shown, from the official docs.</strong> Every OneLink link is built on a template; the article lists as a prerequisite "A OneLink template on which to base your links." It does not define the template beyond that, so treat it as the thing that holds the routing rules. The link itself starts with "your OneLink template URL (domain + template ID. For example: yourbrand.onelink.me/GrbZ)". Kettle's constructed template is <code>kettleandco.onelink.me/Tc7b</code>, and its reorder email link reads:</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's reorder email link (constructed, in the documented shape)</span>https://kettleandco.onelink.me/Tc7b?pid=Email&amp;c=reorder_reminder&amp;deep_link_value=reorder</div>
+        <p>The article describes creating a link by choosing an experience, and names seven: Social-to-app, App-to-app, QR-to-app, Email-to-app, Text-to-app, Referral-to-app, and a custom link, "For user journeys that don't fit one of the experiences mentioned above". Kettle uses two of them, Email-to-app and QR-to-app.</p>
+        <p>A link exists in a long form, with the query string you can read, and a short form with an ID in place of it: "The URL ID must be maximum 50 characters and can be a combination of letters and numbers. By default, it is 8 characters." A short link hides its parameters, so an audit like tonight's must run on the long form. The limits worth knowing: the 2000-character length from Part 1, and "The maximum number of OneLink links you can create in AppsFlyer is 120,000 per account."</p>
+        <p>Two rules decide who may use it and what may be written on it. OneLink is for your own channels: "Agencies can't use OneLink templates or links. They're for custom/owned media sources only." And you cannot borrow a network's name for your own link: "AppsFlyer blocks attribution links that use reserved SRN names as PID values in owned media sources, such as email and SMS." A self-reporting network reports its own installs; an email pretending to be one would corrupt that network's numbers.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Small rules that break links<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Four small rules from the documentation, each of which has cost somebody a week.</p>
+        <p><strong>The HTML around the link matters.</strong> If the link sits in an anchor tag that opens a new tab, the article warns that it opens a blank page in Chrome on Android and iOS, and gives the fix: "Make sure that the a tag doesn't include the target attribute." Email templates add that attribute by default more often than you would hope.</p>
+        <p><strong>Desktop clicks may not be counted.</strong> A link can send desktop visitors to a web page through the <code>af_web_dp</code> parameter. The consequence for your click counts: "When the link contains af_web_dp, AppsFlyer does not register a click when it comes from a desktop." Your email tool's click total and AppsFlyer's will differ by design.</p>
+        <p><strong>Testing needs a real tap.</strong> "Javascript or 301/302 redirects can't trigger Universal Links and Android App Links." Send the link to a phone and tap it there; the article says not to paste it into iOS notes or straight into a mobile browser.</p>
+        <p><strong>Existing users need the retargeting switch.</strong> As shown from the docs, a link has a Retargeting toggle; without it, when existing users tap the link, "their re-engagements are recorded as regular sessions". The app needs it too: "For retargeting to work, you also need to enable retargeting for the app." The OneLink article does not give the parameter key the toggle adds. The testing article does, for its retargeting test link: "Make sure to include the retargeting parameter, is_retargeting=true, and the advertising ID." One of tonight's eight links spells it wrong.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A full print run later.</strong> A constructed composite: a QR code goes to the printer with the template link and a media source, and no campaign. The proof looked fine, because the code scanned and the store opened. The run is a full season of inserts. Every install from those tins arrives with a source and an empty campaign, in the same bucket as an earlier test print, and nobody can separate the two. An email link can be corrected in the next send. Paper cannot. Anything printed gets audited twice.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers deep linking and deferred deep linking</span>
+      <h2>Landing on the right screen</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Kettle's reorder email should open the reorder screen, not the app's home page. That is deep linking. The harder case is the person who taps the same email and does not have the app yet: they go to the store, install, open, and should still land on the reorder screen. That is deferred deep linking, and it is the part that needs both a marketer and a developer.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two users tap the same constructed Kettle and Co link, which carries deep_link_value equals reorder. User A already has the app: the app opens and goes straight to the reorder screen. That is deep linking. User B does not have the app: they are sent to the app store, download and install, and at first launch the app still takes them to the reorder screen. That is deferred deep linking.">
+        <defs>
+          <filter id="b2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b2cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b2cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2cM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b2cH" x="40" y="26">SAME LINK, TWO USERS, ONE SCREEN (CONSTRUCTED)</text>
+        <text class="b2cM" x="40" y="48">https://kettleandco.onelink.me/Tc7b?pid=Email&amp;c=reorder_reminder&amp;deep_link_value=reorder</text>
+
+        <g filter="url(#b2cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="84" width="170" height="54" rx="10" fill="#FFFFFF"/>
+          <path d="M214 111 L234 111" marker-end="url(#b2cAr)"/>
+          <rect x="240" y="84" width="370" height="54" rx="10" fill="#FFFFFF"/>
+          <path d="M614 111 L644 111" marker-end="url(#b2cAr)"/>
+          <rect x="650" y="84" width="190" height="54" rx="10" fill="#DCE9FF"/>
+
+          <rect x="40" y="184" width="170" height="54" rx="10" fill="#FFFFFF"/>
+          <path d="M214 211 L234 211" marker-end="url(#b2cAr)"/>
+          <rect x="240" y="184" width="170" height="54" rx="10" fill="#FF6E6E"/>
+          <path d="M414 211 L434 211" marker-end="url(#b2cAr)"/>
+          <rect x="440" y="184" width="170" height="54" rx="10" fill="#FF6E6E"/>
+          <path d="M614 211 L644 211" marker-end="url(#b2cAr)"/>
+          <rect x="650" y="184" width="190" height="54" rx="10" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b2cA" x="40" y="74">DEEP LINKING: THE USER ALREADY HAS THE APP</text>
+        <text class="b2cL" x="56" y="106">User A taps</text>
+        <text class="b2cS" x="56" y="124">app already installed</text>
+        <text class="b2cL" x="256" y="106">The app opens</text>
+        <text class="b2cS" x="256" y="124">no store and no home page on the way</text>
+        <text class="b2cH" x="666" y="106">REORDER SCREEN</text>
+        <text class="b2cS" x="666" y="124">the value says where</text>
+
+        <text class="b2cA" x="40" y="174">DEFERRED DEEP LINKING: THE USER INSTALLS FIRST</text>
+        <text class="b2cL" x="56" y="206">User B taps</text>
+        <text class="b2cS" x="56" y="224">no app on the phone</text>
+        <text class="b2cH" x="256" y="206">APP STORE</text>
+        <text class="b2cL" x="256" y="224">download, install</text>
+        <text class="b2cH" x="456" y="206">FIRST LAUNCH</text>
+        <text class="b2cL" x="456" y="224">the SDK finds the link</text>
+        <text class="b2cH" x="666" y="206">REORDER SCREEN</text>
+        <text class="b2cS" x="666" y="224">same value, a step later</text>
+
+        <text class="b2cN" x="40" y="268">The value on the link only works if the app has code that knows what the word reorder means.</text>
+        <text class="b2cN" x="40" y="284">The link is constructed; the two flows are as AppsFlyer's OneLink article describes them.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - deferred deep linking carries the destination across a store visit and an install</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>deep_link_value is a contract too<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The OneLink article defines both terms. Deep linking is for people who already have the app: you "send them directly into a specific experience (for example, a specific page) within your app, without being directed to the app store or app home page first". And: "Deferred deep linking means you give new users a similar deep linking experience as existing users." The new user's route is the store first, and then, in the article's words, "after they download and launch the app, they are sent to the specific experience or page".</p>
+        <p>The destination travels as one parameter: "The deep_link_value is the value name for the specific in-app content that users will be directed to." Up to ten more can ride along, <code>deep_link_sub1</code> to <code>deep_link_sub10</code>; the developer page gives the flavour: "to give a 10% discount, the value of deep_link_sub1 can be 10". Kettle's reorder email sends <code>deep_link_value=reorder</code> and <code>deep_link_sub1=last_basket</code>.</p>
+        <p>Notice what kind of thing that is. The link says the word <code>reorder</code>. The app must contain code that reads the word and opens a screen. Nothing checks that the two agree. It is a contract between the marketer who types the link and the developer who wrote the handler, exactly like the event names in session 3, and AppsFlyer says who has to be in the room: "To add deep linking and deferred deep linking functionality to links, both a marketer and Android/iOS developers are required." It budgets the time honestly as well: "30 minutes for most links, but approximately 3 hours for links that require deep linking or deferred deep linking functionality."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Unified Deep Linking in the app<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The developer's side is called Unified Deep Linking, UDL: one listener that handles both users in the figure. The Android page states the flow: "The UDL API calls back the onDeepLinking() method in the DeepLinkListener class." And the order, which matters as much as it did for <code>start</code> in session 1: "Use the subscribeForDeepLink() method (from AppsFlyerLib), before calling start, to register the DeepLinkListener interface listener."</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Unified Deep Linking, Android)</span>// Kotlin, excerpts from the page; the lines between them are omitted here
+AppsFlyerLib.getInstance().subscribeForDeepLink(object : DeepLinkListener{
+ override fun onDeepLinking(deepLinkResult: DeepLinkResult) {
+ when (deepLinkResult.status) {
+ DeepLinkResult.Status.FOUND -&gt; {
+ ...
+var deepLinkObj: DeepLink = deepLinkResult.deepLink
+ ...
+if (deepLinkObj.isDeferred == true) {
+ ...
+val fruitName = deepLinkObj.deepLinkValue</div>
+        <p>The result carries one of three statuses, <code>FOUND</code>, <code>NOT_FOUND</code> or <code>ERROR</code>. When it is found, the app reads the value (in Java, <code>getDeepLinkValue()</code>; the sub-values through <code>getStringValue("deep_link_sub1")</code>) and decides which screen to open. The page's sample app sells fruit, which is why the variable is called <code>fruitName</code>.</p>
+        <p>One line on that page matters to anyone who hoped to read attribution from the deep link: "For new users, the UDL method only returns parameters relevant to deferred deep linking: deep_link_value and deep_link_sub1-10." Ask it for the media source or the campaign and, per the page, "they return null". The install row is where attribution lives.</p>
+        <p>The marketer-facing article lists two considerations for UDL: "Requires SDK V6.1 or later." and "Click lookback window can be up to 15 minutes." And one iOS caution: with Apple's Private Relay, "If users opt-in to Private Relay, this could interfere with attribution and deferred deep linking." The article offers two workarounds, one based on an App Clip and one on the clipboard, and says of the clipboard route: "Note: This solution does not help with attribution." Only the Android developer page was read for these pages; the iOS equivalent has its own page.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>One hyphen.</strong> A constructed composite: marketing ships an email with <code>deep_link_value=reorder</code>. The app's handler was written months earlier to recognise the value <code>re-order</code>. The link opens the app, the handler sees a word it does not know, and everyone lands on the home screen. No error is logged anywhere, the click and the session both count, and the email looks like it simply performed poorly. The fix took a minute. Finding it took two weeks, because nobody had written the list of valid values down.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Audit eight campaign links</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">The marketing lead has sent the data team eight links that are live or about to be: Kettle &amp; Co's constructed campaign links, six on the OneLink template and two for ad networks. The code below was run locally in Node v22.6.0, and the output is pasted exactly as printed. It uses only the URL API, which every browser console has, so you can paste it into your browser's developer tools and get the same result. No link is opened and nothing is sent anywhere: this reads the text of the links.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The audit result for eight constructed Kettle and Co links: three clean and five with findings. Clean: email reorder reminder, QR on the tin insert, steepmedia autumn blend. Flagged: brewreach launch, click lookback of 45 days is outside the documented range. Newsletter footer, no pid. Instagram bio, pid is a reserved self-reporting network name on an owned link. Winback email, is_retargeting is misspelt. SMS reorder, no campaign and a view-through lookback of 3 days outside the documented range.">
+        <defs>
+          <filter id="b2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="57" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b2dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b2dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b2dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b2dM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b2dH" x="40" y="26">EIGHT LINKS: 3 CLEAN, 5 WITH FINDINGS (CONSTRUCTED)</text>
+
+        <g filter="url(#b2dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="46" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="46" width="64" height="30" rx="7" fill="#DCE9FF"/>
+          <rect x="40" y="82" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="82" width="64" height="30" rx="7" fill="#DCE9FF"/>
+          <rect x="40" y="118" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="118" width="64" height="30" rx="7" fill="#DCE9FF"/>
+          <rect x="40" y="154" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="154" width="64" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="190" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="190" width="64" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="226" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="226" width="64" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="262" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="262" width="64" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="298" width="220" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="270" y="298" width="64" height="30" rx="7" fill="#FF6E6E"/>
+        </g>
+
+        <text class="b2dL" x="54" y="66">email reorder reminder</text>
+        <text class="b2dA" x="302" y="65" text-anchor="middle">OK</text>
+        <text class="b2dS" x="348" y="65">pid Email, c reorder_reminder, click lookback 7d</text>
+
+        <text class="b2dL" x="54" y="102">QR on the tin insert</text>
+        <text class="b2dA" x="302" y="101" text-anchor="middle">OK</text>
+        <text class="b2dS" x="348" y="101">pid teabox_qr, c tin_insert_qr</text>
+
+        <text class="b2dL" x="54" y="138">steepmedia autumn blend</text>
+        <text class="b2dA" x="302" y="137" text-anchor="middle">OK</text>
+        <text class="b2dS" x="348" y="137">pid steepmedia_int, c uk_autumn_blend_cpi, lookbacks 7d and 24h</text>
+
+        <text class="b2dL" x="54" y="174">brewreach launch</text>
+        <text class="b2dH" x="302" y="173" text-anchor="middle">FLAG</text>
+        <text class="b2dL" x="348" y="173">click lookback 45d: outside 1-30 days or 1-23 hours</text>
+
+        <text class="b2dL" x="54" y="210">newsletter footer</text>
+        <text class="b2dH" x="302" y="209" text-anchor="middle">FLAG</text>
+        <text class="b2dL" x="348" y="209">no pid: the click has no media source</text>
+
+        <text class="b2dL" x="54" y="246">instagram bio</text>
+        <text class="b2dH" x="302" y="245" text-anchor="middle">FLAG</text>
+        <text class="b2dL" x="348" y="245">pid is a reserved self-reporting network name on an owned link</text>
+
+        <text class="b2dL" x="54" y="282">winback email</text>
+        <text class="b2dH" x="302" y="281" text-anchor="middle">FLAG</text>
+        <text class="b2dL" x="348" y="281">is_retargetting: misspelt, so not the documented parameter</text>
+
+        <text class="b2dL" x="54" y="318">sms reorder</text>
+        <text class="b2dH" x="302" y="317" text-anchor="middle">FLAG</text>
+        <text class="b2dL" x="348" y="317">no c, and view-through lookback 3d: outside 1-24 hours</text>
+
+        <text class="b2dN" x="40" y="352">Five links carry six findings between them. None of them looks wrong on a quick read.</text>
+        <text class="b2dN" x="40" y="368">The links and the audit are constructed; the rules they are checked against are AppsFlyer's documented ones.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - none of the five flagged links looks broken at a glance, which is why nobody caught them</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Put the links in a list, each with a name a person would recognise.</strong> Two of the eight are shown; the other six follow the same shape. Use the long form of every link, never the short one.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Node 22)</span>const links = [
+  ["email reorder reminder", "https://kettleandco.onelink.me/Tc7b?pid=Email&amp;c=reorder_reminder&amp;deep_link_value=reorder&amp;deep_link_sub1=last_basket&amp;af_click_lookback=7d"],
+  ["newsletter footer", "https://kettleandco.onelink.me/Tc7b?c=newsletter_footer&amp;deep_link_value=home"],
+  // ... six more: eight links in all
+];</div>
+      </div>
+      <div class="step">
+        <p><strong>Parse each link with <code>new URL(link)</code> and read <code>searchParams</code>.</strong> Never split a URL on <code>&amp;</code> and <code>=</code> by hand: the parser decodes <code>Facebook%20Ads</code> for you and returns <code>null</code> for a parameter that is not there. The first three rules: no <code>pid</code>, no <code>c</code>, and a reserved self-reporting network name used as <code>pid</code> on an owned link. The reserved list here is three examples, not AppsFlyer's full list.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Node 22)</span>const RESERVED = ["Facebook Ads", "Apple Search Ads", "googleadwords_int"];   // examples; AppsFlyer blocks reserved SRN names as pid on owned media
+function audit(name, link) {
+  const u = new URL(link), q = u.searchParams, out = [];
+  const owned = u.hostname.endsWith(".onelink.me");
+  if (!q.get("pid")) out.push("no pid: the media source is the pid value, so this click has no source");
+  if (!q.get("c")) out.push("no c: no campaign name");
+  if (owned &amp;&amp; RESERVED.includes(q.get("pid"))) out.push("pid is a reserved self-reporting network name on an owned link: blocked");</div>
+      </div>
+      <div class="step">
+        <p><strong>Add the last two rules and return what was found.</strong> A lookback value outside the documented range, and any parameter that looks like the retargeting one and is not spelt <code>is_retargeting</code>. The length check costs one line, so it is in too.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Node 22)</span>  const lb = q.get("af_click_lookback");
+  if (lb) { const m = /^(\d+)([dh])$/.exec(lb); const ok = m &amp;&amp; ((m[2] === "d" &amp;&amp; +m[1] &gt;= 1 &amp;&amp; +m[1] &lt;= 30) || (m[2] === "h" &amp;&amp; +m[1] &gt;= 1 &amp;&amp; +m[1] &lt;= 23));
+    if (!ok) out.push("af_click_lookback=" + lb + " is outside the documented 1-30 days or 1-23 hours"); }
+  const vt = q.get("af_viewthrough_lookback");
+  if (vt) { const m = /^(\d+)([dh])$/.exec(vt); const ok = m &amp;&amp; ((m[2] === "h" &amp;&amp; +m[1] &gt;= 1 &amp;&amp; +m[1] &lt;= 24) || (m[2] === "d" &amp;&amp; +m[1] === 1));
+    if (!ok) out.push("af_viewthrough_lookback=" + vt + " is outside the documented 1-24 hours"); }
+  for (const k of q.keys()) if (/retarget/i.test(k) &amp;&amp; k !== "is_retargeting") out.push("unknown parameter " + k + ": did you mean is_retargeting?");
+  if (link.length &gt; 2000) out.push("longer than the documented 2000 characters");
+  return { name, host: u.hostname, template: owned ? u.pathname.slice(1) : "(single-platform link for " + u.pathname.slice(1) + ")", pid: q.get("pid"), c: q.get("c"),
+           deep_link_value: q.get("deep_link_value"), findings: out };
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Run it over all eight and print one block per link.</strong> This is the real output. Read the <code>pid null</code> on the newsletter footer and the <code>c null</code> on the SMS link: that is what the parser returns when the parameter is simply not there.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Node 22)</span>let bad = 0;
+for (const [name, link] of links) {
+  const r = audit(name, link);
+  console.log("\n" + r.name + "\n  " + link + "\n  host " + r.host + " | template " + r.template + " | pid " + r.pid + " | c " + r.c + " | deep_link_value " + r.deep_link_value);
+  if (r.findings.length) { bad += 1; r.findings.forEach(f =&gt; console.log("  FINDING: " + f)); } else console.log("  ok");
+}
+console.log("\n" + links.length + " links, " + bad + " with findings, " + (links.length - bad) + " clean");
+
+# b2 - parse and audit Kettle &amp; Co's campaign links (constructed); node v22.6.0, the URL API a browser console has
+
+email reorder reminder
+  https://kettleandco.onelink.me/Tc7b?pid=Email&amp;c=reorder_reminder&amp;deep_link_value=reorder&amp;deep_link_sub1=last_basket&amp;af_click_lookback=7d
+  host kettleandco.onelink.me | template Tc7b | pid Email | c reorder_reminder | deep_link_value reorder
+  ok
+
+QR on the tin insert
+  https://kettleandco.onelink.me/Tc7b?pid=teabox_qr&amp;c=tin_insert_qr&amp;deep_link_value=tin_story&amp;af_web_dp=https%3A%2F%2Fkettleandco.example%2Ftins
+  host kettleandco.onelink.me | template Tc7b | pid teabox_qr | c tin_insert_qr | deep_link_value tin_story
+  ok
+
+steepmedia autumn blend
+  https://app.appsflyer.com/co.kettleandco.teaclub?pid=steepmedia_int&amp;c=uk_autumn_blend_cpi&amp;af_click_lookback=7d&amp;af_viewthrough_lookback=24h
+  host app.appsflyer.com | template (single-platform link for co.kettleandco.teaclub) | pid steepmedia_int | c uk_autumn_blend_cpi | deep_link_value null
+  ok
+
+brewreach launch
+  https://app.appsflyer.com/co.kettleandco.teaclub?pid=brewreach_int&amp;c=jp_launch_cpi&amp;af_click_lookback=45d
+  host app.appsflyer.com | template (single-platform link for co.kettleandco.teaclub) | pid brewreach_int | c jp_launch_cpi | deep_link_value null
+  FINDING: af_click_lookback=45d is outside the documented 1-30 days or 1-23 hours
+
+newsletter footer
+  https://kettleandco.onelink.me/Tc7b?c=newsletter_footer&amp;deep_link_value=home
+  host kettleandco.onelink.me | template Tc7b | pid null | c newsletter_footer | deep_link_value home
+  FINDING: no pid: the media source is the pid value, so this click has no source
+
+instagram bio
+  https://kettleandco.onelink.me/Tc7b?pid=Facebook%20Ads&amp;c=bio_link&amp;deep_link_value=home
+  host kettleandco.onelink.me | template Tc7b | pid Facebook Ads | c bio_link | deep_link_value home
+  FINDING: pid is a reserved self-reporting network name on an owned link: blocked
+
+winback email
+  https://kettleandco.onelink.me/Tc7b?pid=Email&amp;c=winback_30&amp;is_retargetting=true&amp;deep_link_value=reorder
+  host kettleandco.onelink.me | template Tc7b | pid Email | c winback_30 | deep_link_value reorder
+  FINDING: unknown parameter is_retargetting: did you mean is_retargeting?
+
+sms reorder
+  https://kettleandco.onelink.me/Tc7b?pid=sms&amp;deep_link_value=reorder&amp;af_viewthrough_lookback=3d
+  host kettleandco.onelink.me | template Tc7b | pid sms | c null | deep_link_value reorder
+  FINDING: no c: no campaign name
+  FINDING: af_viewthrough_lookback=3d is outside the documented 1-24 hours
+
+8 links, 5 with findings, 3 clean</div>
+      </div>
+      <div class="step">
+        <p><strong>Fix each one, and say what changes in the data.</strong> A finding is only useful if someone can act on it, so write the fix and its consequence side by side. This list is the artifact you hand back to the marketing lead.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's five fixes (constructed)</span>newsletter footer   add pid=Email. Its installs become Email installs instead of organic.
+sms reorder         add a c value, and set the view-through lookback inside 1-24 hours or drop it.
+                    Its installs get a campaign name instead of an empty one.
+instagram bio       give it a pid of its own that is not a network's reserved name.
+                    The documentation says such links are blocked; fix it before posting.
+winback email       spell it is_retargeting=true, so the link carries the documented parameter.
+brewreach launch    set af_click_lookback inside 1-30 days. Agree the number with the network first.</div>
+      </div>
+      <div class="step">
+        <p><strong>Be exact about what you do not know.</strong> The audit says a 45-day click lookback is outside the documented range. It does not say what AppsFlyer does with such a value, or with a misspelt parameter, because the documentation read does not say. Report the finding as 'outside the documented range', not as 'this will be ignored', and let the fix make the question moot.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The newsletter footer link</span>https://kettleandco.onelink.me/Tc7b?c=newsletter_footer&amp;deep_link_value=home
+// opens the right store on every phone, names a campaign, and has no pid: no media source</div>
+
+    <div class="callout tip">
+      <p><strong>Lint links before they ship: a link is code.</strong> It is typed by hand, it runs in production, and its output lands in your tables. Give it the same treatment as a query: a list of rules, a check that runs before anything is sent or printed, and a second pair of eyes on anything that goes to a printer. Twenty lines in a browser console is enough to start.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Collect five live links.</strong> Ask whoever runs email, SMS, social bios and printed material for the long form of each link in use today. Note how long it takes to find them: that is a finding too.</li>
+      <li><strong>Run the audit on them.</strong> Paste the function into a browser console with your links in the list. Write down every finding and who owns the fix.</li>
+      <li><strong>List your deep link values.</strong> Ask a developer which <code>deep_link_value</code> words the app handles today. Compare that list with the values on your links, character by character.</li>
+      <li><strong>Look for the split campaign.</strong> In your installs data, list the distinct campaign names per media source. Find one pair that is the same campaign spelt two ways.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · A OneLink link carries <code>c=newsletter_footer</code> and no <code>pid</code>. People tap it and install. What is the media source of those installs?</p>
+      <button class="qopt" type="button">A · Email, because the link was sent in an email</button>
+      <button class="qopt" type="button">B · newsletter_footer, taken from the campaign name</button>
+      <button class="qopt" type="button">C · None: with no pid there is no media source, so the installs are organic</button>
+      <button class="qopt" type="button">D · OneLink, because the template supplies it</button>
+      <p class="qwhy">"The media source is included in your link as the pid parameter value." The template routes the tap; it does not name the touch. A campaign name without a source has nothing to belong to.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Which parameter sets the click-through lookback window on a single attribution link?</p>
+      <button class="qopt" type="button">A · af_click_lookback</button>
+      <button class="qopt" type="button">B · af_viewthrough_lookback</button>
+      <button class="qopt" type="button">C · is_retargeting</button>
+      <button class="qopt" type="button">D · deep_link_value</button>
+      <p class="qwhy">af_click_lookback sets the click window, documented as 1-30 days or 1-23 hours with a default of 7 days. af_viewthrough_lookback is the view window, 1-24 hours.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · A new user taps Kettle's reorder link, is sent to the store, installs, opens the app and lands on the reorder screen. What is that called?</p>
+      <button class="qopt" type="button">A · Deep linking</button>
+      <button class="qopt" type="button">B · Re-attribution</button>
+      <button class="qopt" type="button">C · View-through attribution</button>
+      <button class="qopt" type="button">D · Deferred deep linking</button>
+      <p class="qwhy">"Deferred deep linking means you give new users a similar deep linking experience as existing users." The destination survives the store visit and the install. Plain deep linking is the same landing for someone who already has the app.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OneLink links, templates, experiences, limits, <code>deep_link_value</code>, deep and deferred deep linking</span><span class="note">Create deep linking and redirection links for your campaigns with OneLink, support.appsflyer.com article 208874366, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>pid</code>, <code>c</code>, the single-platform link shape, <code>is_retargeting=true</code></span><span class="note">Testing the SDK integration for marketers, support.appsflyer.com article 360001559405, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>af_click_lookback</code>, <code>af_viewthrough_lookback</code> and their ranges</span><span class="note">Set up lookback windows, support.appsflyer.com article 208338403, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>subscribeForDeepLink</code>, <code>onDeepLinking</code>, the result statuses, what new users get back</span><span class="note">Unified Deep Linking (Android), dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">iOS deep linking setup, and the keys for ad set, ad, channel and subscriber parameters</span><span class="note">Not covered: the iOS deep linking pages were not read, and the OneLink article names those parameters by label only. Check the keys in the documentation</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its eight links, the audit and the three real-world stories</span><span class="note">Constructed: links written for these pages and audited locally in Node v22.6.0; the reserved-name list in the audit is three examples, not AppsFlyer's list</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>pid and c</b><span><code>pid</code> is the media source, <code>c</code> is the campaign. No <code>pid</code>, no source: the installs are organic.</span></div>
+      <div class="cheat-item"><b>Lookback on the link</b><span><code>af_click_lookback</code>: 1-30 days or 1-23 hours, default 7 days. <code>af_viewthrough_lookback</code>: 1-24 hours.</span></div>
+      <div class="cheat-item"><b>OneLink</b><span>One link on a template, routed by device at the tap. Owned media only. No reserved network names as <code>pid</code>.</span></div>
+      <div class="cheat-item"><b>Deep and deferred</b><span>Has the app: straight to the screen. Installs first: same screen at first launch. Needs a developer.</span></div>
+      <div class="cheat-item"><b>deep_link_value</b><span>A word on the link that the app's code must recognise. Keep the list of valid values written down.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>8 links, 5 with findings, 3 clean. None looks broken at a glance. Lint links before they ship.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The install now has a source and a campaign. Session 3 is about what the user does next: in-app events, the parameters that carry revenue and currency, and the server-to-server route Kettle's backend uses for subscription renewals. The event name is a contract in exactly the way <code>deep_link_value</code> was tonight, and the build-along checks Kettle's events against its plan.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 2 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b1-sdk-integration-and-test-devices.html">← Previous: SDK integration and test devices</a> &nbsp;·&nbsp; <a href="b3-in-app-events-revenue-and-server-to-server.html">Next: In-app events, revenue and server-to-server →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

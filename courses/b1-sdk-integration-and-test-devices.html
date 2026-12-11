@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 1 of 8. SDK integration and test devices: the dev key and app ID, init and start on Android and iOS as documented, debug logs, the ATT wait, the SDK Integration Tests page, registered test devices, and why the re-attribution window hides repeat installs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="SDK integration and test devices - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 1 of 8. Two calls make an install, a registered test device makes it repeatable, and 1,750 rows in the installs table turn out to be 1,630 installs.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b1-sdk-integration-and-test-devices.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SDK integration and test devices - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 1 of 8. init, start, debug logs, the ATT wait, test devices and the re-attribution window.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 1 · SDK integration and test devices - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 1 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 1 of 8</div>
+    <h1>SDK integration and <span class="accent">test devices</span></h1>
+    <p class="sub">Every row you will ever query starts as a message from a small library inside the app. If that library is configured and never started, there are no installs. If it starts before the user's ID is set, the install row has no user. If you test twice on the same phone, the second install never appears. Tonight we read the two calls that make an install, on Android and iOS, exactly as AppsFlyer's developer documentation shows them, then find the traces those calls leave in Kettle &amp; Co's constructed rows.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">SDK code shown from the docs, SQL run locally</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Two calls, the ATT wait, test devices</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: installs, reinstalls, rows</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co (constructed) has one mobile developer and a data team of three analysts. The developer adds the AppsFlyer SDK to the Tea Club app on Android and iOS. One of the analysts is asked to confirm that installs are arriving. They install the app on their own phone, see an install, delete the app, install again to be sure, and see nothing. They report that the integration is flaky. It is not. The second install fell inside the re-attribution window, which is working as documented. Nobody here needs an AppsFlyer account: the SDK lines are shown from the developer documentation, and everything you run tonight is SQL on constructed rows.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> An integration checklist a data person can hold a developer to, six lines long, and one query that separates install rows, reinstall rows and duplicates in an installs table. On Kettle's constructed rows it turns 1,750 rows into 1,630 installs.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the dev key, the app ID, init and start, and debug logs</span>
+      <h2>Two calls make an install</h2>
+      <span class="tag concept">7 min live</span>
+    </div>
+    <p class="lede">An integration needs two identifiers and two calls. The identifiers are the AppsFlyer dev key, which the Android page says "is required to successfully initialize the SDK", and the app ID, which must match the app as AppsFlyer knows it. The calls are a configure step and a start step. Only the second one talks to AppsFlyer.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The two calls every integration makes. In the app's start-up code, init on Android, or the dev key and app ID settings on iOS, configure the SDK and send nothing. start sends the first launch message to AppsFlyer, which records the install and attributes it. After that, every time the app comes to the foreground the SDK sends a session, and the app's own code sends in-app events. If start never runs, nothing is sent and there is no install.">
+        <defs>
+          <filter id="b1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b1aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b1aH" x="40" y="26">TWO CALLS: ONE CONFIGURES, ONE SENDS</text>
+
+        <g filter="url(#b1aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="240" height="92" rx="12" transform="rotate(-0.4 160 102)" fill="#FFFFFF"/>
+          <path d="M284 102 L334 102" marker-end="url(#b1aAr)"/>
+          <rect x="340" y="56" width="200" height="92" rx="12" transform="rotate(0.4 440 102)" fill="#3A86FF"/>
+          <path d="M544 102 L614 102" marker-end="url(#b1aAr)"/>
+          <rect x="620" y="56" width="220" height="92" rx="12" transform="rotate(-0.4 730 102)" fill="#DCE9FF"/>
+          <path d="M440 152 L440 186" marker-end="url(#b1aAr)"/>
+          <rect x="340" y="192" width="200" height="56" rx="10" transform="rotate(-0.3 440 220)" fill="#FFFFFF"/>
+          <path d="M544 220 L614 220" marker-end="url(#b1aAr)"/>
+          <rect x="620" y="192" width="220" height="56" rx="10" transform="rotate(0.3 730 220)" fill="#FFFFFF"/>
+          <rect x="40" y="192" width="240" height="56" rx="10" transform="rotate(0.3 160 220)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="b1aA" x="56" y="78">1. CONFIGURE</text>
+        <text class="b1aM" x="56" y="100">init(devKey, null, this)</text>
+        <text class="b1aS" x="56" y="118">Android, in Application onCreate</text>
+        <text class="b1aS" x="56" y="134">iOS: appsFlyerDevKey, appleAppID</text>
+        <text class="b1aH" x="356" y="78">2. START</text>
+        <text class="b1aM" x="356" y="100">start(this)</text>
+        <text class="b1aL" x="356" y="118">sends the first launch</text>
+        <text class="b1aL" x="356" y="134">message</text>
+        <text class="b1aA" x="636" y="78">APPSFLYER</text>
+        <text class="b1aL" x="636" y="100">records the install</text>
+        <text class="b1aS" x="636" y="118">install_time = first launch</text>
+        <text class="b1aS" x="636" y="134">then decides who gets credit</text>
+        <text class="b1aA" x="356" y="214">EVERY LATER OPEN</text>
+        <text class="b1aS" x="356" y="232">a session: af_app_opened</text>
+        <text class="b1aA" x="636" y="214">YOUR OWN CODE</text>
+        <text class="b1aS" x="636" y="232">in-app events, session 3</text>
+        <text class="b1aH" x="56" y="214">IF START NEVER RUNS</text>
+        <text class="b1aL" x="56" y="232">nothing is sent: no install</text>
+        <text class="b1aN" x="40" y="312">Configuring sends nothing. An app that configures and never starts looks, to AppsFlyer, like an app nobody opened.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - init configures and sends nothing; start sends the first launch, and that message is the install</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Android, as the developer documentation shows it<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Android page asks for one check before any code: "Ensure that in your app build.gradle file, applicationId's value (in the defaultConfig block) matches the app's app ID in AppsFlyer." For Kettle that value is <code>co.kettleandco.teaclub</code>. Then two lines, in the global Application class.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Integrate SDK, Android, Kotlin)</span>import com.appsflyer.AppsFlyerLib
+
+AppsFlyerLib.getInstance().init(&lt;YOUR_DEV_KEY&gt;, null, this)
+AppsFlyerLib.getInstance().start(this)</div>
+        <p>The page explains the placement: "It's recommended to initialize the SDK in the global Application class/subclass." The reason given is "to ensure the SDK can start in any scenario (for example, deep linking)". The second argument of <code>init</code> is a conversion listener, and the page recommends "passing a null as the second argument" when the app does not need conversion data. If <code>start</code> must wait for the user's consent, it moves to an Activity, <code>init</code> stays where it is, and the page warns: "Failing to pass the activity context will not trigger the SDK, thus losing attribution data and in-app events."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>iOS, as the developer documentation shows it<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On iOS the configure step is two properties and the start step is one call in a different lifecycle method. The app ID placeholder is "The Apple App ID (without the id prefix)", so Kettle's <code>id1620000042</code> is written as <code>1620000042</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Integrate SDK, iOS, Swift)</span>import AppsFlyerLib
+
+// in didFinishLaunchingWithOptions
+AppsFlyerLib.shared().appsFlyerDevKey = "&lt;YOUR_DEV_KEY&gt;"
+AppsFlyerLib.shared().appleAppID = "&lt;APPLE_APP_ID&gt;"
+
+// in applicationDidBecomeActive
+AppsFlyerLib.shared().start()</div>
+        <p>On both platforms the SDK then reports sessions on its own: "The SDK sends an af_app_opened message whenever the app is opened or brought to the foreground", with a minimum gap between sessions where "The default interval is 5 seconds."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Debug logs: on for testing, off for release<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Both pages give a one-line switch and the same two rules: set it before any other SDK call, and remove it before shipping. Android: "make sure to call setDebugLog before invoking other SDK methods" and "make sure debug logs are disabled before distributing the app".</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs</span>AppsFlyerLib.getInstance().setDebugLog(true)     // Android, Kotlin
+AppsFlyerLib.shared().isDebug = true             // iOS, Swift</div>
+        <p>A data person does not read these logs, but should know they exist: when an install is missing, asking the developer for the debug log of the first launch is the fastest way to find out whether <code>start</code> ran.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The release with no installs.</strong> A constructed composite of a common incident: a new app version ships on a Thursday and installs for that version fall to zero while store downloads hold steady. A consent screen had been added, <code>start</code> had been moved behind it, and on one code path the call was never reached. The configure step still ran, so nothing crashed and nothing was logged as an error. The store-against-AppsFlyer check from Leader session 1, split by app version, found it in one query.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the ATT wait on iOS and the customer user ID</span>
+      <h2>Two things that must happen before start</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The order of calls around <code>start</code> decides what the install row carries. Two cases matter to anyone who will later join this data: the iOS advertising identifier, which needs the user's permission first, and your own user ID, which the row only carries if it was set first.</p>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The ATT wait on iOS<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The iOS page states the rule: "Starting iOS 14.5, IDFA access is governed by the ATT framework." If the app shows Apple's permission prompt, the SDK can be told to hold the first launch message until the user has answered, so the answer travels with the install.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Integrate SDK, iOS, Swift)</span>AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)</div>
+        <p>Two cautions from the same page. Use it only when the prompt will be shown: "Call waitForATTUserAuthorization only if you intend to call requestTrackingAuthorization somewhere in your app." And size the timeout to the flow: the page suggests 60 seconds when the prompt appears at launch and 120 seconds when it comes later in onboarding. When the identifier is not available, the ATT article says what lands in the data: "If IDFA is not available it is populated with zeros." Leader session 4 and builder session 4 pick up what that does to attribution.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The customer user ID<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The customer user ID, CUID, is your own identifier for the user: "The app owner usually generates and sets it at the time of user registration." It is the join key between AppsFlyer rows and your orders table, which makes its timing a data question. AppsFlyer's CUID article: "You can only associate the CUID with in-app events occurring after you set it", and "the install event will not carry the CUID when you call start before setCustomerUserID".</p>
+        <p>Most apps cannot know the user at first launch, because the user has not registered yet. So expect install rows with an empty <code>customer_user_id</code>, and plan to recover the link from the events. The article also sets a hard privacy rule: "Never send unhashed CUIDs containing personal data to AppsFlyer." An internal numeric ID is fine; an email address is not.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The join that matched nothing.</strong> A constructed composite: an analyst joins the installs report to the customer table on customer user ID to compute revenue per acquired customer by media source, and gets zero matches. Every install row has an empty ID, because every user registers after the first launch. The IDs were there all along, on the registration events. Joining installs to events on <code>appsflyer_id</code> first, and taking the customer ID from the events, fixed it. Tonight's build-along uses the same route.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the SDK Integration Tests page, test devices and the re-attribution window</span>
+      <h2>Testing, and the install that never shows up</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's test-device article explains the analyst's missing install in two sentences: "the re-attribution window limits install attributions to one per 90-day window. Therefore, if you repeatedly use the same device to test install attributions, nothing is recorded." The cure is in the same article: "A registered test device prevents installs from being recorded as reinstalls."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A test phone installs the Kettle and Co app on 1 August and the install is recorded. The tester deletes the app and installs it again on 8 August, 7 days later. That is inside the 90-day re-attribution window, so no new install is recorded: it is a reinstall. The window stays open until 30 October. A registered test device is the exception: each install on it is recorded as a new install.">
+        <defs>
+          <filter id="b1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="27" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b1bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b1bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b1bH" x="40" y="26">WHY THE SECOND TEST INSTALL NEVER SHOWS UP</text>
+
+        <g filter="url(#b1bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 110 L820 110" marker-end="url(#b1bAr)"/>
+          <rect x="120" y="96" width="560" height="28" rx="6" fill="url(#b1bHc)"/>
+          <circle cx="120" cy="110" r="9" fill="#3A86FF"/>
+          <circle cx="220" cy="110" r="9" fill="#FF6E6E"/>
+          <circle cx="680" cy="110" r="9" fill="#FFFFFF"/>
+          <path d="M120 152 L120 128" marker-end="url(#b1bAr)"/>
+          <path d="M220 152 L220 128" marker-end="url(#b1bAr)"/>
+          <rect x="40" y="200" width="380" height="62" rx="10" transform="rotate(-0.3 230 231)" fill="#FFFFFF"/>
+          <rect x="460" y="200" width="380" height="62" rx="10" transform="rotate(0.3 650 231)" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b1bL" x="120" y="82" text-anchor="middle">1 August</text>
+        <text class="b1bL" x="220" y="82" text-anchor="middle">8 August</text>
+        <text class="b1bL" x="680" y="82" text-anchor="middle">30 October</text>
+        <text class="b1bA" x="440" y="58" text-anchor="middle">THE RE-ATTRIBUTION WINDOW, 90 DAYS BY DEFAULT</text>
+        <text class="b1bL" x="60" y="170">first install:</text>
+        <text class="b1bL" x="60" y="186">recorded</text>
+        <text class="b1bL" x="236" y="170">deleted and installed again 7 days later:</text>
+        <text class="b1bL" x="236" y="186">a reinstall, no new install</text>
+        <text class="b1bA" x="56" y="222">AN ORDINARY PHONE</text>
+        <text class="b1bS" x="56" y="240">one install per window; later ones are reinstalls</text>
+        <text class="b1bS" x="56" y="254">and are not recorded as new installs</text>
+        <text class="b1bA" x="476" y="222">A REGISTERED TEST DEVICE</text>
+        <text class="b1bS" x="476" y="240">each install is recorded as a new install,</text>
+        <text class="b1bS" x="476" y="254">so the same phone can test again and again</text>
+        <text class="b1bN" x="40" y="302">Dates are constructed. The 90-day default and the test-device exception are from AppsFlyer's documentation.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - inside the window a repeat install is a reinstall; registering the phone as a test device is the documented way round it</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Registering a test device, and the tests page<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Shown, from the official docs.</strong> A device is registered by operating system and device identifier, either through AppsFlyer's My Device ID app or by hand under Settings, Test Devices. "Registered test devices are available to all apps that belong to the account", and "A maximum of 200 devices can be registered per account."</p>
+        <p>With a registered device, the marketer-facing route is the SDK Integration Tests page, where you can "view real-time live events, such as installs, ad revenue, and in-app events, as they occur in your app". The article suggests an order: "We recommend that you start by testing an organic install." Then a non-organic one, with a test attribution link of this documented shape.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (Testing the SDK integration for marketers)</span>https://app.appsflyer.com/&lt;app_id&gt;?pid=Test&amp;c=Test&amp;advertising_id=&lt;GAID&gt;</div>
+        <p>Tap the link on the test phone, install, open the app. The install should appear under a media source called Test. Be patient before calling it broken: "Allow up to 30 minutes for the install to appear in the app's dashboard."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a reinstall is in the data<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Outside testing, the same window protects your numbers. A user who deletes the app and installs it again a week later is not a new user, and inside the window AppsFlyer does not record a new install for them. Reinstalls have their own report. They enter an installs table only when someone loads that report into it, which is exactly the defect planted in Kettle's rows: 62 reinstall rows sit beside the installs, each with <code>event_name</code> set to <code>reinstall</code>. Count rows without looking at that column and you count 62 people twice.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The quality-assurance team that inflated a launch.</strong> A constructed composite: before a launch, six testers install and delete a build dozens of times on registered test devices, and the test attribution links use the real campaign names. Every one of those installs is recorded as new, which is what registration is for. Launch-week reporting shows a campaign with a few hundred installs and no revenue. A media source named Test and a campaign named Test, as the documented link uses, would have kept them out of every real report.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Install rows, reinstall rows and the row count</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">You have Kettle &amp; Co's constructed installs and in-app events as two CSV files. The queries below were run locally in DuckDB 1.5.3 with Python 3.11, and the outputs are pasted exactly as printed. Any SQL engine gives the same counts. The column names follow AppsFlyer's raw data field dictionary, so the same queries work on a real export with only the table names changed.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="What the installs table holds for Kettle and Co, constructed. 1,750 rows were loaded. 62 are reinstall rows that belong to the Reinstalls report, leaving 1,688 install rows. 58 of those are exact duplicates from two overlapping exports, leaving 1,630 distinct installs.">
+        <defs>
+          <filter id="b1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="39" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b1cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b1cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b1cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b1cM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b1cH" x="40" y="26">1,750 ROWS IN THE INSTALLS TABLE ARE NOT 1,750 INSTALLS (CONSTRUCTED)</text>
+
+        <g filter="url(#b1cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="800" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="108" width="772" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="812" y="108" width="28" height="34" rx="5" fill="#FF6E6E"/>
+          <rect x="40" y="160" width="745" height="34" rx="7" fill="#DCE9FF"/>
+          <rect x="785" y="160" width="27" height="34" rx="5" fill="url(#b1cHc)"/>
+        </g>
+
+        <text class="b1cL" x="56" y="78">count(*): 1,750 rows</text>
+        <text class="b1cL" x="56" y="130">event_name = 'install': 1,688 rows</text>
+        <text class="b1cS" x="800" y="130" text-anchor="end">62 reinstall rows, set aside</text>
+        <text class="b1cH" x="56" y="182">distinct appsflyer_id and install_time: 1,630 installs</text>
+        <text class="b1cS" x="774" y="182" text-anchor="end">58 exact duplicates, dropped</text>
+        <text class="b1cN" x="40" y="232">The same three numbers the bench prints in session 8. The queries that produce them are in the steps below.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a row count is the first number anyone reads, and here it is 120 rows too high</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Ask what kinds of rows the installs table holds.</strong> Never assume a table named installs contains only installs.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_name, count(*) AS row_count FROM installs GROUP BY 1 ORDER BY 1;
+
+event_name  row_count
+install     1688
+reinstall   62</div>
+      </div>
+      <div class="step">
+        <p><strong>Check whether the customer user ID is on the install rows.</strong> It is on none of the 1,688: at Kettle, registration happens after first launch. The reinstall rows are different, since those users had already registered.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally</span>SELECT count(*) AS install_rows,
+       count(*) FILTER (WHERE customer_user_id &lt;&gt; '') AS with_cuid
+FROM   installs WHERE event_name = 'install';
+
+install_rows  with_cuid
+1688          0</div>
+      </div>
+      <div class="step">
+        <p><strong>Link each reinstall to its first install.</strong> A reinstall gets a new <code>appsflyer_id</code>, so the device-level ID will not join. The customer user ID on the events does.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally</span>WITH first_seen AS (
+  SELECT customer_user_id, min(appsflyer_id) AS original_id,
+         min(CAST(install_time AS TIMESTAMP)) AS original_install
+  FROM   in_app_events WHERE customer_user_id &lt;&gt; '' GROUP BY 1)
+SELECT count(*) AS reinstalls_linked,
+       min(days_after) AS min_days, max(days_after) AS max_days,
+       count(*) FILTER (WHERE days_after &lt;= 90) AS inside_90_days
+FROM  (SELECT date_diff('day', f.original_install,
+                        CAST(r.install_time AS TIMESTAMP)) AS days_after
+       FROM installs r JOIN first_seen f USING (customer_user_id)
+       WHERE r.event_name = 'reinstall');
+
+reinstalls_linked  min_days  max_days  inside_90_days
+62                 5         25        62</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the result against the window.</strong> All 62 came back between 5 and 25 days after their first install, well inside 90. None of them is a new install. They belong in a reinstalls table, or nowhere.</p>
+      </div>
+      <div class="step">
+        <p><strong>Now count installs three ways.</strong> The first number is what a dashboard tile built on <code>count(*)</code> would show.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally</span>SELECT count(*) AS all_rows,
+       count(*) FILTER (WHERE event_name = 'install') AS install_rows,
+       count(DISTINCT appsflyer_id || install_time)
+             FILTER (WHERE event_name = 'install') AS distinct_installs
+FROM   installs;
+
+all_rows  install_rows  distinct_installs
+1750      1688          1630</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the six-line checklist for the developer.</strong> This is the artifact: what a data person should be able to confirm about any integration without reading the app's code.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's integration checklist</span>1. App ID in the build matches the app ID in AppsFlyer (Android and iOS)
+2. Configure runs at app start; start runs on every path, including after consent
+3. Debug log is off in the release build
+4. iOS: the ATT wait is set only if the prompt is shown, with a timeout that fits the flow
+5. Customer user ID is set at registration, is not personal data, and is never an email
+6. Test installs use registered devices and pid=Test, c=Test</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The tile that started the trouble</span>SELECT count(*) AS installs FROM installs;
+-- 1750: includes 62 reinstall rows and 58 exact duplicates</div>
+
+    <div class="callout tip">
+      <p><strong>Group by <code>event_name</code> before you count anything.</strong> It costs one query and it is the only way to learn that a table holds more than its name says. Builder session 6 finds the 58 duplicates; session 8 shows what the extra 120 rows do to eCPI.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run the first query on your own installs table.</strong> List every value of <code>event_name</code> and its count. Write down anything that is not an install.</li>
+      <li><strong>Measure customer user ID coverage.</strong> What share of install rows carry it, and what share of purchase events? The gap tells you when your app sets it.</li>
+      <li><strong>Walk the checklist with a developer.</strong> Ten minutes, six lines. Note which lines they could answer from memory and which needed a look at the code.</li>
+      <li><strong>Find your test traffic.</strong> Search your media sources and campaigns for test names. If test installs carry real campaign names, write down how you would tell them apart.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · An Android build calls <code>init</code> with the right dev key and never reaches <code>start</code>. What does AppsFlyer record when a user opens the app?</p>
+      <button class="qopt" type="button">A · An organic install, because there was no click</button>
+      <button class="qopt" type="button">B · Nothing: configuring sends no message, so there is no install</button>
+      <button class="qopt" type="button">C · An install with an empty media source and no events</button>
+      <button class="qopt" type="button">D · A session, without an install</button>
+      <p class="qwhy">init only configures the SDK. The first launch message, which becomes the install, is sent by start. Without it the device is invisible to AppsFlyer, while the store still counts the download.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · A tester installs the app, deletes it and installs it again two days later on an unregistered phone. Why is there no second install?</p>
+      <button class="qopt" type="button">A · The SDK caches the first install and needs a restart</button>
+      <button class="qopt" type="button">B · Dashboards take up to 30 minutes, so it will appear later</button>
+      <button class="qopt" type="button">C · It falls inside the re-attribution window, which allows one install per device per window</button>
+      <button class="qopt" type="button">D · AppsFlyer blocks installs from employees</button>
+      <p class="qwhy">The re-attribution window "limits install attributions to one per 90-day window". A registered test device is the documented exception: it "prevents installs from being recorded as reinstalls".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Kettle's installs table has 1,750 rows. How many installs is that?</p>
+      <button class="qopt" type="button">A · 1,630: 62 rows are reinstalls and 58 are exact duplicates</button>
+      <button class="qopt" type="button">B · 1,750: one row is one install</button>
+      <button class="qopt" type="button">C · 1,688: only the reinstall rows need removing</button>
+      <button class="qopt" type="button">D · 1,692: one per distinct appsflyer_id</button>
+      <p class="qwhy">1,750 rows less 62 reinstall rows leaves 1,688 install rows; removing 58 exact duplicates leaves 1,630. Counting distinct appsflyer_id gives 1,692 because each reinstall gets a new ID, which is why the event name has to be checked too.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Dev key, app ID, <code>init</code>, <code>start</code>, sessions, <code>setDebugLog</code></span><span class="note">Integrate SDK (Android), dev.appsflyer.com/hc/docs/integrate-android-sdk, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>appsFlyerDevKey</code>, <code>appleAppID</code>, <code>start</code>, <code>isDebug</code>, <code>waitForATTUserAuthorization</code></span><span class="note">Integrate SDK (iOS), dev.appsflyer.com/hc/docs/integrate-ios-sdk, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Customer user ID: when it is set and what carries it</span><span class="note">Customer User ID field (CUID), support.appsflyer.com article 207032016, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Registered test devices and the 200-device limit</span><span class="note">Registering test devices, support.appsflyer.com article 207031996, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">SDK Integration Tests page and the test attribution link</span><span class="note">Testing the SDK integration for marketers, support.appsflyer.com article 360001559405, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">IDFA "populated with zeros"</span><span class="note">ATT implications (iOS 14+) and deprecation of LAT, support.appsflyer.com article 360014090597, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Gradle and CocoaPods install lines, SDK version differences</span><span class="note">Not covered: the import pages were not read. Both pages list SDK 6 and SDK 7 trees; check which one your app is on</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its rows, and the three real-world stories</span><span class="note">Constructed: seeded rows queried locally in DuckDB 1.5.3, and composites of common incidents</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Two calls</b><span>Configure sends nothing. <code>start</code> sends the first launch, and that is the install.</span></div>
+      <div class="cheat-item"><b>Before start</b><span>iOS: the ATT wait, only if the prompt is shown. Both: the customer user ID, if you have it.</span></div>
+      <div class="cheat-item"><b>Customer user ID</b><span>Empty on install rows when users register later. Recover it from the events. Never an email.</span></div>
+      <div class="cheat-item"><b>Re-attribution window</b><span>90 days by default. A repeat install inside it is a reinstall, not an install.</span></div>
+      <div class="cheat-item"><b>Test devices</b><span>Registered: every install is new. Up to 200 per account. Use pid=Test and c=Test.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>1,750 rows, 1,688 install rows, 1,630 installs. Group by <code>event_name</code> first.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The app can now report an install. Session 2 is about the touch before it: attribution links, the parameters that name a media source and a campaign, OneLink for owned channels such as email and the QR code on the tin, and deep linking. The build-along parses and audits eight campaign links in a few lines of JavaScript.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 1 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="b2-attribution-links-onelink-and-deep-linking.html">Next: Attribution links, OneLink and deep linking →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

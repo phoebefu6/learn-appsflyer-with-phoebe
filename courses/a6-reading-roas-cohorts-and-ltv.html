@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 6 of 6. Reading ROAS, cohorts and LTV in AppsFlyer: the lifetime value view against the activity view, the five documented formulas (eCPI, ARPU, ROI, ROAS, retention rate), where cost comes from, how to read a cohort, and the one-page readout a leader should ask for every month.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Reading ROAS, cohorts and LTV - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 6 of 6. One month reads 87.5% in one documented view and 153.8% in the other. Two views, five divisions, one cohort triangle, and a readout that carries its own stamp.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a6-reading-roas-cohorts-and-ltv.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reading ROAS, cohorts and LTV - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 6 of 6. Two views of the same rows, five documented formulas, cohorts, and the one-page readout.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 6 · Reading ROAS, cohorts and LTV - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 6 of 6</div>
+    <h1>Reading ROAS, cohorts and <span class="accent">LTV</span></h1>
+    <p class="sub">Five sessions got the rows clean: one install per person, one currency, one clock, suspicious sources set aside. Tonight we finally read the numbers a budget is decided on. The same clean rows give two different answers for the same month, and both are documented. Five metrics turn out to be five divisions with a choice hidden in each. And a young cohort always looks worse than it is. You leave with a one-page readout that says which view, which rows and which gaps sit behind every figure.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Two views, five formulas, cohorts</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the one-page readout</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">At Kettle &amp; Co, the constructed tea brand whose app we have followed since session 1, the marketing lead opens the month-end meeting with good news: September was the best month yet for return on ad spend. The data team of three analysts has the same month open and says it was the worst. Nobody has made a mistake, and nobody is looking at dirty rows any more. They are reading the same validated purchases through two views that AppsFlyer documents side by side. One files a purchase under the month the buyer installed. The other files it under the month the purchase happened. The finance partner, who only asked for ROAS, now has two.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page monthly readout for your own app, modelled on Kettle &amp; Co's constructed one: a stamp line that says what was done to the rows, six headline figures, return by source, the two views of each month side by side, and three things the page cannot say. Plus the question that ends most ROAS arguments in one breath: grouped by install date or by event date?</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers lifetime value data against activity data</span>
+      <h2>Same purchases, two filing systems</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A purchase has two dates attached to it: the day it happened, and the day the person who made it first opened the app. AppsFlyer's troubleshooting article names the two ways of grouping. "Post-install event data grouped by user acquisition date is referred to as lifetime value (LTV)." "Post-install event data grouped by event date is referred to as activity." Neither is the wrong one. They answer different questions, and the trouble starts when a number travels without saying which it is.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two cohorts of installers at Kettle and Co, constructed. August installers place orders in August and keep placing orders in September. September installers place orders in September. The lifetime value view files the August installers' September orders under August, so August all-paid ROAS reads 152.5 percent and September 87.5 percent. The activity view files those same orders under September, so August reads 79.7 percent and September 153.8 percent.">
+        <defs>
+          <filter id="a6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a6aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a6aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6aV { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a6aH" x="40" y="26">TWO COHORTS, ONE PARCEL OF ORDERS, TWO PLACES TO FILE IT (KETTLE &amp; CO, CONSTRUCTED)</text>
+
+        <g filter="url(#a6aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="200" y="62" width="240" height="44" rx="10" transform="rotate(-0.4 320 84)" fill="#DCE9FF"/>
+          <path d="M446 84 L474 84" marker-end="url(#a6aAr)"/>
+          <rect x="480" y="62" width="240" height="44" rx="10" transform="rotate(0.4 600 84)" fill="#FF6E6E"/>
+          <rect x="480" y="122" width="240" height="44" rx="10" transform="rotate(-0.4 600 144)" fill="#FFFFFF"/>
+          <rect x="40" y="196" width="385" height="120" rx="12" fill="#EEF4FF"/>
+          <rect x="120" y="232" width="100" height="30" rx="7" fill="#DCE9FF"/>
+          <rect x="228" y="232" width="100" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="120" y="272" width="100" height="30" rx="7" fill="#FFFFFF"/>
+          <rect x="455" y="196" width="385" height="120" rx="12" fill="#EEF4FF"/>
+          <rect x="535" y="232" width="100" height="30" rx="7" fill="#DCE9FF"/>
+          <rect x="535" y="272" width="100" height="30" rx="7" fill="#FF6E6E"/>
+          <rect x="643" y="272" width="100" height="30" rx="7" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a6aA" x="200" y="52">ORDERED IN AUGUST</text>
+        <text class="a6aA" x="480" y="52">ORDERED IN SEPTEMBER</text>
+        <text class="a6aL" x="40" y="89">August installers</text>
+        <text class="a6aL" x="40" y="149">September installers</text>
+        <text class="a6aL" x="216" y="89">their August orders</text>
+        <text class="a6aH" x="496" y="89">their September orders</text>
+        <text class="a6aL" x="496" y="149">their September orders</text>
+        <text class="a6aA" x="734" y="82">the same orders,</text>
+        <text class="a6aA" x="734" y="96">filed two ways</text>
+
+        <text class="a6aH" x="56" y="219">LTV VIEW: FILED BY INSTALL DATE</text>
+        <text class="a6aL" x="56" y="252">August</text>
+        <text class="a6aS" x="134" y="251">Aug orders</text>
+        <text class="a6aL" x="242" y="252">Sep orders</text>
+        <text class="a6aV" x="342" y="253">152.5%</text>
+        <text class="a6aL" x="56" y="292">Sept.</text>
+        <text class="a6aS" x="134" y="291">Sep orders</text>
+        <text class="a6aV" x="342" y="293">87.5%</text>
+
+        <text class="a6aH" x="471" y="219">ACTIVITY VIEW: FILED BY EVENT DATE</text>
+        <text class="a6aL" x="471" y="252">August</text>
+        <text class="a6aS" x="549" y="251">Aug orders</text>
+        <text class="a6aV" x="757" y="253">79.7%</text>
+        <text class="a6aL" x="471" y="292">Sept.</text>
+        <text class="a6aL" x="549" y="292">Sep orders</text>
+        <text class="a6aS" x="657" y="291">Sep orders</text>
+        <text class="a6aV" x="757" y="293">153.8%</text>
+
+        <text class="a6aN" x="40" y="340">All-paid ROAS by month on the validated rows. The coral orders are the same rows in both panels.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - August installers keep buying in September; the LTV view credits August, the activity view credits September</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Two ways to group the same events<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Read the two definitions again as questions. LTV asks: the people we acquired in this period, what have they been worth so far? Activity asks: in this period, what happened in the app, whoever did it? The article puts it plainly in its summary lines: "LTV data is related to installs that occurred during a specified date range." "Activity data is events that occurred during a specified date range." And one sentence that saves a lot of confusion: "Note: Installs are neither LTV nor activity." An install is the starting gun for both views, so an install count never tells you which view the revenue next to it is in.</p>
+        <p>Each view has a blind spot, and the article names both. In activity, "It doesn't matter if the users converted/installed the app outside of the date range." So a month of activity revenue includes people acquired long before, by campaigns that may no longer run. In LTV, the revenue keeps arriving after the period ends, so the figure for a cohort is never finished: "LTV data includes events that happened after the date range."</p>
+        <p>How do you know which one you are looking at? The article gives a rule of thumb: "All aggregated data reports are LTV-based, and all raw data reports are activity-based." Its table, shown here from the official docs, lists as LTV-based the Overview dashboard, My Dashboards, SKAN Overview, the Events dashboard, the Custom dashboard, Retention, Cohort, aggregate performance reports and retargeting reports. Activity-based: the Activity dashboard and raw data reports. The Activity dashboard article confirms its side: "Date range relates to the event date and isn't LTV-based." Master API campaign KPIs and the Pivot table are listed as both. My Dashboards lets a reader switch: its documented period options are Actual, "User activity within the selected date range, regardless of when the app was installed.", and LTV, "The lifetime value (LTV) of users who installed the app during the selected date range."</p>
+        <p>One more line a leader should carry into every agency call. The numbers inside the ad platforms are usually the other view: "The vast majority of data sources, including Google and Apple, display activity data". The one exception the article names: "Meta Ads offers partial LTV data, limited to 28 days following the install."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Kettle's two Septembers<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Here is the meeting from Part 0 in numbers. Everything below is constructed, computed by the bench in builder session 8 on the validated rows (deduplicated, one currency, one clock, the two flagged ad networks set aside), for all paid media together.</p>
+        <table class="clean">
+          <thead><tr><th>Month</th><th>Cost</th><th>LTV revenue</th><th>ROAS, LTV view</th><th>Activity revenue</th><th>ROAS, activity view</th></tr></thead>
+          <tbody>
+            <tr><td>August 2026</td><td>£2,075.19</td><td>£3,164.02</td><td>152.5%</td><td>£1,653.43</td><td>79.7%</td></tr>
+            <tr><td>September 2026</td><td>£2,278.85</td><td>£1,994.74</td><td>87.5%</td><td>£3,505.33</td><td>153.8%</td></tr>
+          </tbody>
+        </table>
+        <p>The cost column does not move. Only the revenue changes shelves. The marketing lead had a view open with the period set to actual activity, where September reads 153.8%. The data team had grouped the same purchases by install month, where September reads 87.5% and August 152.5%. The orders that August's installers placed in September sit in August's row in one table and in September's row in the other. The two months swap places, and nobody touched a single row.</p>
+        <p>Which one judges September's campaigns? The LTV view, because it holds September's cost against the revenue of the people September's campaigns brought in. The activity view answers a perfectly good finance question (how much did the app take in September against what we spent in September), but it lets September's campaigns borrow August's customers.</p>
+        <p>And one caution in the other direction. The newest cohort has had the least time. August's installers have had up to two months to reorder inside this window; September's have had a few weeks at most, and the people who installed in the last days of the month have had almost none. So 87.5% is not September's final mark either. It is September so far. Part 3 is about reading that honestly.</p>
+        <p>The article also describes how a data team moves between the views: to build LTV out of raw data, "Use the Install time column to filter out installs prior to the first day of the date range". That is the step the data team of three analysts took, and builder session 8 runs it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The budget that followed the wrong calendar.</strong> A constructed composite: a subscription app runs a heavy acquisition push in one month and a light one the next. The second month's report, read by event date, looks wonderful, because last month's new subscribers are all renewing in it. The team reads that as proof the lighter, cheaper mix works and moves budget toward it. Two months later revenue sags, because the cohort that was actually paying the bills came from the push they cut. Nothing in the report was false. It was an activity number used to answer an LTV question.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the formulas as documented</span>
+      <h2>Five divisions, and what goes on top</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Strip the acronyms away and every headline metric on a measurement dashboard is one number divided by another. AppsFlyer publishes the divisions, which is the durable part: dashboards get renamed and replaced, the formulas stay. What the formulas do not tell you is which rows went into the top and the bottom. That is where two honest teams get two different answers, and it is the part a leader has to ask about.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five formula cards with Kettle and Co's constructed values on the validated rows. eCPI, cost divided by attributions: 6 pounds 70. ARPU, revenue divided by unique users: 10 pounds 26. ROI, revenue minus cost, divided by cost, times 100: 18.5 percent. ROAS, revenue divided by cost times 100: 118.5 percent. Retention rate, on day number of unique users who opened the app divided by conversions times 100: 19.2 percent on day 7.">
+        <defs>
+          <filter id="a6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a6bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6bV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6bK { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6bM { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+          .a6bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a6bH" x="40" y="26">FIVE DIVISIONS AS DOCUMENTED, WITH KETTLE &amp; CO'S VALIDATED VALUES (CONSTRUCTED)</text>
+
+        <g filter="url(#a6bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="46" width="256" height="104" rx="12" transform="rotate(-0.3 168 98)" fill="#FFFFFF"/>
+          <rect x="312" y="46" width="256" height="104" rx="12" transform="rotate(0.3 440 98)" fill="#FFFFFF"/>
+          <rect x="584" y="46" width="256" height="104" rx="12" transform="rotate(-0.3 712 98)" fill="#DCE9FF"/>
+          <rect x="40" y="166" width="256" height="104" rx="12" transform="rotate(0.3 168 218)" fill="#FF6E6E"/>
+          <rect x="312" y="166" width="528" height="104" rx="12" transform="rotate(-0.2 576 218)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a6bA" x="56" y="70">eCPI</text>
+        <text class="a6bM" x="56" y="92">Cost / Attributions</text>
+        <text class="a6bV" x="56" y="122">£6.70</text>
+        <text class="a6bS" x="56" y="139">paid installs with cost on file</text>
+
+        <text class="a6bA" x="328" y="70">ARPU</text>
+        <text class="a6bM" x="328" y="92">Revenue / Unique users</text>
+        <text class="a6bV" x="328" y="122">£10.26</text>
+        <text class="a6bS" x="328" y="139">all 1,630 installs, every source</text>
+
+        <text class="a6bA" x="600" y="70">ROI</text>
+        <text class="a6bM" x="600" y="92">(Revenue - Cost) / Cost * 100</text>
+        <text class="a6bV" x="600" y="122">18.5%</text>
+        <text class="a6bS" x="600" y="139">paid campaigns with cost on file</text>
+
+        <text class="a6bH" x="56" y="190">ROAS</text>
+        <text class="a6bM" x="56" y="212">Revenue / Cost * 100</text>
+        <text class="a6bK" x="56" y="242">118.5%</text>
+        <text class="a6bL" x="56" y="259">paid campaigns with cost on file</text>
+
+        <text class="a6bA" x="328" y="190">RETENTION RATE</text>
+        <text class="a6bM" x="328" y="212">On day number of unique users who opened the app / conversions * 100</text>
+        <text class="a6bV" x="328" y="242">19.2%</text>
+        <text class="a6bS" x="400" y="241">on day 7, among installs old enough to have a day 7</text>
+
+        <text class="a6bN" x="40" y="290">ROAS and ROI are the same two inputs: ROAS 118.5% means ROI 18.5%. Never report both as two findings.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five divisions; the formulas are AppsFlyer's, the constructed values come from the bench's validated rung</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Five divisions<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>These are the formulas as the My Dashboards article and the Cohort and retention dashboard article print them, shown here from the official docs. The Kettle column is constructed and comes from the bench's validated rung.</p>
+        <table class="clean">
+          <thead><tr><th>Metric</th><th>Documented formula</th><th>Kettle &amp; Co (constructed)</th><th>The choice hiding inside</th></tr></thead>
+          <tbody>
+            <tr><td>eCPI</td>
+              <td>"Cost / Attributions"</td>
+              <td>£6.70</td><td>Whose installs? Only campaigns with cost on file can sit under the line.</td></tr>
+            <tr><td>ARPU</td>
+              <td>"Revenue / Unique users (users = attributions)."</td>
+              <td>£10.26</td><td>Which users? The bench divides by all 1,630 installs in the cohort. That is our reading.</td></tr>
+            <tr><td>ROI</td>
+              <td>"(Revenue - Cost) / Cost * 100"</td>
+              <td>18.5%</td><td>Gross or net revenue? And revenue so far, or revenue in the period?</td></tr>
+            <tr><td>ROAS</td>
+              <td>"Revenue / Cost * 100"</td>
+              <td>118.5%</td><td>The same two inputs as ROI. LTV view or activity view, as in Part 1.</td></tr>
+            <tr><td>Retention rate</td>
+              <td>"On day number of unique users who opened the app / conversions * 100"</td>
+              <td>19.2% on day 7</td><td>On which day, and who is old enough to be counted?</td></tr>
+          </tbody>
+        </table>
+        <p>Two things to notice. ROAS and ROI are one fact wearing two outfits: 118.5% back for every 100 spent is an 18.5% return. A slide that shows both as separate wins is counting one thing twice. And Kettle's ROAS and ROI put only paid campaigns with cost on file on both sides of the division. Revenue from organic users, from email and from the QR code in the tin is real revenue, but no media money bought it, so it stays out of return on ad spend. ARPU, by contrast, spreads all the revenue over everyone.</p>
+        <p>On gross against net: the My Dashboards article defines net revenue as "(Net = Gross - store fees - taxes)", taken from a separate parameter the app has to send, and a 2026 bulletin adds net versions of revenue, ROAS, ROI, ARPU and profit for clients who send it. Kettle's constructed events carry one revenue figure and no net parameter, so every Kettle number here is gross. If your app sells through the stores, ask which one your ROAS is. The documentation also notes that under ROI360, "Taxes and app store commissions are also included in revenue metrics."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where cost comes from<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three of the five divisions have cost in them, and cost is the input a measurement tool knows least about by default. Installs and events arrive through the SDK. Cost has to be brought in. The Cohort article defines the cost metric as "Campaign cost reported to AppsFlyer via click or API", and the cost aggregation overview lists the three routes in full: "Records advertising cost by API, Cost Import (CSV file upload), and cost on the attribution link."</p>
+        <table class="clean">
+          <thead><tr><th>Route</th><th>What the docs say</th></tr></thead>
+          <tbody>
+            <tr><td>Cost on the attribution link</td><td>Available without ROI360, but "this method is only for the CPI cost model, not for other models, such as CPA, CPC, and CPM".</td></tr>
+            <tr><td>Cost by API</td><td>All cost models. "AppsFlyer displays API cost data only for customers with an active ROI360 asset."</td></tr>
+            <tr><td>Cost Import</td><td>A file upload "to record cost data not received via API."</td></tr>
+          </tbody>
+        </table>
+        <p>ROI360 is AppsFlyer's suite of cost and revenue tools, treated on these pages as a premium feature. The two articles read describe it as something a customer needs an active asset for, and mark the cost and revenue file deliveries as part of an advanced package; they do not use the word premium and they state no price, and neither do we. When more than one route reports cost for the same campaign, the overview gives the order: "The priority from lowest to highest is: Cost on the attribution link &gt; Cost API &gt; Cost Import."</p>
+        <p>Now the trap. The Cohort article says "cost data is included only if there is an associated attribution", and nothing in the articles read promises that a campaign with no cost will be flagged for you. In Kettle's constructed rows nobody ingested cost for <code>uk_creators_boost</code>. It has 110 installs and £1,172.50 of revenue on the validated rows, and no cost on file. The bench leaves it out of eCPI, ROAS and ROI entirely and shows n/a beside it, which is why total cost is £4,354.04 for seven campaigns' worth of the eight. The articles read do not say what a dashboard cell displays in that situation, so check your own.</p>
+        <p>Leaving it out is the honest choice, and it still has a consequence worth saying aloud: Kettle's 118.5% says nothing about whether the creators campaign paid for itself. The dishonest choice is to count its revenue and treat its cost as zero. The bench has a button for that mistake, and builder session 8 presses it.</p>
+        <p>One limit for the data team: the cost overview states "Data Locker Cohort doesn't support cost." Data Locker is a premium feature, and its cohort files will not carry the bottom half of these divisions.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The campaign that looked free.</strong> A constructed composite: a retailer runs a creator programme paid by invoice, outside any ad platform. Its installs and purchases flow into the measurement tool like any other campaign. Its cost never does, because nobody owns the upload. On the quarterly review the programme shows healthy revenue and an empty cost cell, and someone in the room reads the empty cell as zero. The programme is praised as the most efficient line on the slide. It may be. Nobody in that room can know, and the readout should have said so in words.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers cohorts, retention and loyal users</span>
+      <h2>A cohort is a group with a birthday</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A cohort is everyone who installed in the same period, followed forward day by day. It is the LTV view with a clock attached: day 0, day 1, day 7, day 30. The table it makes is always a triangle, never a rectangle, because the people who installed last week have not lived their day 30 yet. Most bad readings of retention and of young campaigns come from forgetting the missing corner.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A cohort triangle for Kettle and Co's constructed window, which ends on 30 September 2026. Install weeks run down the side and days since install across. The weeks of 3 August and 24 August have values for day 0, 1, 7, 14 and 30. The week of 31 August has no day 30 yet. The week of 14 September has no day 14 or day 30. The week of 21 September has only day 0 and day 1. The week of 28 September has only day 0. The missing cells do not exist yet; they are not zeros.">
+        <defs>
+          <filter id="a6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a6cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a6cH" x="40" y="26">THE COHORT TRIANGLE: YOUNG COHORTS HAVE NO LATE CELLS (KETTLE &amp; CO, CONSTRUCTED)</text>
+
+        <g filter="url(#a6cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="210" y="70" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="70" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="462" y="70" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="588" y="70" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="714" y="70" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+
+          <rect x="210" y="108" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="108" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="462" y="108" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="588" y="108" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="714" y="108" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+
+          <rect x="210" y="146" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="146" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="462" y="146" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="588" y="146" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="714" y="146" width="116" height="30" rx="6" fill="#FF6E6E"/>
+
+          <rect x="210" y="184" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="184" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="462" y="184" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="588" y="184" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="714" y="184" width="116" height="30" rx="6" fill="#FF6E6E"/>
+
+          <rect x="210" y="222" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="222" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="462" y="222" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="588" y="222" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="714" y="222" width="116" height="30" rx="6" fill="#FF6E6E"/>
+
+          <rect x="210" y="260" width="116" height="30" rx="6" fill="url(#a6cHc)"/>
+          <rect x="336" y="260" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="462" y="260" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="588" y="260" width="116" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="714" y="260" width="116" height="30" rx="6" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a6cA" x="40" y="58">INSTALL WEEK</text>
+        <text class="a6cA" x="268" y="58" text-anchor="middle">DAY 0</text>
+        <text class="a6cA" x="394" y="58" text-anchor="middle">DAY 1</text>
+        <text class="a6cA" x="520" y="58" text-anchor="middle">DAY 7</text>
+        <text class="a6cA" x="646" y="58" text-anchor="middle">DAY 14</text>
+        <text class="a6cA" x="772" y="58" text-anchor="middle">DAY 30</text>
+
+        <text class="a6cL" x="40" y="90">Week of 3 August</text>
+        <text class="a6cL" x="40" y="128">Week of 24 August</text>
+        <text class="a6cL" x="40" y="166">Week of 31 August</text>
+        <text class="a6cL" x="40" y="204">Week of 14 September</text>
+        <text class="a6cL" x="40" y="242">Week of 21 September</text>
+        <text class="a6cL" x="40" y="280">Week of 28 September</text>
+
+        <text class="a6cL" x="772" y="166" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="646" y="204" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="772" y="204" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="520" y="242" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="646" y="242" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="772" y="242" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="394" y="280" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="520" y="280" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="646" y="280" text-anchor="middle">not yet</text>
+        <text class="a6cL" x="772" y="280" text-anchor="middle">not yet</text>
+
+        <text class="a6cN" x="40" y="312">Rows end 30 September 2026. Hatched: the whole week has lived that day. Coral: no value yet, not a zero.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the coral corner is time that has not happened; a retention rate may only count the installs old enough to have the day</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Reading a cohort<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Cohort and retention dashboard, shown here from the official docs (the article gives its place in the product as "Analyze &gt; Cohort &amp; Retention."), groups users by acquisition date and follows them. Four reading rules come straight from the article.</p>
+        <p><strong>Day 0 is the install day.</strong> "The conversion period is referred to as 0 (Hour 0, Day 0, Week 0, or Month 0)." and, in the article's example, "Cohort day 0 is the install day." Day 1 is the next calendar day, not the next 24 hours: "cohort days, weeks, and months are based on the calendar day, week, or month". Someone who installs at 23:50 reaches day 1 ten minutes later. The article notes that some ad networks count differently, treating a day as "the 24-hour post-install period after the install timestamp", which is one more reason a network's day 1 and AppsFlyer's day 1 will not match.</p>
+        <p><strong>Cumulative or on day.</strong> The same cell can mean two things. In the article's words, cumulative "Cohort 3 shows totals for Cohort periods 0-3", while on day shows "the metrics of Cohort period 3 only". Revenue is usually read cumulatively, retention on the day. A cumulative revenue line can even dip, the article says, "because of negative revenue, for example, from return events".</p>
+        <p><strong>Young cohorts are partial.</strong> The article defines it exactly: "partial data occurs on any day where the cohort day &gt; current date-conversion date". That is the coral corner of the figure. A sound retention rate only divides by the installs that are old enough to have reached the day in question.</p>
+        <p><strong>Everyone is in by default.</strong> "Organic users, by default, are included in Cohort reports." So a cohort ARPU or retention figure for the whole app is not a paid-media figure unless someone filtered it. There are documented limits too: "For day granularity the maximum number of post-conversion days is 180."</p>
+        <p>Kettle &amp; Co's constructed retention on the validated rows, all sources together: 42.1% of installers open the app again on day 1, 19.2% on day 7 and 10.0% on day 30, each counted only among installs old enough to have that day inside the eight weeks. The formula is the fifth division from Part 2. Why people stay or leave, and what to change in the product, is a different craft: <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Product Analytics</a> owns in-product funnels and retention analysis.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Loyal users, and dashboards that moved<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Loyal users.</strong> You will meet this label on dashboards and in agency reports. AppsFlyer's default: "a loyal user is a user who after downloading and opening the app for the first time, opens it a further 3 times". Three more opens is a low bar, and the article says so in its own way: "Users who perform registration or in-app purchases can be more indicative of being loyal users than the default 3 session definition." It can be changed: "You can define a loyal user per app by specifying an in-app event trigger." The article does not state a time limit for the three opens, or whether a change applies to past data, so ask before comparing a loyal-user count across two periods. For a leader the question is simply: is our loyal user the default, or did we define it?</p>
+        <p><strong>Dashboards that moved.</strong> AppsFlyer has been folding its older dashboards into My Dashboards, and several names you may hear from colleagues or see in older screenshots no longer open. As published in the bulletins read on 10 December 2026:</p>
+        <table class="clean">
+          <thead><tr><th>What changed</th><th>As the bulletin states it</th></tr></thead>
+          <tbody>
+            <tr><td>Retention dashboard</td><td>From 1 October 2025: "The Retention Dashboard will no longer be available."</td></tr>
+            <tr><td>Events, Overview and Activity dashboards</td><td>"Starting June 30, 2026, the legacy Events, Overview, and Activity dashboards will no longer be accessible."</td></tr>
+            <tr><td>Where to go instead</td><td>"For Events data, open the Events template." For Overview data, "open the Performance Analysis or Marketing Overview template". "For Activity data, open the Activity view."</td></tr>
+            <tr><td>Is the data different?</td><td>"The underlying data is the same. Only the analytics interface is changing."</td></tr>
+            <tr><td>Cohort and Activity metrics</td><td>Moved to upgraded infrastructure in a July to August 2026 rollout. Users are now counted at device level with an approximate method, and the older Cohort view stays as a fallback: "the Cohort &amp; Retention dashboard remains available".</td></tr>
+            <tr><td>How far back LTV goes</td><td>From 1 April 2026, aggregated LTV data is kept for 25 months, where it had been five years.</td></tr>
+          </tbody>
+        </table>
+        <p>Two practical consequences. A year-on-year LTV comparison reaching back more than 25 months may come back partial or empty, so export what you need on a schedule. And small shifts in unique users, retention and ARPU around mid 2026 can be the counting method changing, not your users. This product moves fast: treat the dashboard names as perishable and the formulas in Part 2 as the part that lasts. On plans: Data Locker and Push API are marked premium feature in the raw data overview; the My Dashboards article read does not state a plan.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The campaign that was paused for being young.</strong> A constructed composite: a team launches a new campaign in the last ten days of the month and reviews it on the first of the next, in a table where every campaign shows revenue to date against cost to date. The new one sits at the bottom, far below campaigns that have had months to collect repeat orders. It is paused as the worst performer. Its installers had simply not reached the day when customers of that app usually place a second order. The fair comparison was day 7 against day 7, cohort against cohort, and on that reading the campaign was ordinary, which is a very different thing from bad.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The one-page readout</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Paper and pen, or one slide. This is the page a leader should ask for every month, and the last artifact of the Leader track: it uses something from each of the six sessions. You build it once for Kettle &amp; Co with the constructed numbers, then sketch the same page for your own app, writing ask where you do not have a figure. Every Kettle number below is printed by the validation and metrics bench in builder session 8; nobody needs an AppsFlyer login.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The one-page readout for Kettle and Co, constructed, 1 August to 30 September 2026. Stamp line: deduplicated, currency fixed, UTC, flagged sources excluded, cost for 7 of 8 campaigns. Installs 1,630. Organic share 41.1 percent. eCPI 6 pounds 70. ROAS 118.5 percent. ROI 18.5 percent. ARPU 10 pounds 26. ROAS by source: Facebook Ads 122.0 percent, Apple Search Ads 252.4 percent. ROAS by month in two views: August 152.5 percent LTV and 79.7 percent activity; September 87.5 percent LTV and 153.8 percent activity. This page cannot say: cause, the return on the campaign with no cost on file, or iOS detail.">
+        <defs>
+          <filter id="a6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="79" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a6dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6dV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a6dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a6dH" x="40" y="26">THE ONE-PAGE READOUT, KETTLE &amp; CO, 1 AUGUST TO 30 SEPTEMBER 2026 (CONSTRUCTED)</text>
+
+        <g filter="url(#a6dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="800" height="300" rx="14" fill="#FFFFFF"/>
+          <rect x="56" y="56" width="768" height="40" rx="8" fill="#FF6E6E"/>
+          <rect x="56" y="108" width="118" height="60" rx="8" fill="#EEF4FF"/>
+          <rect x="186" y="108" width="118" height="60" rx="8" fill="#EEF4FF"/>
+          <rect x="316" y="108" width="118" height="60" rx="8" fill="#EEF4FF"/>
+          <rect x="446" y="108" width="118" height="60" rx="8" fill="#DCE9FF"/>
+          <rect x="576" y="108" width="118" height="60" rx="8" fill="#EEF4FF"/>
+          <rect x="706" y="108" width="118" height="60" rx="8" fill="#EEF4FF"/>
+          <rect x="56" y="180" width="376" height="84" rx="8" fill="#FFFFFF"/>
+          <rect x="448" y="180" width="376" height="84" rx="8" fill="#FFFFFF"/>
+          <rect x="56" y="276" width="768" height="52" rx="8" fill="#DCE9FF"/>
+        </g>
+
+        <text class="a6dH" x="72" y="74">STAMP</text>
+        <text class="a6dL" x="72" y="89">deduplicated · currency fixed · UTC · flagged sources excluded · cost for 7 of 8 campaigns</text>
+
+        <text class="a6dA" x="68" y="128">INSTALLS</text>
+        <text class="a6dV" x="68" y="154">1,630</text>
+        <text class="a6dA" x="198" y="128">ORGANIC SHARE</text>
+        <text class="a6dV" x="198" y="154">41.1%</text>
+        <text class="a6dA" x="328" y="128">eCPI</text>
+        <text class="a6dV" x="328" y="154">£6.70</text>
+        <text class="a6dA" x="458" y="128">ROAS</text>
+        <text class="a6dV" x="458" y="154">118.5%</text>
+        <text class="a6dA" x="588" y="128">ROI</text>
+        <text class="a6dV" x="588" y="154">18.5%</text>
+        <text class="a6dA" x="718" y="128">ARPU</text>
+        <text class="a6dV" x="718" y="154">£10.26</text>
+
+        <text class="a6dA" x="72" y="202">ROAS BY SOURCE</text>
+        <text class="a6dL" x="72" y="226">Facebook Ads</text>
+        <text class="a6dV" x="240" y="227">122.0%</text>
+        <text class="a6dL" x="72" y="250">Apple Search Ads</text>
+        <text class="a6dV" x="240" y="251">252.4%</text>
+
+        <text class="a6dA" x="464" y="202">ALL-PAID ROAS BY MONTH, BOTH VIEWS</text>
+        <text class="a6dL" x="464" y="226">August</text>
+        <text class="a6dL" x="540" y="226">LTV 152.5%</text>
+        <text class="a6dL" x="660" y="226">activity 79.7%</text>
+        <text class="a6dL" x="464" y="250">September</text>
+        <text class="a6dL" x="540" y="250">LTV 87.5%</text>
+        <text class="a6dL" x="660" y="250">activity 153.8%</text>
+
+        <text class="a6dA" x="72" y="297">THIS PAGE CANNOT SAY</text>
+        <text class="a6dL" x="72" y="316">whether the ads caused the installs · what the campaign with no cost returned · iOS detail</text>
+
+        <text class="a6dN" x="40" y="366">The coral stamp comes first. Every figure under it is only as good as the five things the stamp says were done.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the numbers are constructed for Kettle &amp; Co; the stamp, the two views and the cannot-say line are the parts to copy</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the stamp before any number.</strong> The stamp is one line that says what was done to the rows. Each phrase is a session you have already sat through. If your team cannot fill a phrase in, that is the finding for this month, and it goes on the page as written.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's stamp (constructed)</span>Rows: 1 August to 30 September 2026
+Deduplicated               one row per install, one row per order
+Currency fixed             every purchase converted to GBP at fixed rates
+UTC                        installs and events on one clock
+Flagged sources excluded   two ad networks set aside by the data team's own rule
+Cost for 7 of 8 campaigns  uk_creators_boost has no cost on file</div>
+      </div>
+      <div class="step">
+        <p><strong>Installs and organic share.</strong> Start with how many, and how many of them no media source could claim. Session 1 taught you to read organic as what is left over, so write it next to the stamp that changed it.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, validated rows (constructed)</span>Installs        1,630
+Organic share   41.1%   (after the flagged sources were set aside)</div>
+      </div>
+      <div class="step">
+        <p><strong>The four money figures.</strong> One line each, with the division written beside it so nobody has to remember which acronym is which. Say gross or net.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, validated rows, gross revenue (constructed)</span>eCPI    £6.70     cost / attributions, campaigns with cost on file
+ROAS    118.5%    revenue / cost * 100, campaigns with cost on file
+ROI     18.5%     (revenue - cost) / cost * 100, the same inputs as ROAS
+ARPU    £10.26    revenue / users, all installs, every source
+Cost    £4,354.04 for the campaigns that have cost on file</div>
+      </div>
+      <div class="step">
+        <p><strong>ROAS by source.</strong> The total hides the spread. List each paid source that still has installs of its own after the checks. The two flagged ad networks keep no install on the validated rows, so they have no return to show; say that in a footnote, do not quietly drop them.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, ROAS by media source, validated rows (constructed)</span>Facebook Ads        122.0%   (one of its campaigns has no cost on file)
+Apple Search Ads    252.4%
+steepmedia_int      flagged, no installs of its own left
+brewreach_int       flagged, no installs of its own left</div>
+      </div>
+      <div class="step">
+        <p><strong>Both views of each month, side by side.</strong> This is the step that would have saved the meeting in Part 0. Print the LTV view and the activity view in adjacent columns and label them. Then add one sentence saying which one you are using to judge campaigns.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, all paid media, ROAS by month (constructed)</span>Month        Cost        LTV view   Activity view
+2026-08      £2,075.19   152.5%     79.7%
+2026-09      £2,278.85   87.5%      153.8%
+
+We judge campaigns on the LTV view: the month's cost against the revenue
+of the people that month's campaigns brought in. September's cohort is the
+youngest and its figure will keep moving.</div>
+      </div>
+      <div class="step">
+        <p><strong>Three things this page cannot say.</strong> End with the limits, in plain words. A readout that lists its own blind spots is trusted more, not less.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's three lines</span>1. Cause. These figures credit the last qualifying touch. They do not show
+   that the ads caused the installs.
+2. The missing cost. uk_creators_boost: 110 installs, £1,172.50 revenue,
+   no cost on file. Its return is unknown, not infinite.
+3. iOS detail. Where users did not consent to tracking, user-level rows are
+   restricted and some of this is only visible in aggregate (session 4).</div>
+        <p>The first line is the seam with <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution</a>, which owns incrementality and the methods that test for cause. Channel planning and the wider set of marketing KPIs live in <a href="https://phoebefu6.github.io/learn-marketing-analytics-with-phoebe/">Marketing Analytics</a>.</p>
+      </div>
+      <div class="step">
+        <p><strong>Hold it against the raw reading.</strong> Last, write down what the same two months said before any of the stamp was true. On the rows exactly as they were delivered, the bench prints an app ROAS of 1097.3%. On the validated rows, 118.5%. Same app, same eight weeks, same formula. You can climb from one to the other, one check at a time, on <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, the same formula on two sets of rows (constructed)</span>ROAS, raw rows as delivered     1097.3%
+ROAS, validated rows             118.5%</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The readout that fits in one line</span>App ROAS 1097.3%, up on last month
+(no stamp, no view, no cost coverage, nothing it cannot say)</div>
+
+    <div class="callout tip">
+      <p><strong>A metric without its view and its stamp is an opinion.</strong> Before you react to any return figure, ask two things: grouped by install date or by event date, and what was done to the rows first? If the answer to either is a shrug, the number is not ready for a budget decision, however good it looks.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Draft the readout for your own app.</strong> Same blocks as Kettle's. Write ask wherever you do not have the figure, and the role you will ask. The stamp line first, even if half of it reads not yet checked.</li>
+      <li><strong>Find out which view your monthly ROAS is in.</strong> Ask whoever builds the slide whether revenue is grouped by install date or by event date, and which dashboard or report it came from. Write the answer under the number from now on.</li>
+      <li><strong>List your campaigns with no cost on file.</strong> Ask for every campaign that shows installs or revenue and an empty cost. For each, name who owns bringing the cost in, and by which of the three documented routes.</li>
+      <li><strong>Ask for one young cohort read fairly.</strong> Pick your newest campaign and ask for its day 7 figures beside the day 7 figures of an older one, not its total to date beside theirs. Bring both tables to your next budget review.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A report groups purchase revenue by the date each purchase happened, whenever the buyer installed. Which view is that?</p>
+      <button class="qopt" type="button">A · The lifetime value (LTV) view</button>
+      <button class="qopt" type="button">B · The activity view</button>
+      <button class="qopt" type="button">C · The cohort view</button>
+      <button class="qopt" type="button">D · Neither: revenue cannot be grouped by event date</button>
+      <p class="qwhy">AppsFlyer's wording: "Post-install event data grouped by event date is referred to as activity." Grouped by user acquisition date, the same events are LTV. Raw data reports are activity-based and aggregated reports are LTV-based, as a rule of thumb.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · Kettle &amp; Co's September all-paid ROAS is 87.5% in one view and 153.8% in the other (constructed). Which figure judges the campaigns that ran in September?</p>
+      <button class="qopt" type="button">A · 153.8%, because it is the revenue that arrived in September</button>
+      <button class="qopt" type="button">B · The average of the two</button>
+      <button class="qopt" type="button">C · Neither: one of the two must be an error in the rows</button>
+      <button class="qopt" type="button">D · 87.5%, the LTV view: revenue from the people who installed in September</button>
+      <p class="qwhy">The LTV view holds September's cost against the revenue of September's installers. The 153.8% includes September orders from people acquired in August. Both are correct readings of clean rows; only one answers the campaign question, and it will keep rising as the cohort ages.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A campaign shows installs and revenue, and a blank where eCPI should be. What is the likeliest reason?</p>
+      <button class="qopt" type="button">A · No cost data is on file for it, so there is nothing to divide</button>
+      <button class="qopt" type="button">B · The campaign was free, so its cost per install is zero</button>
+      <button class="qopt" type="button">C · Its installs were all organic</button>
+      <button class="qopt" type="button">D · eCPI is only calculated for iOS campaigns</button>
+      <p class="qwhy">eCPI is cost divided by attributions, and cost has to be brought in by API, by file import or on the attribution link. Kettle's constructed <code>uk_creators_boost</code> has 110 installs, £1,172.50 of revenue and no cost on file. A blank is unknown, not free.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">LTV against activity; which reports are which; ad platforms show activity data</span><span class="note">Troubleshooting discrepancies in AppsFlyer dashboards and reports, support.appsflyer.com article 115005600889, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cohorts, day 0, cumulative against on day, partial data, the cost and retention definitions</span><span class="note">Cohort and retention dashboard, support.appsflyer.com article 207040496, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">eCPI, ARPU, ROI and ROAS formulas; net revenue; the Actual and LTV periods</span><span class="note">My Dashboards, support.appsflyer.com article 23461861877009, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The activity date range is the event date</span><span class="note">Activity dashboard, support.appsflyer.com article 207602503, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What ROI360 is; what is in revenue metrics</span><span class="note">ROI360 guide - cost and revenue data, support.appsflyer.com article 10515748254609, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Three cost routes, their priority, and cost in Data Locker cohort files</span><span class="note">ROI360 cost aggregation overview, support.appsflyer.com article 207040526, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The default loyal user and how to redefine it</span><span class="note">About a loyal user, support.appsflyer.com article 207447003, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Events, Overview and Activity dashboards replaced by My Dashboards</span><span class="note">Bulletin: Event, Overview, and Activity dashboards deprecation, support.appsflyer.com article 46643660055057, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Retention dashboard removed</span><span class="note">Bulletin: Activity and Retention dashboard deprecation, support.appsflyer.com article 37857170718481, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cohort and Activity metrics on new infrastructure; net metrics; device-level users</span><span class="note">Bulletin: Cohort and Activity metrics update in My Dashboards, support.appsflyer.com article 45887523041425, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Aggregated LTV data kept for 25 months</span><span class="note">Bulletin: Aggregated LTV data availability, support.appsflyer.com article 43193300429201, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data Locker and Push API marked premium feature</span><span class="note">Raw data reporting overview, support.appsflyer.com article 209680773, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, every figure on this page, and the three real-world stories</span><span class="note">Constructed: a fictional tea brand, seeded rows computed by the bench in builder session 8, and composites of common patterns. All installs as the ARPU denominator is our reading of the documented formula</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Predictive LTV and incrementality</span><span class="note">Not covered here; incrementality and attribution modelling belong to Marketing Attribution, phoebefu6.github.io/learn-marketing-attribution-with-phoebe</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Two views</b><span>LTV: grouped by install date. Activity: grouped by event date. Installs are neither.</span></div>
+      <div class="cheat-item"><b>Rule of thumb</b><span>Aggregated reports are LTV-based, raw data reports are activity-based. Ad platforms mostly show activity.</span></div>
+      <div class="cheat-item"><b>Five divisions</b><span>eCPI cost / attributions. ARPU revenue / users. ROI (revenue - cost) / cost. ROAS revenue / cost. Retention: opened on day N / conversions.</span></div>
+      <div class="cheat-item"><b>Cost</b><span>Arrives by API, file import or on the link. No cost on file means unknown, never free.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>ROAS 118.5% validated, 1097.3% raw. September: 87.5% LTV, 153.8% activity.</span></div>
+      <div class="cheat-item"><b>The habit</b><span>Every return figure carries its view and its stamp. Compare cohorts at the same age.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">You have finished the Leader track</span>
+    <p>Six sessions: three counts, the rulebook, the event contract, what privacy removed, which numbers to trust, and tonight how to read them. If you want to see where each figure comes from, the Builder track starts at <a href="b1-sdk-integration-and-test-devices.html">builder session 1, SDK integration and test devices</a>, and ends at <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>, where Kettle's ROAS walks from 1097.3% down to 118.5% one check at a time. No account and no code are needed to pull the levers.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 6 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a5-can-i-trust-this-number.html">← Previous: Can I trust this number</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

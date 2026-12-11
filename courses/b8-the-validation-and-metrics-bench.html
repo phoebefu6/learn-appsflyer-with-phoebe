@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 8 of 8. The validation and metrics bench: 1,750 constructed install rows and 6,789 event rows, twelve checks, a five-rung ladder from raw rows to trusted metrics, two levers, three break buttons and an anti-lever. All computed in the page.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The validation and metrics bench - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 8 of 8. Validate the raw rows first, then build installs, eCPI, ROAS, ROI, ARPU and retention, and watch ROAS fall from 1097.3% to 118.5% as each defect is fixed.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b8-the-validation-and-metrics-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The validation and metrics bench - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 8 of 8. Twelve checks, five rungs, two levers, three break buttons. Every number computed in the page from constructed rows.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 8 · The validation and metrics bench - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 8 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 8 of 8</div>
+    <h1>The validation and <span class="accent">metrics bench</span></h1>
+    <p class="sub">Everything from the first seven sessions lands on one bench. Kettle &amp; Co's constructed export arrives exactly as a careless load would leave it: 1,750 install rows, 6,789 event rows, and seven kinds of defect hiding in them. Stage 1 runs twelve checks and says what it found. Stage 2 builds installs, eCPI, ROAS, ROI, ARPU and retention, one fix at a time, so you can see which defect moved which metric and by how much. Then you break it on purpose.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">Clicking tonight, SQL for the capstone</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-12 · Validate first, then measure</span>
+      <span class="a3" style="flex:6">12-40 · Build-along: the bench</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">On Monday the marketing lead at Kettle &amp; Co (constructed) pastes one line into the team channel: "App ROAS is 1097.3%, let's double the budget." The data team of three analysts built that number an hour earlier with a <code>count(*)</code> and a <code>sum(event_revenue)</code> over the rows as delivered. By the end of tonight the same rows say 118.5%. Nobody lied and nothing was hacked. The first number counted duplicate rows, added yen to pounds, read US dollars where no currency had been sent, and credited two ad networks for installs they did not earn. Each of those is a check you already know from sessions 3, 5, 6 and 7. The bench runs them in order.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A validated metric table for Kettle &amp; Co, with the rung it was read on written beside every number, and a list of the five fixes in the order they must run. The same order works on your own export: deduplicate, fix currency, align time zones, set flagged sources aside, and only then divide anything by anything.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the order of the fixes and the documented formulas</span>
+      <h2>Validate first, then measure</h2>
+      <span class="tag concept">9 min live</span>
+    </div>
+    <p class="lede">A metric is a division. ROAS is revenue over cost, eCPI is cost over installs, ARPU is revenue over users. Every defect in the raw rows lands in a numerator or a denominator, and several land in both. The ladder fixes them in the order in which each fix makes the next one possible: you cannot convert currency on rows you are about to delete, and you cannot judge a source's click-to-install times while its installs carry a different clock from its events.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The five rungs of the ladder for Kettle and Co's constructed rows, with return on ad spend on each. Rung 1, raw rows as delivered: 1,750 install rows, ROAS 1097.3 percent. Rung 2, deduplicated: 1,630 installs, ROAS 1070.0 percent. Rung 3, currency fixed: revenue falls from 59,975.96 to 16,722.20 pounds, ROAS 206.6 percent. Rung 4, time zone aligned: ROAS unchanged at 206.6 percent, retention days corrected. Rung 5, flagged sources excluded: organic share rises from 16.6 to 41.1 percent, ROAS 118.5 percent.">
+        <defs>
+          <filter id="b8aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b8aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b8aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b8aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b8aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b8aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b8aV { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b8aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="b8aH" x="40" y="26">FIVE RUNGS, ONE NUMBER FOLLOWED DOWN: RETURN ON AD SPEND (CONSTRUCTED ROWS)</text>
+
+        <g filter="url(#b8aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="290" height="44" rx="9" transform="rotate(-0.3 185 72)" fill="#FF6E6E"/>
+          <rect x="40" y="106" width="290" height="44" rx="9" transform="rotate(0.3 185 128)" fill="#FFFFFF"/>
+          <rect x="40" y="162" width="290" height="44" rx="9" transform="rotate(-0.3 185 184)" fill="#FFFFFF"/>
+          <rect x="40" y="218" width="290" height="44" rx="9" transform="rotate(0.3 185 240)" fill="#FFFFFF"/>
+          <rect x="40" y="274" width="290" height="44" rx="9" transform="rotate(-0.3 185 296)" fill="#DCE9FF"/>
+          <rect x="560" y="58" width="280" height="28" rx="6" fill="#FF6E6E"/>
+          <rect x="560" y="114" width="273" height="28" rx="6" fill="url(#b8aHc)"/>
+          <rect x="560" y="170" width="53" height="28" rx="6" fill="url(#b8aHc)"/>
+          <rect x="560" y="226" width="53" height="28" rx="6" fill="url(#b8aHc)"/>
+          <rect x="560" y="282" width="30" height="28" rx="6" fill="#3A86FF"/>
+        </g>
+
+        <text class="b8aH" x="56" y="68">RUNG 1</text>
+        <text class="b8aL" x="56" y="85">Raw rows as delivered</text>
+        <text class="b8aA" x="56" y="124">RUNG 2</text>
+        <text class="b8aL" x="56" y="141">Deduplicated</text>
+        <text class="b8aA" x="56" y="180">RUNG 3</text>
+        <text class="b8aL" x="56" y="197">Currency fixed</text>
+        <text class="b8aA" x="56" y="236">RUNG 4</text>
+        <text class="b8aL" x="56" y="253">Time zone aligned</text>
+        <text class="b8aA" x="56" y="292">RUNG 5</text>
+        <text class="b8aL" x="56" y="309">Flagged sources excluded</text>
+
+        <text class="b8aS" x="346" y="68">1,750 install rows counted</text>
+        <text class="b8aS" x="346" y="85">revenue £62,388.15</text>
+        <text class="b8aS" x="346" y="124">1,630 installs: 58 duplicates,</text>
+        <text class="b8aS" x="346" y="141">62 reinstall rows, 64 orders out</text>
+        <text class="b8aS" x="346" y="180">yen and untagged rows to pounds:</text>
+        <text class="b8aS" x="346" y="197">revenue £16,722.20</text>
+        <text class="b8aS" x="346" y="236">installs moved to UTC:</text>
+        <text class="b8aS" x="346" y="253">day 7 retention 19.1% to 19.2%</text>
+        <text class="b8aS" x="346" y="292">400 installs back to organic</text>
+        <text class="b8aS" x="346" y="309">or the earlier touch: 41.1% organic</text>
+
+        <text class="b8aV" x="760" y="50" text-anchor="end">1097.3%</text>
+        <text class="b8aV" x="760" y="106" text-anchor="end">1070.0%</text>
+        <text class="b8aV" x="622" y="190">206.6%</text>
+        <text class="b8aV" x="622" y="246">206.6%</text>
+        <text class="b8aV" x="600" y="302">118.5%</text>
+        <text class="b8aN" x="40" y="344">Cost is £4,354.04 on every rung. Only the rows changed, and the biggest fall came from currency, not from fraud.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same cost on every rung; ROAS falls from 1097.3% to 118.5% as the rows are fixed</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The five fixes, and the session each came from<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Rung</th><th>What it does to the rows</th><th>Where you met it</th></tr></thead>
+          <tbody>
+            <tr><td>1. Raw rows as delivered</td><td>Nothing. Every row counts, every revenue figure is summed as if it were pounds.</td><td>Session 5, the first profile</td></tr>
+            <tr><td>2. Deduplicated</td><td>Drops 58 repeated install rows, 62 reinstall rows loaded into the installs table, and 64 repeated orders.</td><td>Sessions 1 and 6</td></tr>
+            <tr><td>3. Currency fixed</td><td>Converts 196 yen rows to pounds and re-reads 51 rows tagged USD, where no <code>af_currency</code> was sent, in the currency of the country they came from.</td><td>Session 3</td></tr>
+            <tr><td>4. Time zone aligned</td><td>Moves install times from the app time zone to UTC so they share a clock with the events. 1,266 events no longer precede their own install.</td><td>Sessions 5 and 6</td></tr>
+            <tr><td>5. Flagged sources excluded</td><td>Sets aside the attribution of two sources whose click-to-install shapes fail the checks. Their installs go to the earlier legitimate touch if there is one, otherwise to organic.</td><td>Session 7</td></tr>
+          </tbody>
+        </table>
+        <p>The fixed rates are constructed and stated on the bench: 1 GBP = 190 JPY and 1 USD = 0.80 GBP. A real pipeline would take the rate for the event day; the lesson does not depend on which rate, only on applying one.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The formulas, as AppsFlyer documents them<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Metric</th><th>Formula</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>eCPI</td><td>"Average effective cost per install (attribution). Formula: Cost / Attributions"</td><td>My Dashboards, article 23461861877009</td></tr>
+            <tr><td>ROAS</td><td>"Return on ad spend. Formula: Revenue / Cost * 100"</td><td>Same article</td></tr>
+            <tr><td>ROI</td><td>"Return on investment. Formula: (Revenue - Cost) / Cost * 100"</td><td>Same article</td></tr>
+            <tr><td>ARPU</td><td>"Average revenue per user. Formula: Revenue / Unique users (users = attributions)."</td><td>Same article</td></tr>
+            <tr><td>Retention, day N</td><td>"On day number of unique users who opened the app / conversions * 100"</td><td>Cohort and retention dashboard, article 207040496; the bench uses the days each install opened the app</td></tr>
+          </tbody>
+        </table>
+        <p>Two views of revenue sit under those formulas, and the bench prints both. AppsFlyer's wording: "Post-install event data grouped by user acquisition date is referred to as lifetime value (LTV)", and "Post-install event data grouped by event date is referred to as activity." Session 6 of the Leader track explains why they never match; the third break button shows what happens when one is labelled as the other.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the bench is, and what it is not<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The rows are constructed with a fixed seed, and the defects are planted in known quantities so each check can be marked against the truth. The engine is a few hundred lines of JavaScript that runs in the page; a Python reference recomputes every figure and the two agree on all 3,230 values. The bench is not AppsFlyer, it does not call AppsFlyer, and it is not Protect360, AppsFlyer's premium fraud product. The fraud rule is ours: two benchmarks AppsFlyer publishes and one threshold of our own, written out under the click-to-install table.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The dashboard that was right and the warehouse that was wrong.</strong> A constructed composite of a common week: a subscription app's warehouse ROAS runs three times the AppsFlyer dashboard's. The team suspects the dashboard. The cause is in the warehouse: the purchase events for one market were sent in local currency, the load summed the column as if it were one currency, and the raw export had been pulled twice for an overlapping day. The dashboard had converted and deduplicated. The warehouse had done neither. The fix was two checks that take a minute each to run.</p>
+    </div>
+  </section>
+
+  <section class="section" id="bench">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the main event</span>
+      <h2>Run the checks, climb the ladder, then break it</h2>
+      <span class="tag demo">★ 28 min · everyone clicks</span>
+    </div>
+    <p class="lede">The bench opens on rung 5, the validated view. Start by clicking rung 1 to see the numbers the marketing lead pasted, then walk down one rung at a time and read the head row after each click: ROAS as delivered stays on the left, the selected rung sits beside it. Stage 1 above the ladder lists the twelve checks with what was found beside what was planted.</p>
+
+    <div id="af-bench"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Read Stage 1 before any metric.</strong> Twelve checks, each with a found count and a planted count. Find the three that touch revenue (duplicate orders, USD-tagged rows, yen rows) and the three that touch installs (duplicate rows, reinstall rows, the two flagged sources).</p>
+        <div class="prompt-box good"><span class="label">★ What Stage 1 prints for Kettle &amp; Co (constructed)</span>Duplicate install rows                    58 found, 58 planted
+Duplicate purchase rows                   64 found, 64 planted
+Revenue rows tagged USD                   51 found, 51 planted (14 from Japan, 37 from the UK)
+Revenue rows in JPY                      196 found, 196 planted
+Events stamped before their own install 1,266 found, 1,266 planted
+Reinstall rows inside the window          62 found, 62 planted</div>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 1, then rung 2.</strong> Installs fall from 1,750 to 1,630. eCPI rises from £3.93 to £4.15, because the same cost is now divided by fewer installs. ROAS barely moves, 1097.3% to 1070.0%: duplicates inflate the count far more than they inflate the money.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 3 and watch revenue.</strong> £59,975.96 becomes £16,722.20 and ROAS drops to 206.6%. Open the media source table on rung 1 and find <code>brewreach_int</code>: ROAS 6115.7%. Its installs are in Japan, so its revenue was yen read as pounds.</p>
+        <div class="prompt-box good"><span class="label">★ The currency fix in SQL (the shape; run on your own warehouse)</span>SELECT sum(CASE event_revenue_currency
+             WHEN 'GBP' THEN event_revenue
+             WHEN 'JPY' THEN event_revenue / 190.0
+             WHEN 'USD' THEN CASE country_code            -- no af_currency was sent
+                               WHEN 'JP' THEN event_revenue / 190.0
+                               ELSE event_revenue END
+           END) AS revenue_gbp
+FROM   in_app_events_dedup;</div>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 4.</strong> Money does not move. Day 1 retention goes from 42.0% to 42.1% and day 7 from 19.1% to 19.2%. A one-hour offset is small here; the same defect with a nine-hour offset would move whole cohorts to the wrong day.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 5.</strong> Organic share jumps from 16.6% to 41.1%, eCPI from £4.15 to £6.70, ROAS from 206.6% to 118.5%. Two sources show 0 installs. Facebook Ads rises from 550 to 610: 60 of the hijacked installs had an earlier legitimate Facebook click, and get it back.</p>
+      </div>
+      <div class="step">
+        <p><strong>Drag the click lookback lever.</strong> Go back to rung 4 so the flagged sources are still in, then move the lever from 7 days to 1 day. Organic share goes from 16.6% to 34.8% and <code>steepmedia_int</code> falls from 280 installs to 69. A flooding source lives in the long tail of the window.</p>
+      </div>
+      <div class="step">
+        <p><strong>Press each break button on rung 5, one at a time.</strong> Each one undoes a single rule, and the note under the buttons counts how many results it changes.</p>
+        <div class="prompt-box good"><span class="label">★ What each break does to the head row</span>Treat missing currency as app currency     revenue £71,034.86, ROAS 872.4%   (15 results change)
+Group revenue by event date, call it LTV   September all-paid ROAS 87.5% reads 153.8%   (6 results change)
+Ignore the re-attribution window           installs 1,692, eCPI £6.46, ARPU £9.88   (19 results change)</div>
+      </div>
+      <div class="step">
+        <p><strong>Press the anti-lever last.</strong> "Count every row, skip validation" also treats the campaign with no cost rows as free. ROAS reads 1125.5%, higher than the raw rung. This is the number that gets budgets doubled.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The query behind the Monday message</span>SELECT count(*) AS installs, sum(event_revenue) / 4354.04 AS roas
+FROM   installs JOIN in_app_events USING (appsflyer_id);
+-- 1,750 "installs", ROAS 1097.3%: duplicates, three currencies and two flagged sources all inside</div>
+
+    <div class="callout tip">
+      <p><strong>Write the rung beside the number.</strong> "ROAS 118.5%, deduplicated, currency fixed, UTC, flagged sources excluded, cost for 7 of 8 campaigns" is a number someone can check. "ROAS 118.5%" is a number someone can only believe. The rung names on the ladder are the wording to copy.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers reading the validated table and its limits</span>
+      <h2>What the validated table can and cannot say</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Rung 5 is the best reading of these rows. It is still a reading. One campaign has no cost on file, so its installs are left out of eCPI, ROAS and ROI instead of being counted as free. Two sources show a ROAS of 0.0% because their attribution was set aside, not because their users spent nothing. And 118.5% is last-touch credit inside a window: it says who was credited, never what the spend caused.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="What happens to the 460 installs of the two flagged sources on rung 5. 280 installs credited to steepmedia_int and 180 credited to brewreach_int have their attribution set aside. 60 return to an earlier legitimate Facebook Ads click, so Facebook Ads rises from 550 to 610. 400 have no other touch and become organic, so organic rises from 270 to 670.">
+        <defs>
+          <filter id="b8bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b8bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b8bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b8bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b8bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b8bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b8bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="b8bH" x="40" y="26">RUNG 5: WHERE THE 460 FLAGGED INSTALLS GO (CONSTRUCTED ROWS)</text>
+
+        <g filter="url(#b8bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="60" width="250" height="64" rx="10" transform="rotate(-0.4 165 92)" fill="#FF6E6E"/>
+          <rect x="40" y="150" width="250" height="64" rx="10" transform="rotate(0.4 165 182)" fill="#FF6E6E"/>
+          <path d="M294 92 L384 130" marker-end="url(#b8bAr)"/>
+          <path d="M294 182 L384 146" marker-end="url(#b8bAr)"/>
+          <rect x="390" y="104" width="150" height="68" rx="10" transform="rotate(0.3 465 138)" fill="#EEF4FF"/>
+          <path d="M544 124 L614 92" marker-end="url(#b8bAr)"/>
+          <path d="M544 152 L614 184" marker-end="url(#b8bAr)"/>
+          <rect x="620" y="60" width="220" height="64" rx="10" transform="rotate(-0.4 730 92)" fill="#FFFFFF"/>
+          <rect x="620" y="150" width="220" height="64" rx="10" transform="rotate(0.4 730 182)" fill="url(#b8bHc)"/>
+        </g>
+
+        <text class="b8bH" x="56" y="84">steepmedia_int</text>
+        <text class="b8bL" x="56" y="102">280 installs credited</text>
+        <text class="b8bL" x="56" y="116">click-flooding shape</text>
+        <text class="b8bH" x="56" y="174">brewreach_int</text>
+        <text class="b8bL" x="56" y="192">180 installs credited</text>
+        <text class="b8bL" x="56" y="206">hijack-style spike</text>
+        <text class="b8bA" x="404" y="128">ATTRIBUTION</text>
+        <text class="b8bA" x="404" y="143">SET ASIDE</text>
+        <text class="b8bS" x="404" y="160">460 installs kept</text>
+        <text class="b8bA" x="636" y="84">EARLIER LEGITIMATE TOUCH</text>
+        <text class="b8bL" x="636" y="102">60 to Facebook Ads</text>
+        <text class="b8bS" x="636" y="116">550 becomes 610</text>
+        <text class="b8bH" x="636" y="174">NO OTHER TOUCH</text>
+        <text class="b8bH" x="636" y="192">400 to organic</text>
+        <text class="b8bL" x="636" y="206">270 becomes 670</text>
+        <text class="b8bN" x="40" y="250">The people and their purchases stay in the totals: installs 1,630 and revenue £16,722.20 on rungs 4 and 5.</text>
+        <text class="b8bN" x="40" y="270">Only the credit moves. That is why eCPI rises to £6.70: the same cost now buys 960 credited installs, not 1,360.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - excluding a flagged source removes its credit, never the users or their revenue</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Three things rung 5 still does not know<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The missing cost.</strong> <code>uk_creators_boost</code> has 110 installs and £1,172.50 of revenue and no cost rows. The bench prints "no cost on file" and leaves the campaign out of every cost metric. Cost reaches AppsFlyer separately from installs, so a source can have one without the other; the honest output is a blank, never a zero.</p>
+        <p><strong>The flags are shapes, not verdicts.</strong> The rule marks a source when more than half of its click installs take over 60 minutes and it converts under 0.5 installs per 100 clicks, or when 20% or more of its click installs arrive 10 seconds or less after the click. The first two numbers are benchmarks AppsFlyer publishes; the 20% threshold is ours. Email has long click-to-install times too (70.9% over 60 minutes) and is not flagged, because it has no flood of clicks behind it. A shape opens a conversation with the network. It does not end one.</p>
+        <p><strong>Cause.</strong> Every number here is last-touch attribution. A ROAS of 252.4% for Apple Search Ads on brand search may be mostly people who were already looking for Kettle. Measuring what the spend caused needs an experiment, which belongs to the Marketing Attribution course.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Lifetime value view against activity view, month by month<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Scroll to the month table on rung 5. For all paid sources, August reads 152.5% in the lifetime value view and 79.7% in the activity view; September reads 87.5% and 153.8%. Both are correct. August's installers kept buying in September: the lifetime value view credits that revenue to August, where the installs and their cost sit, and the activity view credits it to September, where the cash arrived. Use the first to judge a campaign and the second to reconcile with finance. Never put one under the other's label, which is what the second break button does.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The best month that was last month's installs.</strong> A constructed composite: a team reports September as its strongest ROAS month and moves budget toward September's campaigns. The revenue had been grouped by event date. Most of it came from people acquired in August by a campaign that had since been paused. Grouped by install date, September was the weakest month of the quarter. One GROUP BY column decided where the budget went.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Capstone</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">60 min</span>
+    </div>
+    <ol>
+      <li><strong>Rebuild rung 5 in SQL.</strong> The five constructed CSV files load into DuckDB or any warehouse. Reproduce installs 1,630, revenue £16,722.20 and ROAS 118.5%, and write down the first rung where your number and the bench's disagree.</li>
+      <li><strong>Run Stage 1 on your own export.</strong> Six checks are enough for a first pass: duplicate installs, duplicate orders, currencies on revenue rows, events before install, reinstall rows, click-to-install shape by source.</li>
+      <li><strong>Write the stamp.</strong> For one metric your team reports every week, write the rung it is read on: deduplicated or not, which currency rule, which clock, which sources excluded, which campaigns have no cost.</li>
+      <li><strong>Pick one break and find it at home.</strong> Missing currency, event-date revenue labelled as lifetime value, or reinstalls counted as installs. Ask whether your pipeline could do it silently, and what would catch it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 8 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Between rung 2 and rung 3, Kettle's revenue falls from £59,975.96 to £16,722.20 while installs stay at 1,630. What happened?</p>
+      <button class="qopt" type="button">A · Refunds were subtracted</button>
+      <button class="qopt" type="button">B · Yen rows and rows with no currency sent were converted to pounds instead of being summed as pounds</button>
+      <button class="qopt" type="button">C · Fraudulent purchases were removed</button>
+      <button class="qopt" type="button">D · Duplicate orders were dropped</button>
+      <p class="qwhy">Rung 3 is the currency fix: 196 yen rows are divided by the constructed rate, and 51 rows tagged USD because no af_currency was sent are re-read in the currency of their country. Duplicates left on rung 2 and fraud is handled on rung 5.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · On rung 5 the two flagged sources show 0 installs, yet total installs are still 1,630. Why?</p>
+      <button class="qopt" type="button">A · The bench has a rounding error</button>
+      <button class="qopt" type="button">B · Their installs were replaced with new organic users</button>
+      <button class="qopt" type="button">C · Their installs were deleted and other sources grew to match</button>
+      <button class="qopt" type="button">D · Only the credit was set aside: the installs moved to an earlier legitimate touch or to organic</button>
+      <p class="qwhy">The people and their purchases are real. Excluding a flagged source removes its claim, so 60 installs return to an earlier Facebook Ads click and 400 become organic. Organic share goes from 16.6% to 41.1%.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · The campaign <code>uk_creators_boost</code> has installs and revenue and no cost rows. What should its eCPI and ROAS read?</p>
+      <button class="qopt" type="button">A · Not available, with a note that no cost is on file</button>
+      <button class="qopt" type="button">B · eCPI £0.00 and an unlimited ROAS, since it cost nothing</button>
+      <button class="qopt" type="button">C · The average eCPI of the other Facebook Ads campaigns</button>
+      <button class="qopt" type="button">D · The same as organic</button>
+      <p class="qwhy">Missing cost is unknown cost. Treating it as free is what the anti-lever does, and it lifts ROAS from 1097.3% to 1125.5% on the raw rows. The bench prints "no cost on file" and leaves the campaign out of cost metrics.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">eCPI, ROAS, ROI and ARPU formulas</span><span class="note">My Dashboards, support.appsflyer.com article 23461861877009, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Retention rate formula</span><span class="note">Cohort and retention dashboard, support.appsflyer.com article 207040496, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Lifetime value data against activity data</span><span class="note">Troubleshooting discrepancies in AppsFlyer dashboards and reports, support.appsflyer.com article 115005600889, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>af_revenue</code>, <code>af_currency</code> and the USD default</span><span class="note">In-app events - Overview, support.appsflyer.com article 115005544169, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Re-attribution window, 90 days by default</span><span class="note">Set up re-attribution window, support.appsflyer.com article 115002587066, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">"Over 60 minutes" and conversion rate benchmarks</span><span class="note">Protect360 anti-fraud guide, support.appsflyer.com article 218254203, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Raw data fields and time zones per delivery tool</span><span class="note">Raw data field dictionary, support.appsflyer.com article 208387843, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The flag rule and its 20% threshold</span><span class="note">Ours, built on two published benchmarks. It is not Protect360, which is a premium feature</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, every row, every rate and every number on the bench</span><span class="note">Constructed: seeded rows with planted defects, computed in the page and checked against a Python reference</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 8 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The order</b><span>Deduplicate, fix currency, align time zones, set flagged sources aside, then compute.</span></div>
+      <div class="cheat-item"><b>The fall</b><span>ROAS 1097.3% raw, 1070.0%, 206.6%, 206.6%, 118.5% validated. Cost £4,354.04 throughout.</span></div>
+      <div class="cheat-item"><b>The biggest mover</b><span>Currency: revenue £59,975.96 to £16,722.20. Check <code>event_revenue_currency</code> first.</span></div>
+      <div class="cheat-item"><b>Excluding a source</b><span>Moves credit, keeps users. Organic 16.6% to 41.1%, eCPI £4.15 to £6.70.</span></div>
+      <div class="cheat-item"><b>Missing cost</b><span>Blank, never zero. The anti-lever treats it as free and prints 1125.5%.</span></div>
+      <div class="cheat-item"><b>The stamp</b><span>Every metric carries its rung: rows, currency rule, clock, exclusions, cost coverage.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">You have finished the Builder track</span>
+    <p>Eight sessions, from the SDK to a validated metric table. If you skipped the Leader track, its six sessions give you the words for the same ideas in a budget meeting: start with what a measurement partner does. If you have done both, take the capstone to your own export and bring back the first rung where your numbers part company.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 8 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b7-fraud-signals-in-raw-data.html">← Previous: Fraud signals in raw data</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/appsflyer-bench-data.js?v=1"></script>
+<script src="../assets/appsflyer-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
