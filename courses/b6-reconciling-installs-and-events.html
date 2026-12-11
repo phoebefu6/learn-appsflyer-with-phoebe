@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 6 of 8. Reconciling installs and events: duplicate installs, duplicate orders and reinstall rows, one clock and one currency, the store gap split by documented cause, and event-plan conformance, as ten queries run locally on constructed rows.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Reconciling installs and events - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 6 of 8. Ten reconciliation queries, each printing a count: 58 duplicate installs, 64 duplicate orders, three currencies, 1,266 events before their own install, and a store gap of 226 split by cause.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b6-reconciling-installs-and-events.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reconciling installs and events - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 6 of 8. Duplicates, clocks, currencies, the store gap and event-plan conformance, as ten queries with ten counts.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 6 · Reconciling installs and events - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 6 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 6 of 8</div>
+    <h1>Reconciling installs and <span class="accent">events</span></h1>
+    <p class="sub">Two files arrived and neither is wrong. The installs file is a faithful copy of what was exported, and so is the events file. The trouble starts when they meet: the same install twice, the same order twice, one file on London time and the other on UTC, three currencies in one revenue column. Tonight each of those gets one query and one count, so that by the end you can say how many installs there were, how much revenue there was, and why the store console says something else.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">SQL run locally on constructed rows</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Duplicates, clocks, the store gap</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: ten reconciliation queries</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 5 ended with a profile of the two files at Kettle &amp; Co (constructed) and three questions nobody could answer yet. Why does the installs table hold 1,750 rows for 1,692 distinct IDs? Why are there three currencies on the revenue rows of an app whose currency is pounds? And how can 1,266 events be stamped before the install they belong to? The data team of three analysts could guess at all three. Tonight they stop guessing: each question gets a query, and each query prints a count that can be checked again tomorrow.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ten reconciliation queries that run on any pair of installs and events extracts, and a written order of fixes: deduplicate, then currency, then time zone. On Kettle's constructed rows the ten queries turn 1,750 rows into 1,630 installs, find the three currencies behind a revenue figure of £59,975.96 that should read £16,722.20, and split a store gap of 226 into four named causes.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers duplicate installs, duplicate orders and reinstall rows</span>
+      <h2>Three ways to count someone twice</h2>
+      <span class="tag concept">7 min live</span>
+    </div>
+    <p class="lede">A raw-data table has no primary key unless you give it one. AppsFlyer sends what happened; your pipeline decides how many times each thing is stored. At Kettle the pipeline stored some things twice, in three different ways, and each way needs a different test to find it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 346" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three kinds of extra row in Kettle and Co's constructed tables. In the installs table, an install row for ID A appears twice with the same install time because two exports overlapped: 58 exact duplicates. A person who installed as ID B comes back as a new ID C with event name reinstall, loaded from the Reinstalls report: 62 reinstall rows. In the events table, one purchase with the same order ID was sent by the app and again by the backend: 64 duplicate purchase rows. Joining events to installs on appsflyer_id matches ID A twice, so that user's revenue is counted twice.">
+        <defs>
+          <filter id="b6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b6aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b6aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b6aH" x="40" y="26">THREE KINDS OF EXTRA ROW (CONSTRUCTED)</text>
+        <text class="b6aA" x="40" y="52">THE INSTALLS TABLE</text>
+        <text class="b6aA" x="600" y="52">THE EVENTS TABLE</text>
+
+        <g filter="url(#b6aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="62" width="520" height="26" rx="6" fill="#EEF4FF"/>
+          <rect x="40" y="96" width="520" height="30" rx="6" fill="#FFFFFF"/>
+          <rect x="40" y="132" width="520" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="40" y="168" width="520" height="30" rx="6" fill="#FFFFFF"/>
+          <rect x="40" y="204" width="520" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="600" y="62" width="240" height="26" rx="6" fill="#EEF4FF"/>
+          <rect x="600" y="96" width="240" height="30" rx="6" fill="#FFFFFF"/>
+          <rect x="600" y="132" width="240" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="40" y="254" width="800" height="40" rx="10" transform="rotate(-0.2 440 274)" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b6aM" x="56" y="80">appsflyer_id</text>
+        <text class="b6aM" x="160" y="80">install_time</text>
+        <text class="b6aM" x="300" y="80">event_name</text>
+        <text class="b6aM" x="390" y="80">what it is</text>
+
+        <text class="b6aM" x="56" y="116">A</text>
+        <text class="b6aM" x="160" y="116">1 Sep 09:14:07</text>
+        <text class="b6aM" x="300" y="116">install</text>
+        <text class="b6aS" x="390" y="116">kept</text>
+
+        <text class="b6aM" x="56" y="152">A</text>
+        <text class="b6aM" x="160" y="152">1 Sep 09:14:07</text>
+        <text class="b6aM" x="300" y="152">install</text>
+        <text class="b6aH" x="390" y="152">exact duplicate: 58</text>
+
+        <text class="b6aM" x="56" y="188">B</text>
+        <text class="b6aM" x="160" y="188">12 Aug 18:40:22</text>
+        <text class="b6aM" x="300" y="188">install</text>
+        <text class="b6aS" x="390" y="188">kept</text>
+
+        <text class="b6aM" x="56" y="224">C, a new ID</text>
+        <text class="b6aM" x="160" y="224">24 Aug 07:55:10</text>
+        <text class="b6aM" x="300" y="224">reinstall</text>
+        <text class="b6aH" x="390" y="224">reinstall row: 62</text>
+
+        <text class="b6aM" x="616" y="80">event_name</text>
+        <text class="b6aM" x="720" y="80">af_order_id</text>
+        <text class="b6aM" x="616" y="116">af_purchase</text>
+        <text class="b6aM" x="720" y="116">order X</text>
+        <text class="b6aM" x="616" y="152">af_purchase</text>
+        <text class="b6aM" x="720" y="152">order X</text>
+        <text class="b6aH" x="600" y="184">sent twice: 64</text>
+        <text class="b6aS" x="600" y="202">once by the app, and again by the</text>
+        <text class="b6aS" x="600" y="218">backend, server-to-server</text>
+
+        <text class="b6aL" x="56" y="279">JOIN events to installs on appsflyer_id: ID A matches two install rows, so A's revenue is counted twice.</text>
+        <text class="b6aN" x="40" y="328">IDs, dates and times are illustrative. The counts 58, 62 and 64 are from Kettle &amp; Co's constructed rows.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three different extras, three different tests: same ID and time, event name, same order ID</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three ways to count someone twice<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The overlapping export.</strong> The marketing lead downloaded the installs report twice, and the two date ranges both covered 1 and 2 September. Every install on those two days was loaded twice. The test is the pair <code>appsflyer_id</code> and <code>install_time</code>: a real install has one first launch, so the same pair appearing twice is a copy. Kettle's rows hold 58 of them.</p>
+        <p><strong>The report in the wrong table.</strong> Someone loaded the Reinstalls report into the installs table: 62 rows whose <code>event_name</code> is <code>reinstall</code>. AppsFlyer's re-attribution article is blunt about what a reinstall inside the window is. It "is NOT attributed - it doesn't appear on the dashboard, nor on the data", and "NO install postback is sent". Kettle left the window at the documented default of 90 days, so none of the 62 is a new install. They are also the reason a distinct count of IDs does not save you. The field dictionary says of <code>appsflyer_id</code>: "A new ID is generated if the app is deleted and installed again." Each returning person arrives with an ID nobody has seen before.</p>
+        <p><strong>The order sent twice.</strong> Kettle's backend re-sends some orders server-to-server after the app has already reported them. AppsFlyer's events overview describes one deduplication rule, for SDK events only: it drops "an identical in-app event that came from the same appsflyer_id less than 10 seconds beforehand". For the backend route the same article says: "S2S in-app events don't get deduplicated." The articles read do not describe any deduplication keyed on <code>af_order_id</code>, so that job is yours. In Kettle's rows 64 purchase rows repeat an order ID that is already there.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why the join makes it worse<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A duplicated install row does more than add one to the install count. Join events to installs on <code>appsflyer_id</code> and every event of that user now matches two install rows, so every pound that user spent is counted twice. This is join fan-out, and it is silent: the query runs, the result has the right columns, and the total is too high.</p>
+        <p>On Kettle's constructed rows the raw rung of the bench shows the effect. With the rows as delivered there are 1,750 installs, revenue of £62,388.15 and ROAS of 1097.3%. Deduplicated, there are 1,630 installs, 6,725 event rows where there were 6,789, revenue of £59,975.96 and ROAS of 1070.0%. The fall in revenue comes from two places at once: the 64 repeated orders, and the users whose spend was doubled by a duplicated install row. Day 1 retention moves the other way, from 40.7% to 42.0%, because the extra rows sat in the denominator.</p>
+        <p>The habit that prevents it: deduplicate each table on its own natural key before any join, and count rows before and after the join. If the join returns more event rows than the events table holds, something on the other side repeats.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The backfill that overlapped.</strong> A constructed composite: a pipeline fails over a weekend, and on Monday an analyst backfills the missing days by hand with a date range that starts one day too early. The loader appends. For that one day every install exists twice, the weekly install chart shows a spike on a day when nothing was launched, and the paid team spends a morning looking for the campaign that caused it. The fix was a uniqueness test on the install key that runs after every load, and a loader that replaces a day instead of appending to it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers currency and time zone alignment</span>
+      <h2>One clock, one currency</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Two timestamps can only be compared when they were written on the same clock, and two amounts can only be added when they are in the same currency. Kettle's files break both rules, for an ordinary reason: the two files left AppsFlyer through different doors, and each door has its own defaults.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 394" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two clocks, a constructed example. A user installs at 09:10 London time, which is 08:10 UTC, and fires an event 20 minutes later at 08:30 UTC. The installs file is on London time and the events file is on UTC, so as delivered the event at 08:30 appears 40 minutes before the install at 09:10. Shifting installs back one hour to UTC puts the install at 08:10 and the event 20 minutes after it. In Kettle and Co's constructed rows 1,266 events are stamped before their own install as delivered and 0 once installs move to UTC, and 33 install rows move to the previous calendar day.">
+        <defs>
+          <filter id="b6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b6bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b6bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b6bH" x="40" y="26">TWO CLOCKS: THE SAME 20 MINUTES, READ TWO WAYS (CONSTRUCTED)</text>
+        <text class="b6bA" x="40" y="56">AS DELIVERED: EACH FILE ON ITS OWN CLOCK</text>
+        <text class="b6bA" x="40" y="172">ONE CLOCK: INSTALLS SHIFTED TO UTC</text>
+
+        <g filter="url(#b6bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 110 L820 110" marker-end="url(#b6bAr)"/>
+          <circle cx="340" cy="110" r="9" fill="#FF6E6E"/>
+          <circle cx="660" cy="110" r="9" fill="#FFFFFF"/>
+          <path d="M60 222 L820 222" marker-end="url(#b6bAr)"/>
+          <circle cx="180" cy="222" r="9" fill="#3A86FF"/>
+          <circle cx="340" cy="222" r="9" fill="#DCE9FF"/>
+          <circle cx="660" cy="222" r="9" fill="#FFFFFF" stroke-dasharray="4 4"/>
+          <path d="M646 258 L196 258" marker-end="url(#b6bAr)"/>
+          <rect x="40" y="298" width="380" height="56" rx="10" transform="rotate(-0.3 230 326)" fill="#FFFFFF"/>
+          <rect x="460" y="298" width="380" height="56" rx="10" transform="rotate(0.3 650 326)" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b6bL" x="340" y="84" text-anchor="middle">event_time 08:30 (UTC)</text>
+        <text class="b6bL" x="660" y="84" text-anchor="middle">install_time 09:10 (London, UTC+1)</text>
+        <text class="b6bH" x="500" y="140" text-anchor="middle">reads as 40 minutes before the install</text>
+
+        <text class="b6bL" x="180" y="198" text-anchor="middle">install 08:10 UTC</text>
+        <text class="b6bL" x="340" y="198" text-anchor="middle">event 08:30 UTC</text>
+        <text class="b6bS" x="660" y="198" text-anchor="middle">where the install was stamped</text>
+        <text class="b6bS" x="260" y="244" text-anchor="middle">20 minutes after</text>
+        <text class="b6bA" x="421" y="278" text-anchor="middle">SHIFT INSTALLS BACK 1 HOUR</text>
+
+        <text class="b6bA" x="56" y="320">EVENTS STAMPED BEFORE THEIR OWN INSTALL</text>
+        <text class="b6bL" x="56" y="340">1,266 as delivered, 0 once installs move to UTC</text>
+        <text class="b6bA" x="476" y="320">INSTALL-DAY DRIFT</text>
+        <text class="b6bL" x="476" y="340">33 install rows move to the previous day</text>
+        <text class="b6bN" x="40" y="378">Clock times are illustrative. The counts 1,266, 0 and 33 are from Kettle &amp; Co's constructed rows.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the event did not come early; the install was written on a clock one hour ahead</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>One clock<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The field dictionary says the time zone of a timestamp depends on the delivery tool, and lists them. For the route the marketing lead used: "Export data page: app-selected time zone." For the route the analyst used for events, Pull API (raw data through it is a premium feature), the Pull API article gives the default: "[Default] Data returns using UTC." Kettle's app time zone is Europe/London, which is UTC+1 for the whole window. So every install is stamped one hour later than the same moment would be in the events file.</p>
+        <p>That is the whole mystery of the 1,266. Any event fired in the first hour after first launch looks as if it came before the install. Shift the install times back one hour and the count of events before their install drops to 0. A clean zero is the confirmation that the offset is a clock and not something stranger.</p>
+        <p>Be honest about the size of this fix. No total moves: the same installs and the same revenue are there before and after. What moves is the calendar day. 33 install rows cross midnight into the previous day once they are on UTC, and day-level metrics follow: on the bench, day 1 retention goes from 42.0% to 42.1% and day 7 from 19.1% to 19.2%. It is the smallest rung on the ladder and the easiest to detect, which is a good reason to fix it properly and move on. One more clock to remember for Part 3: <code>device_download_time</code>, which the dictionary says "always displays as UTC" whatever the tool.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>One currency<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Kettle's app currency is pounds, yet the revenue rows carry three currency codes. Two of them are honest. The Japan storefront charges yen, so 196 rows say JPY, and that is correct data in a currency you must convert. The third is a default. AppsFlyer's events overview: "If af_currency is missing from the event's parameters, AppsFlyer sends it with the default value" of USD. An old Android build at Kettle sends purchases with no <code>af_currency</code>, and 51 rows are tagged USD as a result: 37 from the UK and 14 from Japan. Nobody at Kettle has ever charged a dollar.</p>
+        <p>The country split is what makes the 51 repairable. A USD-tagged row from the UK was a pound amount, and one from Japan was a yen amount, so each is re-read in the currency of the country it came from. The same split shows why a converted revenue column does not rescue you: a 40 pound basket that arrives with no currency is treated as 40 dollars, and the converted figure is lower than what the customer paid.</p>
+        <p>For the conversion, the bench uses constructed fixed rates, 1 GBP = 190 JPY and 1 USD = 0.80 GBP, so that every number can be reproduced. AppsFlyer itself does not use fixed rates. The overview says "AppsFlyer uses Open Exchange Rates for currency conversion. The exchange rate is updated on an hourly basis." With the currencies fixed, Kettle's revenue goes from £59,975.96 to £16,722.20 and ROAS from 1070.0% to 206.6%. Nothing else on these rows moves money as far.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The daily chart that never matched at month end.</strong> A constructed composite: a data team builds a daily installs chart from a UTC extract, and the marketing team reads the dashboard on the app's own time zone. Most days the two agree closely enough that nobody asks. On the last day of each month they disagree, because installs from the final hours of the month fall into the next month on one clock and not the other, and the month-end report is the one finance reads. Three months of small arguments ended when someone wrote the time zone of each source at the top of the chart.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the store gap and event-plan conformance</span>
+      <h2>Reconcile to something outside the file</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The first two Parts made the files agree with each other. That proves consistency, not truth. The last step is to check them against two things that were written down elsewhere: the store consoles' download counts, and the event plan the team agreed before launch.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The reconciliation identity for Kettle and Co, constructed. 1,856 store downloads, Google Play 878 and App Store 978, minus 207 never opened or not yet opened, which is a residual, minus 62 reinstalls inside the re-attribution window, plus 2 downloaded before the window and first opened inside it, plus 41 out-of-store Android installs that Google Play never records, equals 1,630 AppsFlyer installs. The gap is 226, 12.2 percent of store downloads, and 88.8 percent of downloads were opened inside the window.">
+        <defs>
+          <filter id="b6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="87" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b6cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b6cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6cV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+        </style>
+
+        <text class="b6cH" x="40" y="26">FROM 1,856 STORE DOWNLOADS TO 1,630 APPSFLYER INSTALLS (CONSTRUCTED)</text>
+
+        <g filter="url(#b6cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="48" width="112" height="84" rx="10" transform="rotate(-0.4 96 90)" fill="#FFFFFF"/>
+          <rect x="178" y="48" width="112" height="84" rx="10" transform="rotate(0.4 234 90)" fill="#FF6E6E"/>
+          <rect x="315" y="48" width="112" height="84" rx="10" transform="rotate(-0.4 371 90)" fill="#FFFFFF"/>
+          <rect x="453" y="48" width="112" height="84" rx="10" transform="rotate(0.4 509 90)" fill="#FFFFFF"/>
+          <rect x="590" y="48" width="112" height="84" rx="10" transform="rotate(-0.4 646 90)" fill="#FFFFFF"/>
+          <rect x="728" y="48" width="112" height="84" rx="10" transform="rotate(0.4 784 90)" fill="#DCE9FF"/>
+          <rect x="40" y="194" width="800" height="40" rx="10" transform="rotate(-0.2 440 214)" fill="#EEF4FF"/>
+        </g>
+
+        <text class="b6cV" x="96" y="80" text-anchor="middle">1,856</text>
+        <text class="b6cS" x="96" y="102" text-anchor="middle">store</text>
+        <text class="b6cS" x="96" y="116" text-anchor="middle">downloads</text>
+        <text class="b6cV" x="165" y="96" text-anchor="middle">-</text>
+        <text class="b6cV" x="234" y="80" text-anchor="middle">207</text>
+        <text class="b6cL" x="234" y="102" text-anchor="middle">never opened</text>
+        <text class="b6cL" x="234" y="118" text-anchor="middle">(residual)</text>
+        <text class="b6cV" x="303" y="96" text-anchor="middle">-</text>
+        <text class="b6cV" x="371" y="80" text-anchor="middle">62</text>
+        <text class="b6cS" x="371" y="102" text-anchor="middle">reinstalls</text>
+        <text class="b6cS" x="371" y="116" text-anchor="middle">in the window</text>
+        <text class="b6cV" x="440" y="96" text-anchor="middle">+</text>
+        <text class="b6cV" x="509" y="80" text-anchor="middle">2</text>
+        <text class="b6cS" x="509" y="102" text-anchor="middle">downloaded</text>
+        <text class="b6cS" x="509" y="116" text-anchor="middle">before 1 Aug</text>
+        <text class="b6cV" x="578" y="96" text-anchor="middle">+</text>
+        <text class="b6cV" x="646" y="80" text-anchor="middle">41</text>
+        <text class="b6cS" x="646" y="102" text-anchor="middle">out of store</text>
+        <text class="b6cS" x="646" y="116" text-anchor="middle">(Android)</text>
+        <text class="b6cV" x="715" y="96" text-anchor="middle">=</text>
+        <text class="b6cV" x="784" y="80" text-anchor="middle">1,630</text>
+        <text class="b6cL" x="784" y="102" text-anchor="middle">AppsFlyer</text>
+        <text class="b6cL" x="784" y="118" text-anchor="middle">installs</text>
+
+        <text class="b6cS" x="96" y="156" text-anchor="middle">Google Play 878</text>
+        <text class="b6cS" x="96" y="170" text-anchor="middle">App Store 978</text>
+        <text class="b6cS" x="234" y="156" text-anchor="middle">downloaded, no</text>
+        <text class="b6cS" x="234" y="170" text-anchor="middle">first launch yet</text>
+        <text class="b6cS" x="371" y="156" text-anchor="middle">the store counts</text>
+        <text class="b6cS" x="371" y="170" text-anchor="middle">them again</text>
+        <text class="b6cS" x="509" y="156" text-anchor="middle">the store dated</text>
+        <text class="b6cS" x="509" y="170" text-anchor="middle">them in July</text>
+        <text class="b6cS" x="646" y="156" text-anchor="middle">Google Play never</text>
+        <text class="b6cS" x="646" y="170" text-anchor="middle">sees these</text>
+        <text class="b6cS" x="784" y="156" text-anchor="middle">first launches</text>
+        <text class="b6cS" x="784" y="170" text-anchor="middle">in the window</text>
+
+        <text class="b6cL" x="56" y="219">Gap: 226, or 12.2% of store downloads. 88.8% of downloads were opened inside the window.</text>
+        <text class="b6cN" x="40" y="272">Only the 207 is a residual: no row can confirm it. The other three are counted from Kettle &amp; Co's constructed rows.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a gap of 226 stops being an argument once three of its four parts are counted and one is named as the remainder</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Reconcile to the store, by cause<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The store consoles say 1,856 downloads for the window: 878 on Google Play and 978 on the App Store. AppsFlyer, once deduplicated, says 1,630 installs. The gap is 226, or 12.2% of store downloads. AppsFlyer's article on store discrepancies explains why the two will never be equal, cause by cause, and each documented cause becomes one term.</p>
+        <p><strong>Downloads that were never opened.</strong> The definitions differ: "AppsFlyer records new installs only after the first launch." A download nobody opens is a store install and nothing at all to AppsFlyer. The article offers a rule of thumb, "About 90% of mobile app downloads result in at least one launch", and immediately adds that "this can vary significantly in different geos and verticals". At Kettle 207 downloads had no first launch inside the window. This is the one term you cannot count from AppsFlyer rows, because the whole point is that there is no row. It is what is left when everything else has been counted.</p>
+        <p><strong>Reinstalls.</strong> The store counts a returning user again: "iTunes counts a new install every time the user uninstalls and re-installs." Inside the window AppsFlyer does not: "the user is not considered as new in AppsFlyer when re-installing". That is Kettle's 62.</p>
+        <p><strong>The date line.</strong> "App stores record the date of the download as the day of install." AppsFlyer uses the first launch. 2 people downloaded before 1 August and first opened the app inside the window: AppsFlyer has them, the store's window total does not. Finding them needs care with clocks. <code>device_download_time</code> is UTC, the store dates by London day, so the test adds an hour before comparing with the start of the window.</p>
+        <p><strong>Out-of-store installs.</strong> "Google Play does not record these installs." "AppsFlyer counts these installs." Kettle has 41 on Android, marked in the constructed rows by a value in <code>install_app_store</code>. That marker is a constructed convenience: on a real account, check how out-of-store builds are identified in your own setup before relying on one column.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Conformance is reconciliation too<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The event plan is the other outside reference. Kettle's plan has eight names, and the events file should contain those eight and no others. It contains a ninth: 41 rows named <code>add_to_cart</code>, where the plan says <code>af_add_to_cart</code>. One build dropped the prefix. To AppsFlyer and to every downstream query these are two different events, so any funnel built on the planned name is missing 41 steps. That this count is also 41 is a coincidence; it has nothing to do with the out-of-store installs.</p>
+        <p>The second check is about revenue that never became revenue. 23 <code>af_purchase</code> rows carry <code>af_price</code> and no <code>af_revenue</code>. Builder session 3 covered the rule: revenue is counted from <code>af_revenue</code> and from nothing else, so these 23 purchases add nothing to any revenue total. They are not a data-team fix. Nobody downstream should invent revenue from a price field; the count goes back to the mobile developer with the build that sends them.</p>
+        <p>Both checks have the same shape as the store gap: a list written down in advance, compared with what arrived, and a count of the difference.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The gap that was blamed on the SDK.</strong> A constructed composite: a marketing lead notices that the store console shows clearly more installs than the measurement dashboard and opens a ticket saying the SDK is losing installs. The mobile developer spends days reading debug logs and finds nothing wrong. When an analyst finally lays the two totals side by side, the difference is downloads with no first launch, reinstalls inside the window and a date line, all three in the vendor's own documentation. Nothing was broken. The ticket should have started with the split, not with the suspicion.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Ten reconciliation queries</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">You have Kettle &amp; Co's constructed installs, in-app events and store downloads as CSV files. The ten queries below were run locally in DuckDB 1.5.3 with Python 3.11, and the outputs are pasted exactly as printed. Every one of them returns a count, which is the point: a count can be stored, compared with yesterday's and argued about. The SQL is plain; if any of it is unfamiliar, <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">Learn SQL with Phoebe</a> covers it. The same ten checks appear as Stage 1 of <a href="b8-the-validation-and-metrics-bench.html#bench">the bench in session 8</a>.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A scoreboard of the ten checks on Kettle and Co's constructed rows. 1, duplicate install rows: 58. 2, duplicate purchase rows on order ID: 64. 3, revenue rows tagged USD and revenue rows in JPY: 51 and 196. 4, events before their own install: 1,266. 5, install rows changing day on UTC: 33. 6, reinstall rows in the installs table: 62. 7, store downloads minus installs: 226. 8, never opened, the residual: 207. 9, event rows with a name not in the plan: 41. 10, purchase rows with no af_revenue: 23. The three counts that move revenue are 64, 51 and 196.">
+        <defs>
+          <filter id="b6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="95" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b6dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b6dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b6dV { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+        </style>
+
+        <text class="b6dH" x="40" y="26">TEN CHECKS, TEN COUNTS (CONSTRUCTED)</text>
+
+        <g filter="url(#b6dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="46" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="86" width="390" height="32" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="126" width="390" height="32" rx="7" fill="#FF6E6E"/>
+          <rect x="40" y="166" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="206" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="450" y="46" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="450" y="86" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="450" y="126" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="450" y="166" width="390" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="450" y="206" width="390" height="32" rx="7" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b6dL" x="56" y="67">1 · Duplicate install rows</text>
+        <text class="b6dV" x="414" y="68" text-anchor="end">58</text>
+        <text class="b6dL" x="56" y="107">2 · Duplicate purchase rows (af_order_id)</text>
+        <text class="b6dV" x="414" y="108" text-anchor="end">64</text>
+        <text class="b6dL" x="56" y="147">3 · Rows tagged USD, rows in JPY</text>
+        <text class="b6dV" x="414" y="148" text-anchor="end">51, 196</text>
+        <text class="b6dL" x="56" y="187">4 · Events before their own install</text>
+        <text class="b6dV" x="414" y="188" text-anchor="end">1,266</text>
+        <text class="b6dL" x="56" y="227">5 · Install rows changing day on UTC</text>
+        <text class="b6dV" x="414" y="228" text-anchor="end">33</text>
+
+        <text class="b6dL" x="466" y="67">6 · Reinstall rows in the installs table</text>
+        <text class="b6dV" x="824" y="68" text-anchor="end">62</text>
+        <text class="b6dL" x="466" y="107">7 · Store downloads minus installs</text>
+        <text class="b6dV" x="824" y="108" text-anchor="end">226</text>
+        <text class="b6dL" x="466" y="147">8 · Never opened (the residual)</text>
+        <text class="b6dV" x="824" y="148" text-anchor="end">207</text>
+        <text class="b6dL" x="466" y="187">9 · Event rows with a name not in the plan</text>
+        <text class="b6dV" x="824" y="188" text-anchor="end">41</text>
+        <text class="b6dL" x="466" y="227">10 · af_purchase rows with no af_revenue</text>
+        <text class="b6dV" x="824" y="228" text-anchor="end">23</text>
+
+        <text class="b6dN" x="40" y="274">Coral: the three counts that move revenue. Every count is from Kettle &amp; Co's constructed rows.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - ten numbers that fit on one screen, and three of them decide what the finance partner is told</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Count the duplicates, one table at a time.</strong> For installs the key is the ID and the install time together. For orders it is <code>af_order_id</code>, pulled out of the event value. In both queries the idea is the same: all rows minus distinct keys.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 1. Duplicate install rows (same appsflyer_id and install_time)
+SELECT count(*) - count(DISTINCT appsflyer_id || '|' || install_time)
+         AS duplicate_install_rows
+FROM   installs;
+
+duplicate_install_rows
+58
+
+-- 2. Duplicate purchase rows (same af_order_id)
+WITH o AS (SELECT json_extract_string(event_value, '$.af_order_id') AS order_id
+           FROM in_app_events WHERE event_value LIKE '%af_order_id%')
+SELECT count(*) - count(DISTINCT order_id) AS duplicate_order_rows FROM o;
+
+duplicate_order_rows
+64</div>
+      </div>
+      <div class="step">
+        <p><strong>Break the revenue rows down by currency and country.</strong> Four lines answer session 5's second question. The two USD lines are the rows where no <code>af_currency</code> was sent, 51 in all, and the country column tells you what each one really was.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 3. Revenue rows by currency and country (USD = no af_currency was sent)
+SELECT event_revenue_currency, country_code, count(*) AS row_count
+FROM   in_app_events WHERE event_revenue &lt;&gt; ''
+GROUP BY 1, 2 ORDER BY 1, 2;
+
+event_revenue_currency  country_code  row_count
+GBP                     GB            707
+JPY                     JP            196
+USD                     GB            37
+USD                     JP            14</div>
+      </div>
+      <div class="step">
+        <p><strong>Test the clocks, then measure the drift.</strong> The first column is the count from session 5. The second asks the same question after moving installs back one hour. Going from 1,266 to exactly 0 tells you the offset is one hour, for every row. The next query counts the installs whose calendar day changes.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 4. Time zone: installs are in the app time zone (UTC+1), events in UTC
+SELECT count(*) FILTER (WHERE CAST(event_time AS TIMESTAMP)
+                            &lt; CAST(install_time AS TIMESTAMP))
+         AS events_before_install,
+       count(*) FILTER (WHERE CAST(event_time AS TIMESTAMP)
+                            &lt; CAST(install_time AS TIMESTAMP) - INTERVAL 1 HOUR)
+         AS still_before_after_shifting_installs_to_utc
+FROM   in_app_events;
+
+events_before_install  still_before_after_shifting_installs_to_utc
+1266                   0
+
+-- 5. Install-day drift once installs move to UTC
+WITH d AS (SELECT DISTINCT appsflyer_id, install_time FROM installs)
+SELECT count(*) FILTER (WHERE CAST(CAST(install_time AS TIMESTAMP) AS DATE)
+         &lt;&gt; CAST(CAST(install_time AS TIMESTAMP) - INTERVAL 1 HOUR AS DATE))
+         AS install_rows_changing_day
+FROM   d;
+
+install_rows_changing_day
+33</div>
+      </div>
+      <div class="step">
+        <p><strong>Count the reinstall rows.</strong> One line, and the same number builder session 1 found by grouping on <code>event_name</code>. These rows leave the installs table; they are not deleted from the world, they go to a reinstalls table of their own.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 6. Reinstall rows loaded into the installs table
+SELECT count(*) AS reinstall_rows FROM installs WHERE event_name = 'reinstall';
+
+reinstall_rows
+62</div>
+      </div>
+      <div class="step">
+        <p><strong>Set the store console beside AppsFlyer and split the gap.</strong> The query deduplicates installs first, then counts the two causes that can be seen in the rows: out-of-store installs, and downloads made before the window. Note the <code>+ INTERVAL 1 HOUR</code>: the download time is UTC and the store's day is a London day. The script then prints the whole identity, with the never-opened figure as whatever remains.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 7. Store console against AppsFlyer (the store dates downloads by London local day; device_download_time is UTC)
+WITH u AS (SELECT DISTINCT appsflyer_id, install_time, platform,
+                  install_app_store, device_download_time
+           FROM installs WHERE event_name = 'install'),
+     s AS (SELECT sum(CAST(downloads AS INTEGER)) AS store_downloads
+           FROM store_downloads)
+SELECT s.store_downloads, count(*) AS appsflyer_installs,
+       s.store_downloads - count(*) AS gap,
+       count(*) FILTER (WHERE install_app_store &lt;&gt; '') AS out_of_store,
+       count(*) FILTER (WHERE install_app_store = ''
+         AND CAST(device_download_time AS TIMESTAMP) + INTERVAL 1 HOUR
+             &lt; TIMESTAMP '2026-08-01 00:00:00') AS downloaded_before_window
+FROM   u, s GROUP BY s.store_downloads;
+
+store_downloads  appsflyer_installs  gap  out_of_store  downloaded_before_window
+1856             1630                226  41            2
+
+-- 8. The split: store downloads 1856 - never opened (residual) 207 - reinstalls 62 + downloaded before the window 2 + out of store 41 = 1630 AppsFlyer installs</div>
+      </div>
+      <div class="step">
+        <p><strong>Hold the events up against the plan.</strong> The first query lists every event name that is not one of the eight planned names. The second counts purchases that carry no revenue. Both go to the mobile developer as counts, with the build that sends them.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>-- 9. Event-plan conformance: names that are not in the plan
+SELECT event_name, count(*) AS row_count FROM in_app_events
+WHERE  event_name NOT IN ('af_complete_registration','af_start_trial',
+         'af_add_to_cart','af_initiated_checkout','af_purchase',
+         'af_subscribe','reorder_tapped','brew_timer_started')
+GROUP BY 1;
+
+event_name   row_count
+add_to_cart  41
+
+-- 10. Purchases that carried af_price and no af_revenue
+SELECT count(*) AS purchase_rows_without_af_revenue
+FROM   in_app_events WHERE event_name = 'af_purchase' AND event_revenue = '';
+
+purchase_rows_without_af_revenue
+23</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the order of fixes, and why that order.</strong> No code. This is the artifact: three lines the team agrees on before anyone computes a metric. The order matters because each fix is cheaper and safer once the one before it is done.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's order of fixes</span>1. Deduplicate   set the 62 reinstall rows aside, drop 58 duplicate installs and 64
+                 duplicate orders. First, because there is no sense converting or
+                 shifting rows that are about to be removed, and because every later
+                 join depends on one row per install.
+2. Currency      convert 196 JPY rows; re-read 51 USD-tagged rows by country.
+                 Second, because it must run on the deduplicated orders, and it is the
+                 fix that moves revenue most.
+3. Time zone     move installs to UTC. Third, because it changes no total, only the
+                 day an install belongs to, and day-level metrics come last.
+Not ours to fix: 41 add_to_cart rows and 23 purchases with no af_revenue go back
+                 to the mobile developer as counts.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that looks like deduplication</span>SELECT count(DISTINCT appsflyer_id) AS installs FROM installs;
+-- 1692: the 58 exact duplicates are gone, but the 62 reinstalls each got a new
+-- appsflyer_id, so every one of them still counts as an install</div>
+
+    <div class="callout tip">
+      <p><strong>Every check prints a count, so keep the counts.</strong> Run the ten queries after each load, write the ten numbers to a small daily table, and alert when one changes. A duplicate count that goes from 0 to 58 overnight is a far easier conversation than a ROAS that looks odd three weeks later. How to build that monitoring is the subject of <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">Learn Data Observability with Phoebe</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 7</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run queries 1, 2 and 6 on your own tables.</strong> Write down the three counts. If any is not zero, find out which load or which sender produced the extra rows before you remove them.</li>
+      <li><strong>Write the clock of every file you receive.</strong> One line per source: which tool it came through and which time zone its timestamps use. Then run query 4. A count that is not zero, and drops to zero at a whole-hour shift, is a clock.</li>
+      <li><strong>List your currency codes by country.</strong> Run query 3. Any USD rows from a country where you do not charge dollars are worth a question to whoever owns the app build.</li>
+      <li><strong>Split your own store gap.</strong> Take one month of store downloads and one month of installs, and write the identity from Part 3 with your numbers. Mark clearly which term is counted and which is the remainder.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · On Kettle's installs table, <code>count(DISTINCT appsflyer_id)</code> returns 1,692, not 1,630. Why?</p>
+      <button class="qopt" type="button">A · The 58 exact duplicates have different IDs from their originals</button>
+      <button class="qopt" type="button">B · Organic installs have no appsflyer_id, so they are counted separately</button>
+      <button class="qopt" type="button">C · The 62 reinstall rows each carry a new appsflyer_id, so they survive a distinct count</button>
+      <button class="qopt" type="button">D · The install times are on London time, which splits some IDs across two days</button>
+      <p class="qwhy">A distinct count removes the 58 exact duplicates, because a copy has the same ID. It cannot remove the reinstalls: the field dictionary says "A new ID is generated if the app is deleted and installed again." The event name has to be checked as well.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · 1,266 events are stamped before their own install. After moving install times back one hour, none are. What was wrong?</p>
+      <button class="qopt" type="button">A · Installs were on the app time zone, UTC+1, and events on UTC</button>
+      <button class="qopt" type="button">B · The SDK sent 1,266 events before the app had been opened</button>
+      <button class="qopt" type="button">C · The events belong to reinstalls and were joined to the wrong install</button>
+      <button class="qopt" type="button">D · The backend sent those events server-to-server with a delay</button>
+      <p class="qwhy">The installs file came from the Export data page, which uses the app-selected time zone, and the events from Pull API, which returns UTC by default. A count that falls to exactly zero at a one-hour shift is a clock offset and nothing else.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Which single fix moves revenue most on Kettle's constructed rows?</p>
+      <button class="qopt" type="button">A · Removing the 58 duplicate installs and 64 duplicate orders</button>
+      <button class="qopt" type="button">B · Moving installs to UTC</button>
+      <button class="qopt" type="button">C · Setting the 62 reinstall rows aside</button>
+      <button class="qopt" type="button">D · Fixing currency: £59,975.96 becomes £16,722.20</button>
+      <p class="qwhy">Deduplication takes revenue from £62,388.15 to £59,975.96. The time zone fix moves no money at all. Converting the 196 yen rows and re-reading the 51 USD-tagged rows takes it to £16,722.20, and ROAS from 1070.0% to 206.6%.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>appsflyer_id</code>, time zone per delivery tool, <code>device_download_time</code></span><span class="note">Raw data field dictionary, support.appsflyer.com article 208387843, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reinstalls inside the re-attribution window, and the 90-day default</span><span class="note">Set up re-attribution window, support.appsflyer.com article 115002587066, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Why store and AppsFlyer counts differ, cause by cause</span><span class="note">Resolve AppsFlyer App stores discrepancies, support.appsflyer.com article 207040726, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The USD default, exchange-rate source, the 10-second deduplication rule</span><span class="note">In-app events - Overview, support.appsflyer.com article 115005544169, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Server-to-server events, which are not deduplicated</span><span class="note">Server-to-server events API for mobile (S2S-mobile), support.appsflyer.com article 207034486, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Pull API returns UTC by default</span><span class="note">Pull API raw data, support.appsflyer.com article 360007530258, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Exchange rates, Kettle &amp; Co, its rows and the three real-world stories</span><span class="note">Constructed: fixed rates of 1 GBP = 190 JPY and 1 USD = 0.80 GBP, seeded rows queried locally in DuckDB 1.5.3, and composites of common incidents</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Monitoring the ten counts over time</span><span class="note">Not covered here: it belongs to Learn Data Observability with Phoebe, linked from the build-along tip</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three extras</b><span>Same ID and install time: a copy. <code>event_name</code> reinstall: wrong table. Same <code>af_order_id</code>: sent twice.</span></div>
+      <div class="cheat-item"><b>Distinct is not dedup</b><span>A reinstall gets a new <code>appsflyer_id</code>. Check the event name too. Deduplicate before any join.</span></div>
+      <div class="cheat-item"><b>One clock</b><span>Export data page: app time zone. Pull API: UTC by default. A count that hits 0 at a whole-hour shift is a clock.</span></div>
+      <div class="cheat-item"><b>One currency</b><span>No <code>af_currency</code> means USD by default. Break revenue rows down by currency and country before summing.</span></div>
+      <div class="cheat-item"><b>The store gap</b><span>Never opened, reinstalls, the date line, out-of-store. Count three, and name the fourth as the remainder.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>1,750 rows, 1,630 installs. Revenue £59,975.96 to £16,722.20. Store gap 226. Fix order: dedup, currency, time zone.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The rows now agree with each other and with the store. They can still be wrong in a way no reconciliation finds: installs that are real rows and not real users. Session 7, Fraud signals in raw data, reads the time from click to install by media source, and shows what click flooding and install hijacking look like in a table you already have.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 6 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b5-getting-the-data-out.html">← Previous: Getting the data out</a> &nbsp;·&nbsp; <a href="b7-fraud-signals-in-raw-data.html">Next: Fraud signals in raw data →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

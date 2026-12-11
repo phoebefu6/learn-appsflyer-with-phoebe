@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 1 of 6. What a mobile measurement partner does: one app and three honest counts (store download, ad network engagement, AppsFlyer first launch), where AppsFlyer sits between the app, the ad networks and the warehouse, and what organic means.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What a measurement partner does - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 1 of 6. The store counts the download, the ad network counts the engagement, AppsFlyer counts the first launch. Three counts, one app, and a sheet that keeps them apart.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a1-what-a-measurement-partner-does.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What a measurement partner does - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 1 of 6. Three counts for one app, where AppsFlyer sits, and what organic means.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 1 · What a measurement partner does - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 1 of 6</div>
+    <h1>What a <span class="accent">measurement partner</span> does</h1>
+    <p class="sub">Your app has at least three install numbers and none of them is lying. The app store counts a download. The ad network counts an engagement with its ad. AppsFlyer counts the first time the app is opened, and then decides which media source, if any, gets the credit. Tonight we separate the three counts, place AppsFlyer between the app, the ad networks and your warehouse, and fill a one-page sheet that stops the Monday argument about whose number is right.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Three counts, the middle seat, organic</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the three-count sheet</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, has just launched a mobile app for subscriptions and reorders. Eight weeks in, the marketing lead opens three screens. The store consoles say 1,856 downloads. AppsFlyer says 1,630 installs. The ad networks each have a number of their own. The finance partner asks the obvious question: which one do we pay against? The answer is not "the biggest" or "the one we like". Each number counts a different moment, and a mobile measurement partner exists to count one of those moments the same way for every media source.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A three-count sheet for your own app: who counts what, at which moment, on whose clock, with Kettle &amp; Co's constructed numbers as the worked example. Plus one sentence you can say in any budget meeting: the store counts downloads, the network counts engagements, AppsFlyer counts first launches, and only the last one is counted the same way for every source.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the three counts and AppsFlyer's definition of an install</span>
+      <h2>One app, three honest counts</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's attribution model article says it plainly: an install "is recorded and attributed after the user downloads and launches the app. This means that in AppsFlyer, the timestamp of an app install is the first launch. In contrast, ad networks use the engagement time and App stores use the download time." Three players, three moments. Someone can tap an ad on Monday evening, download two minutes later and open the app on Tuesday morning. That is one person and three different rows, on two different days.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One person taps an ad on Monday at 20:14, downloads from the store at 20:16 and first opens the app on Tuesday at 07:40. The ad network counts the engagement dated Monday, the app store counts the download dated Monday, AppsFlyer counts the first launch dated Tuesday as the install. A second person who taps, downloads and never opens is one engagement for the network, one download for the store and nothing yet for AppsFlyer.">
+        <defs>
+          <filter id="a1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a1aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a1aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a1aH" x="40" y="26">ONE PERSON, ONE APP, THREE MOMENTS THAT GET COUNTED</text>
+
+        <g filter="url(#a1aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 84 L812 84" marker-end="url(#a1aAr)"/>
+          <circle cx="180" cy="84" r="9" fill="#FFFFFF"/>
+          <circle cx="440" cy="84" r="9" fill="#FFFFFF"/>
+          <circle cx="700" cy="84" r="9" fill="#3A86FF"/>
+          <path d="M180 116 L180 140" marker-end="url(#a1aAr)"/>
+          <path d="M440 116 L440 140" marker-end="url(#a1aAr)"/>
+          <path d="M700 116 L700 140" marker-end="url(#a1aAr)"/>
+          <rect x="70" y="146" width="220" height="68" rx="10" transform="rotate(-0.6 180 180)" fill="#FFFFFF"/>
+          <rect x="330" y="146" width="220" height="68" rx="10" transform="rotate(0.5 440 180)" fill="#FFFFFF"/>
+          <rect x="590" y="146" width="220" height="68" rx="10" transform="rotate(-0.4 700 180)" fill="#DCE9FF"/>
+          <rect x="70" y="258" width="220" height="28" rx="8" transform="rotate(0.4 180 272)" fill="#FFFFFF"/>
+          <rect x="330" y="258" width="220" height="28" rx="8" transform="rotate(-0.4 440 272)" fill="#FFFFFF"/>
+          <rect x="590" y="258" width="220" height="28" rx="8" transform="rotate(0.5 700 272)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a1aL" x="180" y="62" text-anchor="middle">Taps an ad</text>
+        <text class="a1aL" x="440" y="62" text-anchor="middle">Downloads from the store</text>
+        <text class="a1aL" x="700" y="62" text-anchor="middle">Opens the app</text>
+        <text class="a1aS" x="180" y="110" text-anchor="middle">Monday 20:14</text>
+        <text class="a1aS" x="440" y="110" text-anchor="middle">Monday 20:16</text>
+        <text class="a1aS" x="700" y="110" text-anchor="middle">Tuesday 07:40</text>
+        <text class="a1aA" x="86" y="168">THE AD NETWORK</text>
+        <text class="a1aL" x="86" y="186">counts the engagement</text>
+        <text class="a1aS" x="86" y="204">dated Monday, at the tap</text>
+        <text class="a1aA" x="346" y="168">THE APP STORE</text>
+        <text class="a1aL" x="346" y="186">counts the download</text>
+        <text class="a1aS" x="346" y="204">dated Monday, opened or not</text>
+        <text class="a1aA" x="606" y="168">APPSFLYER</text>
+        <text class="a1aL" x="606" y="186">counts the first launch</text>
+        <text class="a1aS" x="606" y="204">dated Tuesday: the install</text>
+        <text class="a1aH" x="70" y="246">A SECOND PERSON TAPS, DOWNLOADS AND NEVER OPENS THE APP</text>
+        <text class="a1aL" x="86" y="277">network: 1 engagement</text>
+        <text class="a1aL" x="346" y="277">store: 1 download</text>
+        <text class="a1aL" x="606" y="277">AppsFlyer: nothing yet</text>
+        <text class="a1aN" x="40" y="312">Three honest counts of one app. They differ because they count different moments, not because one is broken.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the store dates the download, the network dates the tap, AppsFlyer dates the first launch</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Why the first launch is the moment AppsFlyer counts<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer learns about a device through a small library inside your app, the SDK. The SDK can only speak when the app runs, so the earliest moment AppsFlyer can know an install happened is the first launch. A download that is never opened never reaches it. AppsFlyer's own store-discrepancy article gives a rule of thumb for the size of that gap: "About 90% of mobile app downloads result in at least one launch, but this can vary significantly in different geos and verticals."</p>
+        <p>In Kettle &amp; Co's constructed eight weeks the store consoles show 1,856 downloads and AppsFlyer shows 1,630 installs, a gap of 226, or 12.2% of the store's number. Session 5 splits that gap into its documented causes one by one. Tonight the point is smaller and more useful: the gap is expected, and a leader who knows the three definitions stops treating it as an error.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The same idea in the raw data<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The raw data field dictionary describes <code>install_time</code> as "First launch after install" and keeps the download in a separate field, <code>device_download_time</code>, "App download completion time using the device's Android/iOS clock and converted to UTC". Two timestamps, two moments. When the data team compares AppsFlyer with a store console day by day, this is the pair of columns they reach for. Builder session 6 does exactly that on Kettle's rows.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The launch-week panic.</strong> A constructed but familiar scene: a subscription app goes live on a Friday. On Monday the store console shows clearly more downloads than the measurement dashboard shows installs. Someone writes 'tracking is broken, we are losing users' in the team channel and an engineer loses two days looking for a bug. Nothing was broken. Some people had downloaded and not yet opened the app, and the two tools were on different clocks. The three-count sheet from tonight's build-along is the two-minute answer to that message.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers what a measurement partner is, what it is not, and where it sits</span>
+      <h2>The seat in the middle</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A mobile measurement partner, MMP for short, sits between three parties who all have a reason to count in their own favour. The app tells it when a device first opens the app and what the user does afterwards. Ad networks and your own links tell it who touched an ad or tapped a link. It matches the two, credits at most one media source per install, and reports the same way for every source. AppsFlyer's article is candid about why this matters: each player "have their own attribution models. Each counts installs and events differently. What's important is not the difference between the models but rather that the rules are clear and are implemented in a manner that is unbiased."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AppsFlyer sits in the middle. On the left the Kettle and Co Tea Club app, with the AppsFlyer SDK inside, sends first launches and in-app events. On the right ad networks send clicks and impressions and receive postbacks, and owned links such as email and the QR code on the tea tin send taps. Below, AppsFlyer feeds dashboards that the marketing lead reads and raw data that the data team exports into the warehouse to join with orders.">
+        <defs>
+          <filter id="a1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a1bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a1bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a1bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a1bH" x="40" y="26">WHERE APPSFLYER SITS FOR KETTLE &amp; CO (CONSTRUCTED)</text>
+
+        <g filter="url(#a1bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="62" width="200" height="96" rx="12" transform="rotate(-0.5 140 110)" fill="#FFFFFF"/>
+          <rect x="56" y="118" width="168" height="28" rx="8" transform="rotate(0.6 140 132)" fill="#DCE9FF"/>
+          <rect x="340" y="52" width="200" height="116" rx="12" transform="rotate(0.3 440 110)" fill="#3A86FF"/>
+          <rect x="640" y="44" width="200" height="62" rx="12" transform="rotate(0.5 740 75)" fill="#FFFFFF"/>
+          <rect x="640" y="124" width="200" height="62" rx="12" transform="rotate(-0.5 740 155)" fill="#FFFFFF"/>
+          <path d="M244 110 L334 110" marker-end="url(#a1bAr)"/>
+          <path d="M636 66 L546 84" marker-end="url(#a1bAr)"/>
+          <path d="M546 104 L636 92" marker-end="url(#a1bAr)"/>
+          <path d="M636 156 L546 142" marker-end="url(#a1bAr)"/>
+          <path d="M400 172 L340 232" marker-end="url(#a1bAr)"/>
+          <path d="M480 172 L540 232" marker-end="url(#a1bAr)"/>
+          <rect x="230" y="236" width="190" height="60" rx="10" transform="rotate(-0.5 325 266)" fill="#FFFFFF"/>
+          <rect x="450" y="236" width="190" height="60" rx="10" transform="rotate(0.5 545 266)" fill="#FFFFFF"/>
+          <path d="M644 266 L684 266" marker-end="url(#a1bAr)"/>
+          <rect x="690" y="236" width="150" height="60" rx="10" transform="rotate(-0.4 765 266)" fill="url(#a1bHc)"/>
+        </g>
+
+        <text class="a1bA" x="56" y="84">THE APP</text>
+        <text class="a1bL" x="56" y="104">Kettle &amp; Co: Tea Club</text>
+        <text class="a1bL" x="68" y="137">AppsFlyer SDK inside</text>
+        <text class="a1bS" x="252" y="100">launches,</text>
+        <text class="a1bS" x="252" y="132">events</text>
+        <text class="a1bH" x="356" y="78">APPSFLYER</text>
+        <text class="a1bL" x="356" y="100">matches touches to</text>
+        <text class="a1bL" x="356" y="117">first launches</text>
+        <text class="a1bL" x="356" y="141">one media source</text>
+        <text class="a1bL" x="356" y="158">per install, or organic</text>
+        <text class="a1bA" x="656" y="66">AD NETWORKS</text>
+        <text class="a1bS" x="656" y="84">clicks and impressions in,</text>
+        <text class="a1bS" x="656" y="98">postbacks out</text>
+        <text class="a1bA" x="656" y="146">OWNED LINKS</text>
+        <text class="a1bS" x="656" y="164">email, the QR code on the tin,</text>
+        <text class="a1bS" x="656" y="178">through OneLink</text>
+        <text class="a1bA" x="244" y="258">DASHBOARDS</text>
+        <text class="a1bS" x="244" y="278">the marketing lead reads</text>
+        <text class="a1bA" x="464" y="258">RAW DATA</text>
+        <text class="a1bS" x="464" y="278">the data team exports</text>
+        <text class="a1bH" x="704" y="258">WAREHOUSE</text>
+        <text class="a1bL" x="704" y="278">joined with orders</text>
+        <text class="a1bN" x="40" y="322">AppsFlyer measures and reports. It does not buy media, serve ads or hold your product data.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one referee between the app, the ad networks and your own links, feeding dashboards and raw data</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What it is, and four things it is not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>It is a referee with a rulebook.</strong> The rulebook is the attribution model: which touches count, for how long, and which one wins when there are several. Session 2 opens it. The article states the two headline rules in one sentence: "AppsFlyer prioritizes clicks over impressions, and deterministic over probabilistic methods."</p>
+        <table class="clean">
+          <thead><tr><th>It is not</th><th>Why a leader should care</th></tr></thead>
+          <tbody>
+            <tr><td>A media buyer</td><td>It tells you which source earned the install. Someone still decides where the money goes.</td></tr>
+            <tr><td>A product analytics tool</td><td>It records the in-app events you choose to send. It does not design your tracking plan or explain why users churn.</td></tr>
+            <tr><td>A warehouse</td><td>It exports raw rows. Joining them to orders, refunds and margins is your data team's job.</td></tr>
+            <tr><td>A proof of cause</td><td>It credits the last qualifying touch. Whether the ad caused the install is a different question, with different methods.</td></tr>
+          </tbody>
+        </table>
+        <p>That last row is the seam with <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution</a>, which owns attribution modelling, incrementality and media mix models. Here we stay with AppsFlyer's documented rules as a product.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Self-reporting networks, in one paragraph<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Most ad networks send AppsFlyer a click through an attribution link. A few large ones do not. AppsFlyer calls them self-reporting networks, SRNs, and names Meta ads, Snapchat and Google Ads as examples. For these, the article says, on the first app launch AppsFlyer "queries the relevant SRNs using the unique device ID of the new install, where the device ID is available, and ATT consent has been granted on iOS", and "based on the response, AppsFlyer may attribute" the new user to that network. In Kettle's rows the SRN-style sources are <code>Facebook Ads</code> and <code>Apple Search Ads</code>; the two fictional ad networks carry the <code>_int</code> suffix you will see on many real media source names.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two networks, one install, two invoices.</strong> A common pattern, told here as a constructed case: a games studio pays two ad networks per install and reads each network's own dashboard. Network A shows the user an ad on Tuesday; network B gets a click on Wednesday; the user installs on Thursday. Both networks report the install and both send an invoice. With one referee in the middle, the last qualifying click wins and one source is credited. The studio did not get fewer installs. It stopped paying twice for the same one.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers organic and non-organic installs</span>
+      <h2>Organic is what is left over</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Every install lands in one of two piles. Non-organic: AppsFlyer matched it to a media source. Organic: it did not. The second pile is defined by absence, and AppsFlyer says so itself: "we often refer to a user as being attributed organically. We know that this is not strictly true, as users installing organically aren't attributed at all." So "organic" does not mean "found us through word of mouth". It means no qualifying touch was matched, for whatever reason.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A decision: was there a qualifying engagement inside the lookback window? Yes means non-organic and the last touch wins. No means organic, no media source. Below, Kettle and Co's 1,630 constructed installs split two ways: before the fraud checks, 1,360 non-organic and 270 organic, 16.6 percent; after them, 960 non-organic and 670 organic, 41.1 percent.">
+        <defs>
+          <filter id="a1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a1cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a1cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a1cW { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a1cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a1cH" x="40" y="26">ONE QUESTION SORTS EVERY INSTALL</text>
+
+        <g filter="url(#a1cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="62" width="270" height="56" rx="10" transform="rotate(-0.5 175 90)" fill="#EEF4FF"/>
+          <path d="M314 80 L384 62" marker-end="url(#a1cAr)"/>
+          <path d="M314 100 L384 122" marker-end="url(#a1cAr)"/>
+          <rect x="390" y="40" width="300" height="42" rx="10" transform="rotate(0.4 540 61)" fill="#FFFFFF"/>
+          <rect x="390" y="104" width="300" height="42" rx="10" transform="rotate(-0.4 540 125)" fill="url(#a1cHc)"/>
+          <rect x="200" y="186" width="417" height="26" rx="6" fill="#1757C2"/>
+          <rect x="617" y="186" width="83" height="26" rx="6" fill="url(#a1cHc)"/>
+          <rect x="200" y="228" width="294" height="26" rx="6" fill="#1757C2"/>
+          <rect x="494" y="228" width="206" height="26" rx="6" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a1cL" x="56" y="86">A qualifying engagement</text>
+        <text class="a1cL" x="56" y="104">inside the lookback window?</text>
+        <text class="a1cS" x="330" y="60">yes</text>
+        <text class="a1cS" x="330" y="128">no</text>
+        <text class="a1cL" x="406" y="66">Non-organic: the last touch gets the credit</text>
+        <text class="a1cH" x="406" y="130">Organic: no media source at all</text>
+        <text class="a1cA" x="40" y="174">KETTLE &amp; CO, 1,630 INSTALLS IN EIGHT WEEKS (CONSTRUCTED)</text>
+        <text class="a1cL" x="190" y="204" text-anchor="end">Before checks</text>
+        <text class="a1cW" x="212" y="204">1,360 non-organic</text>
+        <text class="a1cL" x="710" y="204">270 organic, 16.6%</text>
+        <text class="a1cL" x="190" y="246" text-anchor="end">After checks</text>
+        <text class="a1cW" x="212" y="246">960 non-organic</text>
+        <text class="a1cL" x="710" y="246">670 organic, 41.1%</text>
+        <text class="a1cN" x="40" y="282">Same installs both times. The coral block grew by 400 installs that two ad networks had been credited for.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - organic is the pile with no matched touch, and its size depends on how carefully the touches were checked</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why an install ends up organic<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer's article on organic and non-organic installs lists the reasons. The app "was installed without using an attribution link", for example straight from the store. Or the "click and app launch couldn't be matched", for example "when data is not available due to privacy policy, or install was attributed by a different MMP first". The same article gives the two rules for the other pile: it "uses last-click attribution: Last ad interaction gets credit for the app install or action", and "only one media source is credited per install."</p>
+        <p>Two consequences for a leader. First, organic share is not a brand-strength score: it moves when privacy rules hide touches (session 4) and when the lookback window changes (session 2). Second, it moves when fraud is removed. In Kettle's constructed rows, 16.6% of installs are organic before the fraud checks. After the data team's checks set two suspicious ad networks aside, 41.1% are. Sessions 5 and builder session 7 show how those 400 installs were claimed.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How to read organic share over time<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Treat a change in organic share as a question, never as a result. Before crediting a brand campaign for a rise, or blaming one for a fall, ask three things: did a lookback window change, did a privacy setting or an operating system release change what can be matched, and did a new paid source start in the same week? If the answer to all three is no, the change is worth a conversation. If any is yes, the number moved because the measurement moved.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The organic collapse that was not one.</strong> A constructed composite: a retailer's organic installs fall by a third in the month a new ad network is added, while total installs stay flat. The growth team celebrates the network's cheap installs. The data team notices that the people did not change, only the label did: the network's clicks arrived hours or days before installs that would have happened anyway. Flat totals with a shrinking organic pile is the pattern to remember. Session 5 gives it a name.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The three-count sheet</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One page, three rows, four columns. You fill it once for Kettle &amp; Co with the constructed numbers, then once for your own app with whatever you can find tonight and "ask" where you cannot. Nobody needs an AppsFlyer login: every Kettle number below is printed by the validation and metrics bench in builder session 8, and every definition is quoted from AppsFlyer's published documentation.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The three-count sheet for Kettle and Co, constructed. App stores count downloads, dated by download time, 1,856. AppsFlyer counts first launches, dated by first launch on UTC by default, 1,630. Ad networks count the engagements they claim, dated by engagement time, to be asked of each network.">
+        <defs>
+          <filter id="a1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a1dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a1dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a1dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a1dV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a1dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a1dH" x="40" y="26">THE THREE-COUNT SHEET, KETTLE &amp; CO, 1 AUGUST TO 30 SEPTEMBER 2026 (CONSTRUCTED)</text>
+
+        <g filter="url(#a1dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="72" width="800" height="38" rx="8" transform="rotate(-0.2 440 91)" fill="#FFFFFF"/>
+          <rect x="40" y="118" width="800" height="38" rx="8" transform="rotate(0.2 440 137)" fill="#DCE9FF"/>
+          <rect x="40" y="164" width="800" height="38" rx="8" transform="rotate(-0.2 440 183)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a1dA" x="56" y="60">WHO COUNTS</text>
+        <text class="a1dA" x="230" y="60">WHAT</text>
+        <text class="a1dA" x="440" y="60">DATED BY</text>
+        <text class="a1dA" x="690" y="60">KETTLE &amp; CO</text>
+        <text class="a1dL" x="56" y="96">App stores</text>
+        <text class="a1dS" x="230" y="96">downloads</text>
+        <text class="a1dS" x="440" y="96">download time, local day</text>
+        <text class="a1dV" x="690" y="97">1,856</text>
+        <text class="a1dH" x="56" y="142">AppsFlyer</text>
+        <text class="a1dL" x="230" y="142">first launches</text>
+        <text class="a1dL" x="440" y="142">first launch, UTC by default</text>
+        <text class="a1dV" x="690" y="143">1,630</text>
+        <text class="a1dL" x="56" y="188">Ad networks</text>
+        <text class="a1dS" x="230" y="188">engagements they claim</text>
+        <text class="a1dS" x="440" y="188">engagement time, their clock</text>
+        <text class="a1dL" x="690" y="188">ask each one</text>
+        <text class="a1dN" x="40" y="230">Three rows that never have to match. The sheet records why, so nobody argues about which is right.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the numbers are constructed for Kettle &amp; Co; the four columns are the part to copy</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the three definitions in your own words.</strong> One line each, no jargon. If you cannot finish a line, that is the first question for your team.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's three lines</span>App stores   count a download, on the day of the download, opened or not
+AppsFlyer    counts the first launch, on the day of the first launch
+Ad networks  count an engagement with their ad, at the time of the engagement</div>
+      </div>
+      <div class="step">
+        <p><strong>Fill in the counts you have.</strong> For Kettle, copy the constructed numbers. For your app, a rough figure from each tool for the same date range is enough tonight. Write the date range on the sheet: a count without its dates cannot be compared with anything.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, constructed rows, 1 August to 30 September 2026</span>Store downloads      1,856   (Google Play 878, App Store 978)
+AppsFlyer installs   1,630   (one row per install)
+Gap                    226   (12.2% of store downloads)
+Ad networks          not in the constructed rows: ask each network for its own count</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the clock beside each count.</strong> AppsFlyer's store-discrepancy article says store data "displays according to the local time zone of the advertiser" while AppsFlyer "by default" displays "using UTC±00:00 time zone", and that an app-preferred time zone can be set. Two tools on two clocks disagree every day at the edges, even when they agree over a month.</p>
+        <div class="prompt-box good"><span class="label">★ The clock column for Kettle &amp; Co (constructed settings)</span>Store consoles   London local days
+AppsFlyer        app time zone set to Europe/London; raw exports can still arrive in UTC
+Ad networks      each network's own reporting time zone: ask</div>
+      </div>
+      <div class="step">
+        <p><strong>Name one owner per row.</strong> Use the job, not the person. The owner is whoever can answer "why did this number change?" without forwarding the question.</p>
+        <div class="prompt-box good"><span class="label">★ Owners at Kettle &amp; Co</span>Store downloads      the marketing lead (store console access)
+AppsFlyer installs   the data team of three analysts (exports and checks)
+The SDK that feeds it the mobile developer
+Ad network counts    the marketing lead, with each network's account manager</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the sentence for the finance partner.</strong> One sentence that says which count the company pays against and why. Most teams choose the measurement partner's count for paid media, because it is the only one counted the same way for every source.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's sentence</span>We pay and compare media on AppsFlyer installs (first launches, one source per install).
+Store downloads run about 12% higher over the same eight weeks, mostly people who have
+not opened the app, and we do not treat that gap as lost users.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The sheet that restarts the argument every Monday</span>Installs last week: 212
+(no source, no definition, no date range, no time zone)</div>
+
+    <div class="callout tip">
+      <p><strong>Ask "counted when, by whom?" before "how many?".</strong> A number with its moment and its counter attached can be compared. A bare number can only be argued about. The habit costs one extra line on every slide and saves the meeting.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the sheet for your own app.</strong> Same date range in every row. Write "ask" where you do not have access, and who you will ask.</li>
+      <li><strong>Find your organic share.</strong> Ask whoever reads the AppsFlyer dashboards what share of last month's installs had no media source. Write the number down before session 2 changes how you read it.</li>
+      <li><strong>Ask which sources are self-reporting.</strong> Get the list of media sources your company runs and mark the self-reporting networks. Session 2 explains why their windows differ.</li>
+      <li><strong>Bring one disagreement.</strong> A week where two of your three counts told different stories. Session 5 gives you the list of documented causes to test it against.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Someone taps a Kettle &amp; Co ad on Monday, downloads the app on Monday and first opens it on Tuesday. On which day does AppsFlyer record the install?</p>
+      <button class="qopt" type="button">A · Monday, at the tap</button>
+      <button class="qopt" type="button">B · Monday, at the download</button>
+      <button class="qopt" type="button">C · Tuesday, at the first launch</button>
+      <button class="qopt" type="button">D · It depends on which ad network served the ad</button>
+      <p class="qwhy">In AppsFlyer "the timestamp of an app install is the first launch". Ad networks use the engagement time and app stores use the download time, which is why the three counts land on different days.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Kettle's store consoles show 1,856 downloads and AppsFlyer shows 1,630 installs for the same eight weeks. What is the sound first reading?</p>
+      <button class="qopt" type="button">A · Expected: the two count different moments, and some downloads have not been opened</button>
+      <button class="qopt" type="button">B · The SDK is losing 226 users and must be fixed before any more is spent</button>
+      <button class="qopt" type="button">C · The store number is inflated and should be ignored</button>
+      <button class="qopt" type="button">D · AppsFlyer should be reconfigured to count downloads</button>
+      <p class="qwhy">The store counts downloads whether or not the app is opened; AppsFlyer counts first launches. A gap of this size is consistent with AppsFlyer's own note that about 90% of downloads result in at least one launch. Session 5 splits the 226 into documented causes.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · In AppsFlyer, what does an "organic" install mean?</p>
+      <button class="qopt" type="button">A · The user found the app through word of mouth</button>
+      <button class="qopt" type="button">B · The user searched for the brand in the app store</button>
+      <button class="qopt" type="button">C · The install came from an unpaid social post</button>
+      <button class="qopt" type="button">D · No media source was matched to the install</button>
+      <p class="qwhy">Organic is defined by absence: "users installing organically aren't attributed at all". The cause may be a direct store visit, a touch that could not be matched for privacy reasons, or a touch outside the window. It is not evidence of word of mouth.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Install = first launch; networks use engagement time, stores use download time</span><span class="note">AppsFlyer attribution model, support.appsflyer.com article 207447053, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Clicks over impressions, deterministic over probabilistic; self-reporting networks</span><span class="note">AppsFlyer attribution model, support.appsflyer.com article 207447053, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Organic and non-organic; last click; one media source per install</span><span class="note">About organic and non-organic installs, support.appsflyer.com article 115005995229, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Store downloads against AppsFlyer installs; "about 90%"; time zones</span><span class="note">Resolve AppsFlyer App stores discrepancies, support.appsflyer.com article 207040726, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>install_time</code> and <code>device_download_time</code></span><span class="note">Raw data field dictionary, support.appsflyer.com article 208387843, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">What a measurement partner is not</span><span class="note">Our reading of the product's scope; attribution modelling and incrementality belong to the Marketing Attribution course</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its counts, and the three real-world stories</span><span class="note">Constructed: a fictional tea brand, seeded rows computed by the bench, and composites of common patterns</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The AppsFlyer Learning Portal</span><span class="note">elevate.appsflyer.com is the official self-study route for customers; it needs a customer login and its content was not read</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three counts</b><span>Store: download. Ad network: engagement. AppsFlyer: first launch. All honest, never equal.</span></div>
+      <div class="cheat-item"><b>The install</b><span>"The timestamp of an app install is the first launch." No launch, no install.</span></div>
+      <div class="cheat-item"><b>The referee</b><span>One rulebook for every source; at most one media source credited per install.</span></div>
+      <div class="cheat-item"><b>Organic</b><span>No matched touch. Not word of mouth. Moves with windows, privacy and fraud checks.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>1,856 store downloads, 1,630 AppsFlyer installs, gap 226 (12.2%).</span></div>
+      <div class="cheat-item"><b>The habit</b><span>Every number carries who counted it, at which moment, on which clock.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The rulebook opens. Session 2 walks through how AppsFlyer decides who gets the install: which methods exist, why a click beats a view, how long a touch stays eligible, why the big networks keep their own windows, and what happens when someone reinstalls. A live window lever moves Kettle's installs between sources as you drag it.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 1 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="a2-who-gets-the-install.html">Next: Who gets the install →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

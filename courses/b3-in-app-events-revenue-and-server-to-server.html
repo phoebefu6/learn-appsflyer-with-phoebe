@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 3 of 8. In-app events, revenue and server-to-server: the logEvent call as documented, where af_revenue and af_currency land in a raw row, the USD default, the S2S events API, what is and is not deduplicated, and a seven-check audit of Kettle &amp; Co's constructed events against its plan.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="In-app events, revenue and server-to-server - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 3 of 8. One call, four parameters, two doors. Then seven queries find 41 off-plan rows, 51 yen and pound amounts tagged USD, and 64 order rows sent twice.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b3-in-app-events-revenue-and-server-to-server.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="In-app events, revenue and server-to-server - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 3 of 8. logEvent, af_revenue, the USD default, the S2S events API and an event-plan audit in SQL.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 3 · In-app events, revenue and server-to-server - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 3 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 3 of 8</div>
+    <h1>In-app events, revenue and <span class="accent">server-to-server</span></h1>
+    <p class="sub">An install tells you someone arrived. Everything you will ever say about what they were worth comes from in-app events: one call in the app, or one request from a server, carrying a name and a small map of parameters. If the name is misspelt, the event is a different event. If the currency is left out, the money becomes US dollars. If the server sends an order twice, it is revenue twice. Tonight we read the call and the server request exactly as AppsFlyer documents them, then audit Kettle &amp; Co's constructed event rows against the plan they were supposed to follow.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">SDK and API calls shown from the docs, SQL run locally</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Event calls, revenue, S2S</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the event-plan audit</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co (constructed) has an event plan of eight names, and revenue rides on two of them. The mobile developer shipped it faithfully, with one exception nobody noticed: an old Android build still in people's pockets sends purchases without a currency. Meanwhile the backend, which reports subscription renewals server-to-server, re-sends some orders. Leader session 3 called the event plan a contract. Tonight you do what makes a contract binding: you check the rows against it. Nobody here needs an AppsFlyer account. The calls are shown from the documentation, and everything you run is SQL on constructed rows.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A seven-check event audit you can run on any in-app events table, and a three-line fix list for the developer and the backend. On Kettle's constructed rows it finds 41 rows under a name that is not in the plan, 51 revenue rows tagged USD that were never dollars, and 64 order rows that repeat an order already sent.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the event call and its structure</span>
+      <h2>One call, a name and a map</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's overview gives the whole anatomy in one sentence: "An in-app event comprises an event name and can include event parameters." The developer page calls the second part event values, "an object made up of key-value pairs called event parameters". A data person never writes this call. A data person inherits every choice made inside it, so it pays to know where each piece ends up in a raw row.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One logEvent call for a constructed Kettle and Co purchase, opened up. The event name af_purchase lands in the raw column event_name. The event values map, holding af_revenue 24, af_currency GBP, af_order_id KC0050014 and af_content_id, lands whole in the column event_value as JSON text. af_revenue also becomes the column event_revenue, 24.00. af_currency also becomes event_revenue_currency, GBP. af_order_id and af_content_id get no column of their own and stay inside event_value.">
+        <defs>
+          <filter id="b3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b3aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b3aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b3aH" x="40" y="26">ONE LOGEVENT CALL, OPENED UP: WHAT IS SENT AND WHERE IT LANDS (CONSTRUCTED)</text>
+        <text class="b3aA" x="40" y="46">WHAT THE APP SENDS</text>
+        <text class="b3aA" x="540" y="46">WHAT THE RAW ROW HOLDS</text>
+
+        <g filter="url(#b3aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="300" height="44" rx="10" fill="#FFFFFF"/>
+          <path d="M344 78 L534 78" marker-end="url(#b3aAr)"/>
+          <rect x="540" y="56" width="300" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="40" y="116" width="300" height="220" rx="12" fill="#FFFFFF"/>
+          <rect x="54" y="166" width="272" height="32" rx="7" fill="#FF6E6E"/>
+          <rect x="54" y="208" width="272" height="32" rx="7" fill="#DCE9FF"/>
+          <rect x="54" y="250" width="272" height="32" rx="7" fill="#FFFFFF"/>
+          <rect x="54" y="292" width="272" height="32" rx="7" fill="#FFFFFF"/>
+          <path d="M344 138 L534 138" marker-end="url(#b3aAr)"/>
+          <rect x="540" y="116" width="300" height="44" rx="10" fill="#FFFFFF"/>
+          <path d="M330 182 L534 182" marker-end="url(#b3aAr)"/>
+          <rect x="540" y="166" width="300" height="32" rx="7" fill="#FF6E6E"/>
+          <path d="M330 224 L534 224" marker-end="url(#b3aAr)"/>
+          <rect x="540" y="208" width="300" height="32" rx="7" fill="#DCE9FF"/>
+          <path d="M330 266 L534 266" marker-end="url(#b3aAr)"/>
+          <path d="M330 308 L534 308" marker-end="url(#b3aAr)"/>
+          <rect x="540" y="250" width="300" height="74" rx="10" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b3aA" x="56" y="74">EVENT NAME</text>
+        <text class="b3aM" x="56" y="90">AFInAppEventType.PURCHASE = af_purchase</text>
+        <text class="b3aM" x="556" y="74">event_name</text>
+        <text class="b3aS" x="556" y="90">af_purchase, exactly as sent</text>
+        <text class="b3aA" x="56" y="136">EVENT VALUES: A MAP OF PARAMETERS</text>
+        <text class="b3aS" x="56" y="152">key-value pairs sent with the name</text>
+        <text class="b3aM" x="66" y="186">af_revenue: 24</text>
+        <text class="b3aM" x="66" y="228">af_currency: "GBP"</text>
+        <text class="b3aM" x="66" y="270">af_order_id: "KC0050014"</text>
+        <text class="b3aM" x="66" y="312">af_content_id: &lt;ITEM_SKU&gt;</text>
+        <text class="b3aM" x="556" y="134">event_value</text>
+        <text class="b3aS" x="556" y="150">the whole map, kept as JSON text</text>
+        <text class="b3aM" x="556" y="186">event_revenue: 24.00</text>
+        <text class="b3aM" x="556" y="228">event_revenue_currency: GBP</text>
+        <text class="b3aA" x="556" y="270">NO COLUMN OF THEIR OWN</text>
+        <text class="b3aS" x="556" y="288">af_order_id and af_content_id stay</text>
+        <text class="b3aS" x="556" y="302">inside event_value: read them with</text>
+        <text class="b3aS" x="556" y="316">a JSON function in SQL</text>
+        <text class="b3aN" x="40" y="360">A constructed Kettle &amp; Co purchase. Only af_revenue becomes event_revenue. af_price never does.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the name becomes event_name, the map becomes event_value, and only af_revenue becomes money</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The call, as the docs show it<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On Android the method is <code>logEvent</code>. The developer page says "logEvent takes 4 arguments:" a context, the event name, the event values map and a listener, and "The fourth argument (listener) is an optional AppsFlyerRequestListener". This is the page's own revenue example, in Java.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (In-app events, Android)</span>import com.appsflyer.AFInAppEventType; // Predefined event names
+import com.appsflyer.AFInAppEventParameterName; // Predefined parameter names
+
+Map&lt;String, Object&gt; eventValues = new HashMap&lt;String, Object&gt;();
+eventValues.put(AFInAppEventParameterName.CONTENT_ID, &lt;ITEM_SKU&gt;);
+eventValues.put(AFInAppEventParameterName.CONTENT_TYPE, &lt;ITEM_TYPE&gt;);
+eventValues.put(AFInAppEventParameterName.REVENUE, 200);
+AppsFlyerLib.getInstance().logEvent(getApplicationContext(),
+ AFInAppEventType.PURCHASE, eventValues);</div>
+        <p>The page reads its own example for you: "The purchase event above has $200 in revenue, appearing as revenue in the dashboard." Notice that the example sends no currency, which is where Part 2 begins. First, the structure rules, each in AppsFlyer's words.</p>
+        <table class="clean">
+          <thead><tr><th>The documented rule</th><th>In AppsFlyer's words</th></tr></thead>
+          <tbody>
+            <tr><td>Predefined names are constants, so <code>PURCHASE</code> sends <code>af_purchase</code></td><td>"Use the constants instead of raw strings: it avoids naming mistakes"</td></tr>
+            <tr><td>Your own names stay out of that namespace</td><td>"don't prefix custom event names with af_"</td></tr>
+            <tr><td>Name length</td><td>"Valid custom event names: up to 100 characters, non-English characters supported."</td></tr>
+            <tr><td>Parameter length</td><td>"Valid custom event parameters: up to 1000 characters (longer values may be truncated)."</td></tr>
+            <tr><td>Money values</td><td>"digits and decimals only (e.g. 5 or 5.2), up to 5 digits after the decimal point"</td></tr>
+            <tr><td>Case matters</td><td>"af_purchase and af_PURCHASE are two different events in the raw data"</td></tr>
+          </tbody>
+        </table>
+        <p>Parameters have types as well as names. The Android constants list gives <code>af_revenue</code> and <code>af_price</code> as float, <code>af_quantity</code> as int, and <code>af_currency</code>, <code>af_order_id</code> and <code>af_content_id</code> as String. And the place a data team meets all of this is one column: "You can see the event parameters in the Event Value column in raw data reports (premium feature)."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Predefined names for a shop<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer publishes a recommended list for shopping apps: "The typical events that we suggest recording are search, purchase, adding to cart, and adding to wishlist." The reason to prefer its names over your own is stated in the overview: "Predefined naming allows for smooth mapping of events to partners." Here is that list beside Kettle's plan.</p>
+        <table class="clean">
+          <thead><tr><th>Recommended event</th><th>When to send it, in AppsFlyer's words</th><th>Kettle's plan</th></tr></thead>
+          <tbody>
+            <tr><td><code>af_complete_registration</code></td><td>"When the user completes the signup process"</td><td>In the plan</td></tr>
+            <tr><td><code>af_login</code></td><td>"Can be sent without any additional parameters"</td><td>Not in the plan</td></tr>
+            <tr><td><code>af_search</code></td><td>"When the user lands on the search results page"</td><td>Not in the plan</td></tr>
+            <tr><td><code>af_content_view</code></td><td>"When the user views a specific product details page"</td><td>Not in the plan</td></tr>
+            <tr><td><code>af_add_to_wishlist</code></td><td>"When the user adds items to their wishlist"</td><td>Not in the plan</td></tr>
+            <tr><td><code>af_add_to_cart</code></td><td>"When the user adds a product to the cart"</td><td>In the plan</td></tr>
+            <tr><td><code>af_initiated_checkout</code></td><td>"When the user initiates the checkout but didn't yet complete the checkout"</td><td>In the plan</td></tr>
+            <tr><td><code>af_purchase</code></td><td>"When the user lands on the thank you page after a successful purchase"</td><td>In the plan, carries revenue</td></tr>
+            <tr><td><code>first_purchase</code> (custom, no prefix)</td><td>"When the user completes their first purchase"</td><td>Not in the plan</td></tr>
+          </tbody>
+        </table>
+        <p>Kettle adds two predefined names from the event structure article, <code>af_start_trial</code> ("Used to record the start of a free trial of a product.") and <code>af_subscribe</code> ("Used to record paid subscription purchases."), and two custom ones, <code>reorder_tapped</code> and <code>brew_timer_started</code>. That makes eight, a little over the overview's opening advice: "It is recommended to start with 3-5 events that you can use as KPIs".</p>
+        <p>A basket with several products is sent as arrays inside one event. The overview gives this exact string as its example.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (In-app events - Overview)</span>"{\"af_content_id\": [\"123\",\"988\",\"399\"], \"af_quantity\": [\"2\",\"1\",\"1\"], \"af_price\": [\"25\",\"50\",\"10\"], \"af_revenue\": \"110\", \"af_currency\": \"USD\"}"</div>
+        <p>Three items, three quantities, three prices, and one <code>af_revenue</code> for the whole order. For long baskets the article adds a limit: "Keep af_content under 1,000 characters for events that include many items."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The revenue that was a sentence.</strong> A constructed composite: a developer formats the order total for the receipt screen, currency symbol and thousands separator included, and passes the same formatted text to <code>af_revenue</code>. The events arrive, the counts look right, and revenue for that build is wrong or missing. The rule was documented all along: "The revenue value should not contain comma separators, currency signs, or text." The fix is to send the number the checkout computed, not the text the screen displays.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers revenue, currency and what the raw row shows</span>
+      <h2>Which number is money, and which money</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Two parameters decide every revenue figure downstream. <code>af_revenue</code> says how much. <code>af_currency</code> says of what. The first has a lookalike that does not count, and the second has a default that almost nobody intends. Kettle's constructed rows carry both problems: 23 <code>af_purchase</code> rows with no <code>af_revenue</code>, and 51 revenue rows tagged USD, 14 from Japan and 37 from the UK.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three constructed Kettle and Co purchase payloads and the raw rows they become. A UK basket sent with af_revenue 24 and af_currency GBP arrives as event_revenue 24.00, currency GBP. A Japan basket sent with af_revenue 1800 and af_currency JPY arrives as 1800.00, currency JPY. A Japan basket from the old Android build, sent with af_revenue 1800 and no af_currency, arrives as 1800.00 with currency USD: a yen amount called dollars.">
+        <defs>
+          <filter id="b3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b3bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b3bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b3bH" x="40" y="26">THREE PAYLOADS, THREE RAW ROWS: NO CURRENCY SENT ARRIVES AS USD (CONSTRUCTED)</text>
+        <text class="b3bA" x="40" y="46">event_value, AS THE APP SENT IT</text>
+        <text class="b3bA" x="490" y="46">THE RAW ROW IT BECOMES</text>
+
+        <g filter="url(#b3bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="390" height="66" rx="10" fill="#FFFFFF"/>
+          <path d="M434 89 L484 89" marker-end="url(#b3bAr)"/>
+          <rect x="490" y="56" width="350" height="66" rx="10" fill="#FFFFFF"/>
+          <rect x="40" y="138" width="390" height="66" rx="10" fill="#FFFFFF"/>
+          <path d="M434 171 L484 171" marker-end="url(#b3bAr)"/>
+          <rect x="490" y="138" width="350" height="66" rx="10" fill="#DCE9FF"/>
+          <rect x="40" y="220" width="390" height="66" rx="10" fill="#FFFFFF"/>
+          <path d="M434 253 L484 253" marker-end="url(#b3bAr)"/>
+          <rect x="490" y="220" width="350" height="66" rx="10" fill="#FF6E6E"/>
+        </g>
+
+        <text class="b3bA" x="56" y="76">UK BASKET, CURRENCY SENT</text>
+        <text class="b3bM" x="56" y="94">{"af_revenue":24,"af_currency":"GBP", ...}</text>
+        <text class="b3bS" x="56" y="110">the event names its own money</text>
+        <text class="b3bA" x="506" y="76">POUNDS, LABELLED POUNDS</text>
+        <text class="b3bM" x="506" y="94">event_revenue: 24.00</text>
+        <text class="b3bM" x="506" y="110">event_revenue_currency: GBP</text>
+
+        <text class="b3bA" x="56" y="158">JAPAN BASKET, CURRENCY SENT</text>
+        <text class="b3bM" x="56" y="176">{"af_revenue":1800,"af_currency":"JPY", ...}</text>
+        <text class="b3bS" x="56" y="192">1,800 yen, and the event says so</text>
+        <text class="b3bA" x="506" y="158">YEN, LABELLED YEN</text>
+        <text class="b3bM" x="506" y="176">event_revenue: 1800.00</text>
+        <text class="b3bM" x="506" y="192">event_revenue_currency: JPY</text>
+
+        <text class="b3bA" x="56" y="240">JAPAN BASKET, OLD ANDROID BUILD</text>
+        <text class="b3bM" x="56" y="258">{"af_revenue":1800,"af_order_id": ...}</text>
+        <text class="b3bS" x="56" y="274">no af_currency anywhere in the map</text>
+        <text class="b3bH" x="506" y="240">A YEN AMOUNT, CALLED DOLLARS</text>
+        <text class="b3bM" x="506" y="258">event_revenue: 1800.00</text>
+        <text class="b3bM" x="506" y="274">event_revenue_currency: USD</text>
+        <text class="b3bN" x="40" y="312">Constructed rows. Once the third row has arrived, nothing in it says the 1800.00 was ever yen.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the amount travels untouched; the missing label is filled in with USD</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>af_revenue, af_currency, and the default<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Only one parameter is revenue.</strong> The overview is blunt: "af_revenue is the default parameter for reporting revenue." and "In-app events are the only source of revenue data in AppsFlyer." The lookalike is <code>af_price</code>: "You can use af_price as a monetary parameter that is not counted as revenue". A purchase event that carries a price and no revenue is a purchase with no money on it, which is one way to end up with Kettle's 23 rows.</p>
+        <p><strong>The currency, and what happens without it.</strong> The developer page shows the line and the format.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (In-app events, Android)</span>eventValues.put(AFInAppEventParameterName.CURRENCY, "USD");</div>
+        <p>"The currency code should be a 3 character ISO 4217 code". Then the sentence that explains Kettle's 51 rows: "If af_currency is missing from the event's parameters, AppsFlyer sends it with the default value" USD. The developer page says the same in five words: "The default currency is USD". Not the app's currency, and not the user's country.</p>
+        <p><strong>What AppsFlyer does with the currency you name.</strong> It converts in two hops: "AppsFlyer normalizes all currencies to USD", and then to the currency of the app settings, because "the revenue in the dashboard always appears in the currency that you set in the app settings". The rates are live: "AppsFlyer uses Open Exchange Rates for currency conversion. The exchange rate is updated on an hourly basis." For the data team the useful part is that "the raw data report shows revenue in both app settings currency and in-app event currency". Kettle's rows carry both, and the build-along reads them side by side.</p>
+        <p><strong>Refunds.</strong> Negative revenue is documented, not a hack: "all you have to do is append the minus sign (-) to the revenue value that you pass to af_revenue". The parameter "also counts negative revenue, from cancellations or refunds."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Net and gross<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>What you put in <code>af_revenue</code> is what AppsFlyer reports. The overview says of the figure: "It does not include any calculations for VAT or app store commissions". If the app sends the shelf price, the dashboard shows gross.</p>
+        <p>There is a second, optional parameter for net. Two documented facts about it. It sits beside the first, never instead of it: "af_net_revenue does not replace af_revenue." And it has no constant in the SDK: "There is no predefined SDK constant for this parameter, so pass the string key directly."</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (In-app events, Android)</span>eventValues.put("af_net_revenue", 140); // net (custom key)</div>
+        <p>The articles also describe ROI360 Store Revenue, a premium feature, which fills net revenue from the stores: "Net revenue equals gross revenue minus app store fees and taxes." Apps on that route get a warning on the developer page that they "should avoid using the AFInAppEventParameterName.REVENUE(af_revenue) parameter in their in-app events. Doing so can result in duplicate revenue being reported." Kettle's plan sends gross in <code>af_revenue</code> and nothing else, so every Kettle revenue figure on these pages is gross.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>One build, one market, one missing parameter.</strong> A constructed composite: an app opens a second storefront in a new currency. The current build sends the currency with every purchase. An older build, written when there was only one market, never did, and users who have not updated are still on it. Revenue from the new market looks spectacular for a few weeks, then drifts down for no reason anyone can name. The reason is that people are updating. Splitting revenue rows by app version and event currency shows it in one query.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers server-to-server events and deduplication</span>
+      <h2>The second door, and the filter it does not have</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Not everything a customer does happens with the app open. AppsFlyer's server-to-server article names the purpose: "Send events from your servers to AppsFlyer to measure mobile events that occur outside the app." Its own example is Kettle's case exactly, "a user renews their subscription using your web interface". The two doors lead to the same reports. They do not have the same protection against sending something twice.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two paths into AppsFlyer. An event sent twice from the app through the SDK, less than 10 seconds apart, passes an identical-event filter that removes the repeat, so one row is kept. An order sent twice from Kettle and Co's backend server-to-server passes no filter, because S2S events are not deduplicated, so two rows are kept: one order, two revenue rows. In the constructed rows, 977 order rows hold 913 distinct orders and 64 rows repeat an order already sent.">
+        <defs>
+          <filter id="b3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b3cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b3cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3cM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b3cH" x="40" y="26">SDK EVENTS PASS A 10-SECOND FILTER. SERVER-TO-SERVER EVENTS PASS NONE.</text>
+
+        <g filter="url(#b3cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="220" height="70" rx="12" transform="rotate(-0.3 150 91)" fill="#FFFFFF"/>
+          <path d="M264 91 L324 91" marker-end="url(#b3cAr)"/>
+          <rect x="330" y="56" width="220" height="70" rx="12" transform="rotate(0.3 440 91)" fill="#DCE9FF"/>
+          <path d="M554 91 L614 91" marker-end="url(#b3cAr)"/>
+          <rect x="40" y="176" width="220" height="70" rx="12" transform="rotate(0.3 150 211)" fill="#FFFFFF"/>
+          <path d="M264 211 L324 211" marker-end="url(#b3cAr)"/>
+          <rect x="330" y="176" width="220" height="70" rx="12" transform="rotate(-0.3 440 211)" fill="#FF6E6E"/>
+          <path d="M554 211 L614 211" marker-end="url(#b3cAr)"/>
+          <rect x="620" y="56" width="220" height="190" rx="12" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b3cA" x="56" y="78">THE APP, THROUGH THE SDK</text>
+        <text class="b3cS" x="56" y="96">the same event, sent twice</text>
+        <text class="b3cS" x="56" y="112">less than 10 seconds apart</text>
+        <text class="b3cH" x="346" y="78">IDENTICAL-EVENT FILTER</text>
+        <text class="b3cS" x="346" y="96">same name, value, app ID and</text>
+        <text class="b3cS" x="346" y="112">AppsFlyer ID: repeat removed</text>
+        <text class="b3cA" x="56" y="198">KETTLE'S BACKEND, S2S</text>
+        <text class="b3cS" x="56" y="216">the same order, sent twice</text>
+        <text class="b3cS" x="56" y="232">a retry after a timeout</text>
+        <text class="b3cH" x="346" y="198">NO FILTER ON THIS PATH</text>
+        <text class="b3cL" x="346" y="216">S2S events are not</text>
+        <text class="b3cL" x="346" y="232">deduplicated</text>
+        <text class="b3cA" x="636" y="78">APPSFLYER RAW DATA</text>
+        <text class="b3cL" x="636" y="98">from the SDK: 1 row</text>
+        <text class="b3cS" x="636" y="114">the identical repeat is gone</text>
+        <text class="b3cL" x="636" y="206">from the backend: 2 rows</text>
+        <text class="b3cS" x="636" y="222">one order, two revenue rows</text>
+        <text class="b3cN" x="40" y="276">Constructed Kettle &amp; Co rows: 977 order rows hold 913 distinct orders. 64 rows repeat an order already sent.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the only documented duplicate filter sits on the SDK path; a server that retries is on its own</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The S2S call<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The reference page describes one request per event: "Use this API to send mobile events that occur outside the app from your servers to AppsFlyer." These are the endpoint and the body fields a data person should recognise, with their types as the page lists them.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (S2S events API v3)</span>POST https://api3.appsflyer.com/inappevent/{app_id}
+authentication header: &lt;S2S_key&gt;
+
+appsflyer_id       string, required
+eventName          string, required
+eventValue         json, required: a JSON object (recommended) or a stringified JSON string
+eventTime          date-time, optional, UTC: yyyy-mm-dd hh:mm:ss.sss
+eventCurrency      string, a 3-letter currency code
+customer_user_id   string, optional
+os                 the device operating system version
+ip                 string, optional: used to populate geo fields
+advertising_id     Android: the device GAID, where available
+bundleIdentifier   best practice: always populate</div>
+        <p>A caution about the second line. The saved reference page speaks of "the key provided in the authentication header" and names its value as <code>&lt;S2S_key&gt;</code>, and the upgrade bulletin calls it the Authorization Header. Neither text prints the literal header line, so it is not printed here. Ask your backend engineer to read it from the live reference.</p>
+        <p>Five rules from the two pages that explain most S2S surprises in the data:</p>
+        <ul>
+          <li><strong>The ID is not optional.</strong> "The AppsFlyer ID is mandatory and is used to attribute events." The backend has to have stored it, which is why "AppsFlyer raw data reports contain the CUID and AppsFlyer ID."</li>
+          <li><strong>The app ID in the path is exact.</strong> For iOS it keeps the <code>id</code> prefix, so Kettle's is <code>id1620000042</code>. Get it wrong and "the request returns a 200 OK status but doesn't record the event".</li>
+          <li><strong>A 200 is not a receipt.</strong> "you can get an OK response even though the event may not completely record in AppsFlyer".</li>
+          <li><strong>Time is yours to send.</strong> "If no eventTime is sent, the time is set to the HTTP message arrival time." Late events lose their own time too: "they must be reported either on the day of the event, or the following day until 02:00 UTC".</li>
+          <li><strong>One event per request.</strong> "S2S events don't support multi-events in one S2S request."</li>
+        </ul>
+        <p>The bulletin's dated change, in one sentence: effective December 12, 2023, the endpoint moved from <code>https://api2.appsflyer.com/inappevent</code> to <code>https://api3.appsflyer.com/inappevent</code>, with the instruction "Update the Authorization Header: Replace the Dev key with the new S2S key." No shutdown date for the old endpoint is given, only that it "will be deprecated in the future".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What is and is not deduplicated<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>What is.</strong> One mechanism is documented, and it is narrow. AppsFlyer drops "an identical in-app event that came from the same appsflyer_id less than 10 seconds beforehand". Identical means the same event name, the same event value, the same app ID and the same AppsFlyer ID. It exists to catch a double tap or a call fired twice by the same screen.</p>
+        <p><strong>What is not.</strong> The same article, one line later: "S2S in-app events don't get deduplicated." And nothing in the articles read for these pages describes any deduplication of purchases by <code>af_order_id</code>. The event structure article defines that parameter only as the ID of the transaction. So treat it as what it is, a value you sent that AppsFlyer stores. One order sent twice server-to-server is two revenue rows, and the order ID is how you, not AppsFlyer, find the second one.</p>
+        <p><strong>The customer user ID on events.</strong> The S2S body has its own field for it, <code>customer_user_id</code>, described as "Customer user ID, a unique user identifier set by the app owner." For SDK events the timing rule from builder session 1 applies again: "You can only associate the CUID with in-app events occurring after you set it." An event the app fires before the user has registered will arrive without it. That is by design, and the build-along shows which of Kettle's events it touches.</p>
+        <p>One more S2S habit worth knowing: events sent too soon after the install can lose their attribution. If they arrive before attribution has finished, "which generally takes 20-30 seconds or more, they may be marked as unattributed organic events". The documented cure is "introducing a short delay before reporting S2S in-app events that occur immediately after the install".</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The retry policy that doubled renewals.</strong> A constructed composite: a backend sends each subscription renewal server-to-server and, sensibly, retries when the request times out. Sometimes the first request had in fact arrived. Nothing fails and nothing is logged as an error, because both requests succeed. Renewal revenue in the measurement platform runs ahead of the billing system, by more on days when the network is slow. The cure was on the backend: record which order IDs have been sent and never send one twice. The check was on the data side: count order rows against distinct order IDs, every day.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The event-plan audit</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">You have Kettle &amp; Co's constructed in-app events and installs as CSV files, pulled the way the data team got them. The queries below were run locally in DuckDB 1.5.3 with Python 3.11, and the outputs are pasted exactly as printed. The column names follow AppsFlyer's raw data field dictionary, with one of ours: <code>event_revenue_gbp</code> is the revenue in the app's currency. On a real export, raw data is a premium feature and only the table names change.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The seven checks of the event-plan audit on Kettle and Co's constructed rows. Event names against the plan: fail, add_to_cart has 41 rows and is not in the plan. af_revenue on every af_purchase: fail, 23 of 774 rows have none. af_currency wherever there is revenue: fail, 51 rows without it, all tagged USD, 37 from GB and 14 from JP. af_order_id on every order event: pass, 0 rows without it. One order, one row: fail, 977 rows hold 913 orders, 64 repeats. customer_user_id on events: known, brew_timer_started has 532 of 1,443 rows without it. customer_user_id on install rows: known, 0 of 1,688, because users register after first launch.">
+        <defs>
+          <filter id="b3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b3dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b3dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b3dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b3dM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b3dH" x="40" y="26">THE EVENT-PLAN AUDIT: SEVEN CHECKS ON KETTLE &amp; CO'S ROWS (CONSTRUCTED)</text>
+
+        <g filter="url(#b3dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="48" width="78" height="34" rx="7" fill="#FF6E6E"/>
+          <rect x="126" y="48" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="90" width="78" height="34" rx="7" fill="#FF6E6E"/>
+          <rect x="126" y="90" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="132" width="78" height="34" rx="7" fill="#FF6E6E"/>
+          <rect x="126" y="132" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="174" width="78" height="34" rx="7" fill="#DCE9FF"/>
+          <rect x="126" y="174" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="216" width="78" height="34" rx="7" fill="#FF6E6E"/>
+          <rect x="126" y="216" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="258" width="78" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="126" y="258" width="714" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="300" width="78" height="34" rx="7" fill="#FFFFFF"/>
+          <rect x="126" y="300" width="714" height="34" rx="7" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b3dH" x="79" y="70" text-anchor="middle">FAIL</text>
+        <text class="b3dL" x="142" y="70">1. Event names against the plan</text>
+        <text class="b3dS" x="826" y="70" text-anchor="end">add_to_cart: 41 rows, not in the plan</text>
+        <text class="b3dH" x="79" y="112" text-anchor="middle">FAIL</text>
+        <text class="b3dL" x="142" y="112">2. af_revenue on every af_purchase</text>
+        <text class="b3dS" x="826" y="112" text-anchor="end">23 of 774 rows have none</text>
+        <text class="b3dH" x="79" y="154" text-anchor="middle">FAIL</text>
+        <text class="b3dL" x="142" y="154">3. af_currency wherever there is revenue</text>
+        <text class="b3dS" x="826" y="154" text-anchor="end">51 rows without it, all tagged USD: GB 37, JP 14</text>
+        <text class="b3dH" x="79" y="196" text-anchor="middle">PASS</text>
+        <text class="b3dL" x="142" y="196">4. af_order_id on every order event</text>
+        <text class="b3dS" x="826" y="196" text-anchor="end">0 rows without it</text>
+        <text class="b3dH" x="79" y="238" text-anchor="middle">FAIL</text>
+        <text class="b3dL" x="142" y="238">5. One order, one row</text>
+        <text class="b3dS" x="826" y="238" text-anchor="end">977 rows, 913 orders: 64 repeats</text>
+        <text class="b3dH" x="79" y="280" text-anchor="middle">KNOWN</text>
+        <text class="b3dL" x="142" y="280">6. customer_user_id on events</text>
+        <text class="b3dS" x="826" y="280" text-anchor="end">brew_timer_started: 532 of 1,443 rows without it</text>
+        <text class="b3dH" x="79" y="322" text-anchor="middle">KNOWN</text>
+        <text class="b3dL" x="142" y="322">7. customer_user_id on install rows</text>
+        <text class="b3dS" x="826" y="322" text-anchor="end">0 of 1,688: users register after first launch</text>
+        <text class="b3dN" x="40" y="360">Constructed Kettle &amp; Co rows, counted by the queries in the steps below. KNOWN means documented behaviour.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four checks fail, one passes, and two show documented behaviour you plan around</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Check every event name against the plan.</strong> Load the eight planned names into a table and left join the events to it. Anything that does not match is a name somebody typed by hand.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>CREATE TEMP TABLE plan AS SELECT unnest(['af_complete_registration',
+  'af_start_trial', 'af_add_to_cart', 'af_initiated_checkout', 'af_purchase',
+  'af_subscribe', 'reorder_tapped', 'brew_timer_started']) AS event_name;
+
+SELECT e.event_name, count(*) AS row_count,
+       CASE WHEN p.event_name IS NULL THEN 'NOT IN PLAN' ELSE 'in plan' END AS plan_status,
+       max(length(e.event_name)) AS name_length
+FROM   in_app_events e LEFT JOIN plan p USING (event_name)
+GROUP  BY 1, 3 ORDER BY 2 DESC;
+
+event_name                row_count  plan_status  name_length
+af_add_to_cart            1570       in plan      14
+brew_timer_started        1443       in plan      18
+af_complete_registration  1025       in plan      24
+af_initiated_checkout     1005       in plan      21
+af_purchase               774        in plan      11
+reorder_tapped            520        in plan      14
+af_start_trial            208        in plan      14
+af_subscribe              203        in plan      12
+add_to_cart               41         NOT IN PLAN  11</div>
+        <p>All eight planned names are present, and there is a ninth. <code>add_to_cart</code>, 41 rows, is <code>af_add_to_cart</code> written as a raw string without its prefix: the naming mistake the constants exist to prevent. Every name is far below the documented limit of 100 characters.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check the three parameters the contract demands on revenue events.</strong> The parameters live inside the <code>event_value</code> JSON, so extract them.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_name, count(*) AS row_count,
+       count(*) FILTER (WHERE json_extract_string(event_value, '$.af_revenue') IS NULL) AS no_af_revenue,
+       count(*) FILTER (WHERE json_extract_string(event_value, '$.af_revenue') IS NOT NULL
+                          AND json_extract_string(event_value, '$.af_currency') IS NULL) AS revenue_without_af_currency,
+       count(*) FILTER (WHERE json_extract_string(event_value, '$.af_order_id') IS NULL) AS no_af_order_id
+FROM   in_app_events
+WHERE  event_name IN ('af_purchase', 'af_subscribe') GROUP BY 1 ORDER BY 1;
+
+event_name    row_count  no_af_revenue  revenue_without_af_currency  no_af_order_id
+af_purchase   774        23             51                           0
+af_subscribe  203        0              0                            0</div>
+        <p>Subscriptions are clean. Purchases are not: 23 rows carry no <code>af_revenue</code>, and 51 carry revenue with no <code>af_currency</code>. Every order event has its <code>af_order_id</code>, which step 5 depends on.</p>
+      </div>
+      <div class="step">
+        <p><strong>See what the missing currency turned into.</strong> Group the revenue rows by the currency column of the raw row, not by the JSON.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_revenue_currency, count(*) AS row_count,
+       sum(CAST(event_revenue AS DECIMAL(18,2))) AS sum_event_revenue,
+       sum(CAST(event_revenue_gbp AS DECIMAL(18,2))) AS sum_event_revenue_gbp
+FROM   in_app_events WHERE event_revenue &lt;&gt; '' GROUP BY 1 ORDER BY 1;
+
+event_revenue_currency  row_count  sum_event_revenue  sum_event_revenue_gbp
+GBP                     707        13607.50           13607.50
+JPY                     196        669200.00          3521.70
+USD                     51         55294.50           44235.60</div>
+        <p>The 51 rows are exactly the USD rows: the documented default at work. Now read the last column. In pounds, the 51 USD rows are worth more than the 707 GBP rows and the 196 JPY rows put together. Kettle sells in pounds and yen only.</p>
+      </div>
+      <div class="step">
+        <p><strong>Split the USD rows by country.</strong> The amounts say what the currency label no longer does.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT country_code, count(*) AS usd_rows,
+       min(CAST(event_revenue AS DECIMAL(18,2))) AS smallest,
+       max(CAST(event_revenue AS DECIMAL(18,2))) AS largest
+FROM   in_app_events WHERE event_revenue_currency = 'USD' GROUP BY 1 ORDER BY 1;
+
+country_code  usd_rows  smallest  largest
+GB            37        8.50      40.00
+JP            14        1800.00   7200.00</div>
+        <p>The 37 GB rows run from 8.50 to 40.00, which is Kettle's basket range in pounds. The 14 JP rows run from 1800.00 to 7200.00, which is its basket range in yen. Fourteen yen baskets are being read as dollars, and those 14 rows are most of the inflated total in step 3.</p>
+      </div>
+      <div class="step">
+        <p><strong>Ask whether one order is one row.</strong> Count order rows against distinct order IDs, and count how many rows came through the server door.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>WITH o AS (
+  SELECT json_extract_string(event_value, '$.af_order_id') AS order_id, event_source
+  FROM   in_app_events WHERE event_name IN ('af_purchase','af_subscribe'))
+SELECT count(*) AS order_rows, count(DISTINCT order_id) AS distinct_orders,
+       count(*) - count(DISTINCT order_id) AS duplicate_rows,
+       count(*) FILTER (WHERE event_source = 'S2S') AS s2s_rows
+FROM   o;
+
+order_rows  distinct_orders  duplicate_rows  s2s_rows
+977         913              64              129</div>
+        <p>977 order rows, 913 orders, 64 repeats. 129 of the rows arrived server-to-server, the path with no duplicate filter, and Kettle's backend is known to re-send. AppsFlyer kept every one, as documented.</p>
+      </div>
+      <div class="step">
+        <p><strong>Measure customer user ID coverage, on events and on installs.</strong> This tells you which rows can be joined to your own orders table.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_name, count(*) AS row_count,
+       count(*) FILTER (WHERE customer_user_id = '') AS without_cuid
+FROM   in_app_events GROUP BY 1 ORDER BY 2 DESC;
+
+event_name                row_count  without_cuid
+af_add_to_cart            1570       0
+brew_timer_started        1443       532
+af_complete_registration  1025       0
+af_initiated_checkout     1005       0
+af_purchase               774        0
+reorder_tapped            520        0
+af_start_trial            208        0
+af_subscribe              203        0
+add_to_cart               41         0
+
+SELECT count(*) AS install_rows,
+       count(*) FILTER (WHERE customer_user_id &lt;&gt; '') AS with_cuid
+FROM   installs WHERE event_name = 'install';
+
+install_rows  with_cuid
+1688          0</div>
+        <p>One event stands out: <code>brew_timer_started</code>, 532 of 1,443 rows without the ID. The brew timer works before anyone has registered, and events sent before the ID is set do not carry it. Every other event has it on every row. The install rows have it on none of the 1,688, as builder session 1 found. Neither is a defect. Both decide which joins are possible.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the three fixes.</strong> This is the artifact: one line per owner, each tied to a query that will show when it is done.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's fix list</span>1. Mobile developer: replace the raw string add_to_cart with the constant for af_add_to_cart.
+   Done when step 1 shows no row marked NOT IN PLAN.
+2. Mobile developer: send af_revenue and af_currency on every af_purchase, in every build,
+   and move users off the old Android build. Done when step 2 shows 0 and 0, and step 3
+   shows no new USD rows.
+3. Backend: record each af_order_id sent server-to-server and never send one twice.
+   Done when step 5 shows 0 duplicate rows for new dates.
+Data team, meanwhile: keep one row per af_order_id, and convert the 51 USD rows from the
+storefront currency. Never trust the label on those rows.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The query behind the first 'app revenue' tile</span>SELECT sum(event_revenue) AS app_revenue FROM in_app_events;
+-- adds pounds, yen and mislabelled dollars as if they were one currency,
+-- and counts 64 repeated order rows as new money</div>
+
+    <div class="callout tip">
+      <p><strong>Run the audit on every new app build, not once.</strong> Names, currency and order uniqueness can each be broken by a release that changes nothing else, and none of the three raises an error anywhere. Three queries on the first day of a new build's data are enough. The bench in session 8 shows what these rows do to ROAS when nobody looks: <a href="b8-the-validation-and-metrics-bench.html#bench">the validation and metrics bench</a>. For turning checks like these into scheduled monitors, see <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">learn-data-observability-with-phoebe</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run step 1 on your own events table.</strong> Write your event plan as a list, join to it, and note every name that is not in the plan, with its row count and the app version that sends it.</li>
+      <li><strong>Group your revenue rows by currency.</strong> List every value of <code>event_revenue_currency</code>. For any currency your business does not charge in, split by country and look at the smallest and largest amounts.</li>
+      <li><strong>Count order rows against distinct order IDs.</strong> Do it once for SDK rows and once for server-to-server rows. If the two counts differ, find out what your backend does when a request times out.</li>
+      <li><strong>Write your own three-line fix list.</strong> One owner per line, and for each line the query result that will prove it is done.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Which column of a raw in-app event row holds the JSON map of parameters the app sent?</p>
+      <button class="qopt" type="button">A · <code>event_name</code></button>
+      <button class="qopt" type="button">B · <code>event_revenue</code></button>
+      <button class="qopt" type="button">C · <code>event_value</code></button>
+      <button class="qopt" type="button">D · <code>event_revenue_currency</code></button>
+      <p class="qwhy">The whole map of parameters lands in event_value as JSON text. af_revenue and af_currency are also lifted into columns of their own; af_order_id and the rest are not, so you extract them from event_value in SQL.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · In Kettle's constructed rows, a row from Japan shows <code>event_revenue</code> 1800.00 and <code>event_revenue_currency</code> USD. What happened?</p>
+      <button class="qopt" type="button">A · The app sent no <code>af_currency</code>, so the default USD was applied to a yen amount</button>
+      <button class="qopt" type="button">B · AppsFlyer converted 1,800 yen into dollars</button>
+      <button class="qopt" type="button">C · The customer paid in dollars through the Japan storefront</button>
+      <button class="qopt" type="button">D · The raw data report always shows revenue in USD</button>
+      <p class="qwhy">A missing af_currency gets the default value USD. Nothing is converted: the amount stays 1800.00 and only the label is filled in. Kettle has 51 such rows, 14 from Japan and 37 from the UK.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · Kettle's backend sends the same <code>af_order_id</code> twice, server-to-server, a minute apart. How many revenue rows does the data team receive?</p>
+      <button class="qopt" type="button">A · One: AppsFlyer keeps one row per order ID</button>
+      <button class="qopt" type="button">B · Two: server-to-server events are not deduplicated</button>
+      <button class="qopt" type="button">C · One: identical events inside the filter window are dropped</button>
+      <button class="qopt" type="button">D · None: the second request makes both fail</button>
+      <p class="qwhy">The only documented filter is for an identical SDK event from the same AppsFlyer ID less than 10 seconds earlier, and "S2S in-app events don't get deduplicated." No deduplication by order ID is described in the articles read. Kettle's rows hold 64 such repeats.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>af_revenue</code>, <code>af_price</code>, the USD default, currency conversion, the 10-second filter, multi-item events</span><span class="note">In-app events - Overview, support.appsflyer.com article 115005544169, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Predefined event names and parameter definitions</span><span class="note">In-app events - Event structure, support.appsflyer.com article 4410481112081, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The recommended events for a shop and when to send each</span><span class="note">Recommended eCommerce app events, support.appsflyer.com article 360019347957, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>logEvent</code>, the constants, name and parameter limits, <code>af_net_revenue</code></span><span class="note">In-app events (Android), dev.appsflyer.com/hc/docs/in-app-events-android, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">S2S purpose, the mandatory AppsFlyer ID, event time rules, one event per request</span><span class="note">Server-to-server events API for mobile (S2S-mobile), support.appsflyer.com article 207034486, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The api3 endpoint and its body fields</span><span class="note">S2S events API v3 reference, dev.appsflyer.com/hc/reference/s2s-events-api3-post, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The move from api2 to api3 and from the dev key to the S2S key</span><span class="note">Bulletin: Upgrading the AppsFlyer S2S API, support.appsflyer.com article 20509378973457, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Customer user ID on events</span><span class="note">Customer User ID field (CUID), support.appsflyer.com article 207032016, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">iOS event call syntax, and the literal S2S header line</span><span class="note">Not covered: the iOS in-app events page was not read, and the saved S2S reference does not print the header line. Read both live before you build</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its rows, the audit and the three real-world stories</span><span class="note">Constructed: seeded rows queried locally in DuckDB 1.5.3, and composites of common incidents</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The call</b><span>A name and a map. The name lands in <code>event_name</code>, the map in <code>event_value</code> as JSON.</span></div>
+      <div class="cheat-item"><b>Revenue</b><span>Only <code>af_revenue</code> counts. <code>af_price</code> is money that is not revenue. A bare number, no symbols.</span></div>
+      <div class="cheat-item"><b>Currency</b><span>No <code>af_currency</code> means USD. The amount is not converted, only labelled.</span></div>
+      <div class="cheat-item"><b>Server-to-server</b><span>POST to api3 with the AppsFlyer ID, one event per request. A 200 is not a receipt.</span></div>
+      <div class="cheat-item"><b>Deduplication</b><span>Identical SDK events inside 10 seconds only. S2S never. Nothing by order ID.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>41 off-plan rows, 23 purchases with no revenue, 51 tagged USD, 64 repeated order rows.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Tonight every row had a device behind it and identifiers to join on. Session 4 is about the rows where that is no longer true: what Apple's SKAdNetwork and a user's consent choices leave in the data, which identifiers go missing, and how to read what arrives instead.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 3 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b2-attribution-links-onelink-and-deep-linking.html">← Previous: Attribution links, OneLink and deep linking</a> &nbsp;·&nbsp; <a href="b4-skan-and-consent-in-the-data.html">Next: SKAN and consent in the data →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

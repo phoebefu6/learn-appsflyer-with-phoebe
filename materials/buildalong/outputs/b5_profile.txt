@@ -1,0 +1,52 @@
+# b5 - load and profile the installs and in-app events reports
+# constructed Kettle & Co rows (materials/data); python 3.11.11, duckdb 1.5.3
+
+-- 1. Size and time span of each file
+report         row_count  first_time           last_time          
+installs       1750       2026-08-01 08:26:15  2026-09-30 23:07:03
+in_app_events  6789       2026-08-01 10:04:35  2026-09-30 23:55:36
+
+-- 2. Keys and empties in installs
+row_count  distinct_appsflyer_id  distinct_id_and_time  empty_media_source  empty_cuid
+1750       1692                   1692                  317                 1688      
+
+-- 3. media_source values (the empty string is organic)
+media_source       row_count
+Facebook Ads       586      
+(empty = organic)  317      
+steepmedia_int     286      
+brewreach_int      191      
+Apple Search Ads   154      
+Email              119      
+teabox_qr          97       
+
+-- 4. Platform by country
+platform  country_code  row_count
+android   GB            537      
+android   JP            307      
+ios       GB            730      
+ios       JP            176      
+
+-- 5. Where events came from
+event_source  row_count
+S2S           129      
+SDK           6660     
+
+-- 6. Currencies on revenue rows
+currency  revenue_rows
+GBP       707         
+JPY       196         
+USD       51          
+
+-- 7. A sanity check that should print zero
+event_rows  event_before_install
+6789        1266                
+
+-- 8. The same field, two spellings (raw data field dictionary)
+appsflyer_id             AppsFlyer ID
+install_time             Install time
+event_time               Event time
+media_source             Media source
+event_revenue            Event revenue
+event_revenue_currency   Event revenue currency
+customer_user_id         Customer user ID

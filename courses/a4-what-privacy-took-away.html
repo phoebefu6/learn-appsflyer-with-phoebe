@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 4 of 6. What privacy took away from an iOS number: the App Tracking Transparency prompt and the IDFA of zeros, SKAdNetwork postbacks that arrive late with a conversion value and no user identifier, Aggregated Advanced Privacy, and a one-page iOS reading guide.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What privacy took away - learn appsflyer with phoebe">
+<meta property="og:description" content="Leader session 4 of 6. Three privacy mechanisms changed what an iOS number can say: ATT, SKAN and aggregated privacy. None of them is a bug, and none of them adds up with the others for free.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/a4-what-privacy-took-away.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What privacy took away - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Leader session 4 of 6. ATT, SKAN and aggregated privacy: why iOS numbers are thinner and later, and how to read them.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 4 · What privacy took away - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Leader session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Leader track · Session 4 of 6</div>
+    <h1>What <span class="accent">privacy</span> took away</h1>
+    <p class="sub">Your iOS numbers are thinner than your Android numbers, and they arrive later. That is not a tracking fault. Since iOS 14, three separate privacy mechanisms decide what an iOS number is allowed to say: a consent prompt that can blank the device identifier, an Apple framework that attributes installs itself and reports them days later without naming the user, and an AppsFlyer setting that keeps user-level rows back for people who did not consent. Tonight we take them one at a time, then write the one-page guide that tells your team how to read an iOS number without adding things that must not be added.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Marketing, product and data leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:5">3-20 · ATT, SKAN, aggregated privacy</span>
+      <span class="a3" style="flex:6">20-40 · Build-along: the iOS reading guide</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The brand manager at Kettle &amp; Co, a constructed direct-to-consumer tea brand, has been reading the Tea Club app's dashboards for a few weeks and has noticed something. The iOS numbers look thinner than the Android ones, and some of them seem to turn up a couple of days after everyone has stopped looking. The brand manager's first thought is the natural one: something on iOS is broken. Nothing is. Three separate privacy mechanisms changed what an iOS number can say, each for a different group of users, and none of them is a bug. The work for a leader is to know which mechanism produced the number in front of you.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> An iOS reading guide, one page, written for the marketing lead: three kinds of iOS number, who attributes each, how late each arrives, how fine-grained each is, and whether it may sit beside an Android number. Plus one rule you can say out loud in any review: an iOS install can be counted by Apple and by AppsFlyer at once, so the two are never summed without the documented deduplication.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers App Tracking Transparency</span>
+      <h2>One prompt, two kinds of user</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Session 2 opened the rulebook and found that on iOS the strongest way to match an ad touch to an install is by device identifier. AppsFlyer's attribution model article adds the catch in the same breath: device ID matching "is the primary attribution method on iOS, but requires ATT consent". ATT is App Tracking Transparency, Apple's permission system. The identifier in question is the IDFA, the advertising ID of an iPhone. One answer to one prompt decides whether your app ever sees it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The App Tracking Transparency prompt is a fork. If the user allows tracking, the ATT status is authorized, the IDFA is available and device ID matching, the primary method on iOS, can run. If the user declines, the status is denied, the IDFA is populated with zeros and measurement falls back to other methods: probabilistic modeling, SKAN and owned links. The IDFA is also unavailable when the status is restricted, and when it is not determined from iOS 14.5.">
+        <defs>
+          <filter id="a4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a4aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a4aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a4aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a4aH" x="40" y="26">ONE PROMPT, TWO KINDS OF iOS USER</text>
+
+        <g filter="url(#a4aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="96" width="230" height="96" rx="12" transform="rotate(-0.5 155 144)" fill="#EEF4FF"/>
+          <path d="M274 124 L364 80" marker-end="url(#a4aAr)"/>
+          <path d="M274 164 L364 222" marker-end="url(#a4aAr)"/>
+          <rect x="370" y="48" width="220" height="64" rx="10" transform="rotate(0.4 480 80)" fill="#FFFFFF"/>
+          <path d="M594 80 L644 80" marker-end="url(#a4aAr)"/>
+          <rect x="650" y="48" width="190" height="64" rx="10" transform="rotate(-0.4 745 80)" fill="#DCE9FF"/>
+          <rect x="370" y="190" width="220" height="64" rx="10" transform="rotate(-0.4 480 222)" fill="#FF6E6E"/>
+          <path d="M594 222 L644 222" marker-end="url(#a4aAr)"/>
+          <rect x="650" y="190" width="190" height="64" rx="10" transform="rotate(0.4 745 222)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a4aA" x="56" y="120">THE ATT PROMPT</text>
+        <text class="a4aL" x="56" y="142">The app asks to track</text>
+        <text class="a4aS" x="56" y="160">Apple's App Tracking</text>
+        <text class="a4aS" x="56" y="174">Transparency, from iOS 14</text>
+        <text class="a4aS" x="286" y="84">allows</text>
+        <text class="a4aS" x="276" y="222">declines</text>
+        <text class="a4aA" x="386" y="70">ATT STATUS: AUTHORIZED</text>
+        <text class="a4aL" x="386" y="92">IDFA is available</text>
+        <text class="a4aA" x="666" y="70">DEVICE ID MATCHING</text>
+        <text class="a4aS" x="666" y="92">the primary method on iOS</text>
+        <text class="a4aH" x="386" y="212">ATT STATUS: DENIED</text>
+        <text class="a4aL" x="386" y="234">IDFA populated with zeros</text>
+        <text class="a4aA" x="666" y="210">OTHER METHODS</text>
+        <text class="a4aS" x="666" y="228">probabilistic modeling,</text>
+        <text class="a4aS" x="666" y="242">SKAN, owned links</text>
+        <text class="a4aS" x="386" y="154">Also no IDFA: restricted, and not_determined from iOS 14.5</text>
+        <text class="a4aN" x="40" y="296">Declining does not remove the install. It removes the identifier that device ID matching needs.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - consent keeps the IDFA and device ID matching; no consent leaves an IDFA of zeros and the fallback methods</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>One prompt, two kinds of user<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer's article on ATT opens with the change of regime: "Starting iOS 14 iOS uses ATT to determine user privacy preferences and Limit ad tracking (LAT) is deprecated." Every iOS user now carries an ATT status, and the article lists the values. Four come from Apple. Three more are AppsFlyer's own, used when the app did not report a clean status, and "They are indicated by the prefix af in the table."</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (ATT implications, article 360014090597)</span>not_determined   the default. IDFA available on iOS 14-14.4, not available from iOS 14.5
+restricted       IDFA not available. Decided by Apple, not by the user
+denied           IDFA not available
+authorized       IDFA available. The user explicitly gave consent
+af_unknown       the advertiser sent a value outside Apple's specification
+af_authorized    IDFA available: a device below iOS 14, or an event with IDFA and no ATT
+af_unavailable   no ATT reported and no IDFA</div>
+        <p>Read the list as a leader and two things stand out. First, 'denied' is not only the person who tapped 'Ask App Not to Track'. The article gives three causes, among them "The user turned off Allow Apps to Request to Track (master switch at the device level)", in which case your app never got to ask. And 'restricted' has nothing to do with choice at all: "This is determined by Apple based on the iTunes account and is not related to user behavior."</p>
+        <p>Second, the consequence in the data is blunt. The article says: "If IDFA is not available it is populated with zeros." The install still exists, the first launch still reaches AppsFlyer, the events still flow. What is gone is the key that lets a click on another company's app be matched to this device with certainty. One more reading tip from the same article, for anyone who still has an old 'Is LAT' column in a report: "Disregard the Is LAT value and use ATT instead."</p>
+        <p>What the article does not state: when in the user's journey the prompt should be shown, how long the SDK should wait for an answer, or what share of users consent. It explains the status values and nothing more. Builder session 1 covers the wait the SDK documents; no page here gives a consent rate, because AppsFlyer's article does not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What still works without consent<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The ATT article itself is silent on which attribution method takes over for a non-consenting user. The answers sit in other articles, and each is narrower than people assume.</p>
+        <table class="clean">
+          <thead><tr><th>Still works</th><th>What the documentation says</th></tr></thead>
+          <tbody>
+            <tr><td>Probabilistic modeling</td><td>Listed in the attribution model article's methods table. Session 2 covered its limits: a click window of up to 24 hours, and deterministic methods are preferred over it.</td></tr>
+            <tr><td>SKAN</td><td>"SKAN operates without IDFA or other advertising ID. SKAN functions without the need for ATT consent." Part 2 shows the price of that.</td></tr>
+            <tr><td>Owned media</td><td>Under AppsFlyer's privacy framework, "owned media user-level attribution data is available to advertisers irrespective of the user ATT consent status." Part 3 explains who counts as owned.</td></tr>
+            <tr><td>Your own app's events</td><td>The SDK still reports launches and in-app events. The ATT status travels with them in a raw data field called ATT, which the article says must be requested: "ATT is available in raw data reports. You need to explicitly request it as follows:"</td></tr>
+          </tbody>
+        </table>
+        <p>Not stated in the ATT article, so not taught here: how the vendor identifier (IDFV) behaves, and the table that translates the old LAT flag into ATT values, which did not survive in the text that was read.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The campaign that did not cause it.</strong> A constructed composite: a subscription app moves its ATT prompt from the very first screen to a point after sign-up, in the same release that a new paid social campaign goes live. The following weeks show more iOS installs credited to paid sources and fewer organic ones. The growth team presents it as the campaign working. The data team splits installs by ATT status and finds the mix of statuses changed on the release date, before the campaign had spent anything meaningful. More users were consenting, so more touches could be matched. The people did not change. What could be seen about them did.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers SKAdNetwork postbacks and conversion values</span>
+      <h2>Apple keeps the score, and tells you late</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">SKAdNetwork, SKAN for short, is Apple's own attribution framework. It answers one question, which ad network's campaign led to this install, without ever handing anyone a user identifier. The attribution happens on Apple's side. What reaches the ad network, and then AppsFlyer, is a short signed message called a postback, sent after a deliberate delay. The SKAN solution guide is plain about what that means for your reports: "SKAdNetwork reports don't contain user-level identifiers."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="In SKAN the ad network shows the ad, Apple attributes the install on the device and waits, then iOS sends a delayed postback to the ad network, which forwards it to AppsFlyer; from iOS 15 a copy can come directly. The postback carries a campaign or source identifier, a conversion value of 0 to 63 or low, medium or high, and a signature from Apple. It does not carry a user-level identifier or an exact install time, so it cannot be joined to an order. Window 1 postbacks arrive 24 to 48 hours after the window, windows 2 and 3 after 24 to 144 hours.">
+        <defs>
+          <filter id="a4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="24" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a4bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a4bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a4bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a4bH" x="40" y="26">SKAN: APPLE ATTRIBUTES THE INSTALL AND REPORTS IT LATER</text>
+
+        <g filter="url(#a4bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="60" width="200" height="70" rx="12" transform="rotate(-0.5 140 95)" fill="#FFFFFF"/>
+          <path d="M244 95 L324 95" marker-end="url(#a4bAr)"/>
+          <rect x="330" y="50" width="220" height="90" rx="12" transform="rotate(0.3 440 95)" fill="#3A86FF"/>
+          <path d="M554 95 L634 95" marker-end="url(#a4bAr)"/>
+          <rect x="640" y="60" width="200" height="70" rx="12" transform="rotate(0.5 740 95)" fill="#FFFFFF"/>
+          <rect x="40" y="182" width="380" height="100" rx="12" transform="rotate(0.2 230 232)" fill="#DCE9FF"/>
+          <rect x="460" y="182" width="380" height="100" rx="12" transform="rotate(-0.2 650 232)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a4bA" x="56" y="82">AD NETWORK</text>
+        <text class="a4bL" x="56" y="102">shows the ad</text>
+        <text class="a4bS" x="56" y="118">a click or a view</text>
+        <text class="a4bH" x="346" y="74">APPLE, ON THE DEVICE</text>
+        <text class="a4bL" x="346" y="98">attributes the install,</text>
+        <text class="a4bL" x="346" y="116">then waits</text>
+        <text class="a4bS" x="566" y="82">postback</text>
+        <text class="a4bS" x="566" y="116">delayed</text>
+        <text class="a4bA" x="656" y="82">NETWORK AND APPSFLYER</text>
+        <text class="a4bS" x="656" y="100">the network forwards it;</text>
+        <text class="a4bS" x="656" y="114">iOS 15+ can send a copy</text>
+        <text class="a4bA" x="40" y="170">WHAT THE POSTBACK CARRIES</text>
+        <text class="a4bL" x="56" y="206">A campaign or source identifier</text>
+        <text class="a4bL" x="56" y="228">A conversion value: 0-63, or low, medium, high</text>
+        <text class="a4bL" x="56" y="250">A signature from Apple</text>
+        <text class="a4bS" x="56" y="268">Apple may leave the values out (crowd anonymity)</text>
+        <text class="a4bA" x="460" y="170">WHAT IT DOES NOT CARRY</text>
+        <text class="a4bH" x="476" y="206">No user-level identifier</text>
+        <text class="a4bH" x="476" y="228">No exact install time (it is estimated)</text>
+        <text class="a4bH" x="476" y="250">Nothing that joins to an order</text>
+        <text class="a4bN" x="40" y="308">Window 1 postback: 24-48 hours after the window. Windows 2 and 3: 24-144 hours. Then AppsFlyer processes it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a SKAN postback names a campaign and a conversion value, never a user, and never on the day</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Attribution by Apple, not by AppsFlyer<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Who decides.</strong> In the attribution model article's table of methods, SKAdNetwork is the row marked as attributed by Apple. AppsFlyer does not match a click to a device here. It receives postbacks: iOS sends them to the attributed ad network, the network forwards them, and from iOS 15 an app can be set up to send a copy straight to AppsFlyer. Apple runs its own rules too, including the familiar one: "Starting SKAdNetwork V2.2, click-through attribution takes priority over view-through attribution."</p>
+        <p><strong>What a postback cannot do.</strong> No user-level identifier, so no row per person. And three gaps the guide lists outright, the first being "Organic installs: SKAN doesn't support organic installs." The other two are re-engagement and mobile web.</p>
+        <p><strong>How late.</strong> With SKAN 4, the version for iOS 16.1 and later, one install produces up to three postbacks, one per measurement window. Both SKAN articles define them as window 1, days 1-2; window 2, days 3-7; and window 3, days 8-35. One timing table in the solution guide labels the first as 0-2 days instead. Read both as the first two days after install. The windows do not overlap: "window 2 measures days 3-7 post-install, not days 0-7."</p>
+        <table class="clean">
+          <thead><tr><th>Step</th><th>Delay, as stated in the SKAN solution guide</th></tr></thead>
+          <tbody>
+            <tr><td>Apple sends the postback</td><td>"For SKAN 4 measurement window 1: 24-48 hours"</td></tr>
+            <tr><td>Apple sends later postbacks</td><td>"For SKAN 4 measurement windows 2-3: 24-144 hours"</td></tr>
+            <tr><td>AppsFlyer processes it</td><td>"Meaning processing takes 8-32 hours. Average delay of 20 hours."</td></tr>
+            <tr><td>Total elapsed, the guide's examples</td><td>80-128 hours for window 1, 200-344 hours for window 2, 872-1016 hours for window 3</td></tr>
+          </tbody>
+        </table>
+        <p><strong>When values go missing.</strong> Apple can also strip a postback down. The guide calls this crowd anonymity: "the postback won't include the fine or coarse CVs, nor the source app ID or complete source identifier" when including them would cross Apple's privacy limits. Neither SKAN article gives the thresholds or tier numbers, so none are given here. A postback with no conversion value is therefore not a user who did nothing. It is a user Apple chose not to describe.</p>
+        <p>One name to recognise: Apple's newer framework is AdAttributionKit. AppsFlyer's postback copies article says only that its "references to SKAN include both SKAdNetwork and the latest AdAttributionKit (AAK) framework." It does not explain how the two differ, and neither do we.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Six bits to describe a user<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Everything SKAN tells you about what a user did after installing is packed into one small number, the conversion value, CV for short. The Conversion Studio article gives its size: "The CV is limited to 6 bits, resulting in 64 possible values (0-63)." That is the fine value, and in SKAN 4 it exists in the first window only. The later windows get something coarser still: "the coarse CV is limited to a CV of low, medium, or high."</p>
+        <p>Someone has to decide what each of the 64 values means. Shown, from the AppsFlyer help center: SKAN Conversion Studio is the screen where a team maps in-app events and revenue ranges onto conversion values, and the AppsFlyer SDK then sets the value on the device. Three consequences a leader should know before reading a SKAN revenue figure:</p>
+        <table class="clean">
+          <thead><tr><th>Design fact</th><th>What it does to the number you read</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue is a range, not an amount</td><td>"The revenue recorded equals the average value of the range." SKAN revenue is an estimate by construction.</td></tr>
+            <tr><td>The install time is not known</td><td>It is estimated, with a formula the article prints: "Install time = Postback arrival time - [Average last-active range] - [iOS postback delay]".</td></tr>
+            <tr><td>Actions after a window are lost</td><td>"User actions occurring after the end of a window are disregarded."</td></tr>
+            <tr><td>The value is not tamper-proof</td><td>"The CV, in postbacks, is neither encrypted nor part of the postback signature." That is why AppsFlyer asks for the direct postback copy.</td></tr>
+          </tbody>
+        </table>
+        <p>Builder session 4 encodes and decodes a conversion value by hand, so your data team can show you exactly how an event and a revenue range become one number between 0 and 63. Not stated in the articles read: whether Conversion Studio is a paid feature. Raw SKAN data through Data Locker or Push API is a premium feature.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Yesterday's iOS installs are missing.</strong> A constructed composite: a team launches an iOS campaign on a Tuesday. On Wednesday morning the SKAN view shows nothing for it, while the Android campaign launched the same day already has installs. Someone raises an urgent ticket saying iOS tracking is down, and the campaign is paused 'until it is fixed'. By the end of the week the postbacks have arrived and the paused days are simply gone. Nothing was down. Apple's delay plus processing time means a SKAN number for a given day is not readable the next morning, and a team that knows this reads SKAN on a lag instead of pausing spend.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers aggregated privacy and how to read iOS totals</span>
+      <h2>Two shelves for the same installs</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The third mechanism is AppsFlyer's own. Aggregated Advanced Privacy, AAP, is a setting that decides how much user-level attribution data about non-consenting iOS users is released at all. Put it together with SKAN and your iOS installs end up on two shelves: one holds rows about individual installs, the other holds counts only. The same install can sit on both, and that is where iOS totals go wrong.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same iOS installs sit on two shelves. Shelf 1 holds user-level rows: consenting users on paid media, where the publisher app and your app are both authorized, and owned media such as email and push whatever the ATT status. Shelf 2 holds aggregate counts only: non-consenting users on paid media under AAP, where totals stay and rows are limited, and SKAN postbacks attributed by Apple with no user identifier. The same install can be on both shelves, so the two must not be added without deduplication.">
+        <defs>
+          <filter id="a4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="33" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a4cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a4cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a4cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a4cH" x="40" y="26">THE SAME iOS INSTALLS, TWO SHELVES</text>
+
+        <g filter="url(#a4cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="56" width="330" height="150" rx="12" fill="#EEF4FF"/>
+          <rect x="56" y="96" width="298" height="42" rx="8" fill="#FFFFFF"/>
+          <rect x="56" y="148" width="298" height="42" rx="8" fill="#FFFFFF"/>
+          <rect x="510" y="56" width="330" height="150" rx="12" fill="#EEF4FF"/>
+          <rect x="526" y="96" width="298" height="42" rx="8" fill="#FFFFFF"/>
+          <rect x="526" y="148" width="298" height="42" rx="8" fill="#FFFFFF"/>
+          <path d="M205 210 L296 232" marker-end="url(#a4cAr)"/>
+          <path d="M675 210 L584 232" marker-end="url(#a4cAr)"/>
+          <rect x="250" y="238" width="380" height="42" rx="10" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a4cA" x="56" y="80">SHELF 1 · USER-LEVEL ROWS</text>
+        <text class="a4cL" x="70" y="114">Consenting users on paid media</text>
+        <text class="a4cS" x="70" y="130">publisher app and your app both authorized</text>
+        <text class="a4cL" x="70" y="166">Owned media: email, push</text>
+        <text class="a4cS" x="70" y="182">available whatever the ATT status</text>
+        <text class="a4cA" x="526" y="80">SHELF 2 · AGGREGATE COUNTS ONLY</text>
+        <text class="a4cL" x="540" y="114">Non-consenting users, paid media</text>
+        <text class="a4cS" x="540" y="130">under AAP: totals stay, rows are limited</text>
+        <text class="a4cL" x="540" y="166">SKAN postbacks</text>
+        <text class="a4cS" x="540" y="182">attributed by Apple, no user identifier</text>
+        <text class="a4cS" x="440" y="124" text-anchor="middle">one install can</text>
+        <text class="a4cS" x="440" y="140" text-anchor="middle">be on both</text>
+        <text class="a4cH" x="440" y="264" text-anchor="middle">DO NOT ADD THE SHELVES WITHOUT DEDUPLICATION</text>
+        <text class="a4cN" x="40" y="308">One install can be counted by SKAN and by AppsFlyer attribution. Single Source of Truth flags the overlap.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - rows on one shelf, counts on the other, and an install that can appear on both</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Aggregated Advanced Privacy<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>AppsFlyer describes AAP as a framework "to control which attribution data is made available to partners and ad networks", and to advertisers too. The people it covers are named precisely: user-level data for "users running iOS 14.5+ who have not granted ATT consent will not be available to advertisers or partners." Three points decide how it reads in practice.</p>
+        <table class="clean">
+          <thead><tr><th>Question</th><th>What the AAP article says</th></tr></thead>
+          <tbody>
+            <tr><td>Which media?</td><td>Paid media, meaning ad networks integrated with AppsFlyer. Owned media is exempt, and the line is firm: "In AppsFlyer, campaigns using ad networks aren't regarded as owned media."</td></tr>
+            <tr><td>Whose consent?</td><td>For an ad shown inside another app, both sides: user-level data only when the publisher app and the advertiser app are both authorized. Any other combination gives limited data.</td></tr>
+            <tr><td>What does the advertiser lose?</td><td>The source, not the device: "Unavailable: Attribution parameters received via publisher attribution link (for example, pid and c)." Those two parameters are the media source and the campaign.</td></tr>
+            <tr><td>What survives?</td><td>"AAP has no impact on the availability of aggregated attribution data and analytics reports to advertisers and partners."</td></tr>
+          </tbody>
+        </table>
+        <p>So with AAP on, the dashboards keep counting. The article names what carries on: "This includes, for example, Overview dashboards and reporting tools such as Cohort and the Master API." What thins out is the raw data: exports, the Pull API, and the premium features Data Locker and Push API, where "some fields are restricted or unavailable." A non-consenting paid install still has a row. The row no longer says which network brought it.</p>
+        <p>Shown, from the AppsFlyer help center: AAP is one toggle per app, and turning it on locks the matching toggle for every partner. Not stated in the article: whether it is on by default for a new app, the full list of restricted fields, and whether any of this applies on Android. AppsFlyer adds its own caution, which a leader should pass to whoever owns privacy: "Nothing stated here is legal advice."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Two numbers for one platform<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>An iOS install from a paid campaign can be reported twice by two honest systems. Apple attributes it through SKAN and a postback arrives. AppsFlyer may also attribute it by its own methods, because the user consented or a probabilistic match was made. The two AppsFlyer articles that touch this give two different answers, and both hold at once.</p>
+        <p><strong>The subtraction.</strong> The SKAN solution guide never mentions double counting. Its SKAN dashboard simply derives organic as what is left: "Data of all installs reported by the SDK minus non-organic installs reported by SKAdNetworks." It adds a caveat that catches people out. Apple's own ad platform appears as non-organic in the traditional dashboard, but in the SKAN view those installs sit elsewhere: "in the context of SKAdNetwork, they form part of the organic metric." For Kettle &amp; Co (constructed), that means the <code>Apple Search Ads</code> brand campaign would look paid on one screen and organic on the other.</p>
+        <p><strong>The flag.</strong> The Conversion Studio article introduces Single Source of Truth, SSOT: "The SSOT mechanism flags (and deduplicates) installs reported by more than one attribution matching method." In SKAN raw data the flag is a field, <code>af_attribution_flag</code>: "If true, the user was attributed by both SKAN and another method." SSOT is optional and uses up some of the 64 conversion values to do its work.</p>
+        <p>Not stated in either article: what share of installs typically overlap, and whether SSOT is a paid feature. The practical rule does not need either. Until someone can show you that SSOT is on and which view you are reading, a SKAN count and a standard count are two measurements of overlapping people, never two halves of a total.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The best iOS month that never happened.</strong> A constructed composite: a new analyst is asked for total iOS installs for the monthly board pack. The standard dashboard gives one figure, the SKAN dashboard gives another, and the two are added because they come from different screens and so must be different installs. The total looks excellent, cost per install looks excellent, and the iOS budget is raised on the strength of it. A quarter later someone lines the installs up against new accounts and the gap is impossible to explain. Many installs had been reported once by AppsFlyer and once by Apple. The mistake was arithmetic, not measurement.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The iOS reading guide</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Paper only tonight. You write one page for the marketing lead at Kettle &amp; Co, then the same page for your own app. A plain warning first: Kettle's constructed rows carry no SKAN postbacks, so nothing in this session is computed on the bench. Every line of the guide comes from AppsFlyer's published documentation, and where Kettle's own settings are not known the guide says 'ask'. That is a real guide's first draft too.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The iOS reading guide for Kettle and Co, constructed and paper only. User-level iOS numbers, from consenting users or owned media, are attributed by AppsFlyer, have no Apple timer, come as one row per install and can be compared with Android with care. SKAN numbers are attributed by Apple on the device, arrive days late, carry a campaign and a conversion value of 0 to 63, and cannot be compared directly. Aggregate numbers under AAP, for non-consenting users on paid media, are attributed by AppsFlyer, timing is not stated, they keep totals with limited rows and compare as totals only.">
+        <defs>
+          <filter id="a4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="42" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="a4dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="a4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .a4dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .a4dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .a4dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+        </style>
+
+        <text class="a4dH" x="40" y="26">THE iOS READING GUIDE, KETTLE &amp; CO (CONSTRUCTED, PAPER ONLY)</text>
+
+        <g filter="url(#a4dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="72" width="800" height="44" rx="8" fill="#FFFFFF"/>
+          <rect x="40" y="124" width="800" height="44" rx="8" fill="#DCE9FF"/>
+          <rect x="40" y="176" width="800" height="44" rx="8" fill="#FFFFFF"/>
+          <rect x="712" y="130" width="116" height="32" rx="6" fill="#FF6E6E"/>
+          <rect x="712" y="182" width="116" height="32" rx="6" fill="#FF6E6E"/>
+        </g>
+
+        <text class="a4dA" x="56" y="60">KIND OF iOS NUMBER</text>
+        <text class="a4dA" x="250" y="60">WHO ATTRIBUTES</text>
+        <text class="a4dA" x="420" y="60">HOW FRESH</text>
+        <text class="a4dA" x="570" y="60">HOW GRANULAR</text>
+        <text class="a4dA" x="722" y="60">VS ANDROID?</text>
+        <text class="a4dL" x="56" y="92">User-level iOS</text>
+        <text class="a4dS" x="56" y="107">consent, or owned media</text>
+        <text class="a4dS" x="250" y="99">AppsFlyer</text>
+        <text class="a4dS" x="420" y="99">no Apple timer</text>
+        <text class="a4dS" x="570" y="99">one row per install</text>
+        <text class="a4dL" x="722" y="99">yes, with care</text>
+        <text class="a4dL" x="56" y="144">SKAN</text>
+        <text class="a4dS" x="56" y="159">postbacks from Apple</text>
+        <text class="a4dS" x="250" y="151">Apple, on the device</text>
+        <text class="a4dS" x="420" y="151">days late</text>
+        <text class="a4dS" x="570" y="151">campaign + value 0-63</text>
+        <text class="a4dH" x="722" y="151">not directly</text>
+        <text class="a4dL" x="56" y="196">Aggregate under AAP</text>
+        <text class="a4dS" x="56" y="211">no consent, paid media</text>
+        <text class="a4dS" x="250" y="203">AppsFlyer</text>
+        <text class="a4dS" x="420" y="203">not stated</text>
+        <text class="a4dS" x="570" y="203">totals, limited rows</text>
+        <text class="a4dH" x="722" y="203">totals only</text>
+        <text class="a4dN" x="40" y="248">Kettle's constructed rows carry no SKAN postbacks, so nothing on this sheet is computed on the bench.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three kinds of iOS number, four questions each; Kettle &amp; Co is constructed and the guide is paper only</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List which reports are user-level.</strong> Go through what your team actually reads and mark each as rows about installs or counts only. For Kettle, the two raw reports from session 1 are user-level. Then mark which media sources stay user-level whatever the ATT status: only the owned ones.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's guide, line 1 (constructed)</span>User-level reports     the installs report (Export data page), in-app events (Pull API)
+Owned, always rows     Email, teabox_qr
+Paid, rows by consent  Facebook Ads, Apple Search Ads, steepmedia_int, brewreach_int
+AAP on or off?         ask the marketing lead; the answer decides what the paid rows show</div>
+      </div>
+      <div class="step">
+        <p><strong>Mark the delay on SKAN numbers.</strong> Write the documented delays beside anything that comes from SKAN, and the day of the week on which last week's SKAN figures can first be trusted. The SKAN dashboard is also on its own clock and currency: the solution guide gives its time zone as UTC and its currency as USD, while Kettle's app is set to Europe/London and GBP.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (SKAN solution guide, article 360011420698)</span>Window 1 postback      24-48 hours after the window
+Windows 2-3 postbacks  24-144 hours after the window
+AppsFlyer processing   8-32 hours, average 20
+Total, window 1        80-128 hours in the guide's example
+SKAN dashboard         time zone UTC, currency USD, updated daily</div>
+      </div>
+      <div class="step">
+        <p><strong>Write what a zero or a missing conversion value can mean.</strong> This is the line people skip and later regret. A low or empty value is not proof of a worthless user. The documentation gives several reasons a value can be low or absent, and one thing it does not define.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's guide, line 3 (constructed)</span>No value at all    Apple withheld it (crowd anonymity). No thresholds are published
+                   in the articles read, so we cannot say how often.
+A low value        the user did little inside the window, OR acted after the window
+                   closed: later actions are disregarded.
+A value of 0       its meaning is set by OUR mapping in Conversion Studio. The article
+                   does not define it for us. Ask the data team for the mapping file.
+Revenue            a range average, in USD. Never the real order amount.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the rule against adding.</strong> One sentence, in capitals if it helps. Then name the documented way out, so the rule is not only a prohibition.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's guide, line 4 (constructed)</span>Never sum SKAN installs and standard installs without deduplication.
+The documented deduplication is Single Source of Truth (SSOT). Ask: is SSOT on,
+and is this figure from the SSOT view? If nobody knows, report the two side by side.
+Apple Search Ads: paid in the standard view, inside organic in the SKAN view.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the sentence for the finance partner.</strong> The finance partner asks for ROAS and will ask why the iOS figure keeps moving after month end. Answer before the question arrives, in words that need no glossary.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's sentence (constructed)</span>iOS ROAS arrives later and coarser than Android ROAS. Later, because Apple holds
+each SKAN report for one to several days before sending it. Coarser, because Apple
+reports revenue as a range per campaign and never per customer. We will give you a
+first iOS figure on a stated lag and mark it as an estimate.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The line that inflates every iOS total</span>iOS installs = SKAN + AppsFlyer
+(two counts of overlapping people, added as if they were two different groups)</div>
+
+    <div class="callout tip">
+      <p><strong>Compare iOS with iOS over time, not iOS with Android this week.</strong> The two platforms are measured by different rules, on different delays, at different grain. A week-on-week line for iOS alone, read on the same lag every time, is a fair comparison. An iOS bar beside an Android bar for the week just ended is two different instruments, and the shorter bar is usually just the slower one.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Write the guide for your own app.</strong> The same three rows and four columns. Write 'ask' where you do not know, and who you will ask.</li>
+      <li><strong>Ask three yes-or-no questions.</strong> Is Aggregated Advanced Privacy on for our iOS app? Is Single Source of Truth on? Does our app send SKAN postback copies to AppsFlyer? Note who knew the answers without looking them up.</li>
+      <li><strong>Find one iOS total and trace it.</strong> Take an iOS install figure from a recent report and find out whether it is the standard count, the SKAN count, a deduplicated view, or a sum. Bring what you find.</li>
+      <li><strong>Ask to see the conversion value mapping.</strong> You do not need to understand every row. You need to know that it exists, who owns it, and when it last changed, because the articles warn that data is ambiguous for a few days after a change.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A user of the Tea Club app taps 'Ask App Not to Track' on the ATT prompt. What does the IDFA field hold for that user?</p>
+      <button class="qopt" type="button">A · The real IDFA, hidden from ad networks only</button>
+      <button class="qopt" type="button">B · Zeros</button>
+      <button class="qopt" type="button">C · Nothing, because the install is no longer recorded</button>
+      <button class="qopt" type="button">D · A hashed version of the IDFA</button>
+      <p class="qwhy">AppsFlyer's ATT article: "If IDFA is not available it is populated with zeros." The install is still recorded and events still flow. What is lost is the identifier that device ID matching, the primary method on iOS, depends on.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · An install arrives through SKAN. Who decided which ad gets the credit?</p>
+      <button class="qopt" type="button">A · AppsFlyer, using its lookback windows</button>
+      <button class="qopt" type="button">B · The ad network that reported the most recent click</button>
+      <button class="qopt" type="button">C · The advertiser, in Conversion Studio</button>
+      <button class="qopt" type="button">D · Apple, on the device; AppsFlyer receives the postback</button>
+      <p class="qwhy">SKAdNetwork is the method AppsFlyer's attribution model article marks as attributed by Apple. iOS sends a postback to the attributed ad network, which forwards it, and from iOS 15 a copy can go directly to AppsFlyer. Conversion Studio sets what the conversion value means, not who gets the install.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · The finance partner asks the data team to join SKAN postbacks to the orders table to get revenue per customer. Why can it not be done?</p>
+      <button class="qopt" type="button">A · A postback has no user-level identifier; the conversion value is all there is</button>
+      <button class="qopt" type="button">B · The join works, but only after the 35-day window closes</button>
+      <button class="qopt" type="button">C · The order ID is in the postback but it is encrypted</button>
+      <button class="qopt" type="button">D · It can be done once Aggregated Advanced Privacy is switched off</button>
+      <p class="qwhy">"SKAdNetwork reports don't contain user-level identifiers." There is no customer, device or order key to join on. What the postback offers about value is a conversion value of 0-63, or low, medium or high, and revenue is recorded as the average of a range.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">ATT status values, the IDFA of zeros, the ATT raw data field, LAT deprecated</span><span class="note">ATT implications (iOS 14+) and deprecation of LAT, support.appsflyer.com article 360014090597, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Device ID matching needs ATT consent; SKAdNetwork is attributed by Apple</span><span class="note">AppsFlyer attribution model, support.appsflyer.com article 207447053, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">SKAN postbacks, measurement windows, delays, crowd anonymity, the SKAN dashboard's organic</span><span class="note">SKAdNetwork (SKAN) solution guide, support.appsflyer.com article 360011420698, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Conversion value of 6 bits, coarse values, revenue ranges, Single Source of Truth</span><span class="note">SKAN Conversion Studio, support.appsflyer.com article 4403727223185, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Postback copies from iOS 15; AdAttributionKit named</span><span class="note">Send SKAN and AdAttributionKit postback copies directly to AppsFlyer (iOS 15+), support.appsflyer.com article 4402320969617, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Aggregated Advanced Privacy: who it covers, paid against owned media, what survives</span><span class="note">Apply Aggregated Advanced Privacy framework, support.appsflyer.com article 360018515798, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Android Privacy Sandbox</span><span class="note">No AppsFlyer article was found on 10 December 2026; not covered</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co's iOS reading guide and the three real-world stories</span><span class="note">Constructed and paper only: the constructed rows carry no SKAN postbacks, and the stories are composites of common patterns</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>ATT</b><span>One status per user. Without consent: "If IDFA is not available it is populated with zeros."</span></div>
+      <div class="cheat-item"><b>SKAN</b><span>Apple attributes, on the device. A postback names a campaign and a value, never a user.</span></div>
+      <div class="cheat-item"><b>Conversion value</b><span>6 bits, 0-63, first window only. Later windows: low, medium or high. Revenue is a range average.</span></div>
+      <div class="cheat-item"><b>The delay</b><span>Window 1: 24-48 hours. Windows 2-3: 24-144 hours. Then 8-32 hours of processing.</span></div>
+      <div class="cheat-item"><b>AAP</b><span>Non-consenting iOS 14.5+ users on paid media: totals stay, user-level rows lose the source. Owned media exempt.</span></div>
+      <div class="cheat-item"><b>The rule</b><span>Never sum SKAN and standard installs without deduplication. Compare iOS with iOS over time.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Session 5 asks the question every leader ends up asking: can I trust this number? Store against AppsFlyer, AppsFlyer against the ad networks, duplicates, time zones, currencies, and the fraud patterns that move installs from one pile to another. Kettle's gap between store downloads and installs gets split into its documented causes one at a time, with a live widget that shows where each piece goes.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 4 of 6 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a3-the-event-and-revenue-contract.html">← Previous: The event and revenue contract</a> &nbsp;·&nbsp; <a href="a5-can-i-trust-this-number.html">Next: Can I trust this number →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

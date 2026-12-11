@@ -1,0 +1,44 @@
+# b2 - parse and audit Kettle & Co's campaign links (constructed); node v22.6.0, the URL API a browser console has
+
+email reorder reminder
+  https://kettleandco.onelink.me/Tc7b?pid=Email&c=reorder_reminder&deep_link_value=reorder&deep_link_sub1=last_basket&af_click_lookback=7d
+  host kettleandco.onelink.me | template Tc7b | pid Email | c reorder_reminder | deep_link_value reorder
+  ok
+
+QR on the tin insert
+  https://kettleandco.onelink.me/Tc7b?pid=teabox_qr&c=tin_insert_qr&deep_link_value=tin_story&af_web_dp=https%3A%2F%2Fkettleandco.example%2Ftins
+  host kettleandco.onelink.me | template Tc7b | pid teabox_qr | c tin_insert_qr | deep_link_value tin_story
+  ok
+
+steepmedia autumn blend
+  https://app.appsflyer.com/co.kettleandco.teaclub?pid=steepmedia_int&c=uk_autumn_blend_cpi&af_click_lookback=7d&af_viewthrough_lookback=24h
+  host app.appsflyer.com | template (single-platform link for co.kettleandco.teaclub) | pid steepmedia_int | c uk_autumn_blend_cpi | deep_link_value null
+  ok
+
+brewreach launch
+  https://app.appsflyer.com/co.kettleandco.teaclub?pid=brewreach_int&c=jp_launch_cpi&af_click_lookback=45d
+  host app.appsflyer.com | template (single-platform link for co.kettleandco.teaclub) | pid brewreach_int | c jp_launch_cpi | deep_link_value null
+  FINDING: af_click_lookback=45d is outside the documented 1-30 days or 1-23 hours
+
+newsletter footer
+  https://kettleandco.onelink.me/Tc7b?c=newsletter_footer&deep_link_value=home
+  host kettleandco.onelink.me | template Tc7b | pid null | c newsletter_footer | deep_link_value home
+  FINDING: no pid: the media source is the pid value, so this click has no source
+
+instagram bio
+  https://kettleandco.onelink.me/Tc7b?pid=Facebook%20Ads&c=bio_link&deep_link_value=home
+  host kettleandco.onelink.me | template Tc7b | pid Facebook Ads | c bio_link | deep_link_value home
+  FINDING: pid is a reserved self-reporting network name on an owned link: blocked
+
+winback email
+  https://kettleandco.onelink.me/Tc7b?pid=Email&c=winback_30&is_retargetting=true&deep_link_value=reorder
+  host kettleandco.onelink.me | template Tc7b | pid Email | c winback_30 | deep_link_value reorder
+  FINDING: unknown parameter is_retargetting: did you mean is_retargeting?
+
+sms reorder
+  https://kettleandco.onelink.me/Tc7b?pid=sms&deep_link_value=reorder&af_viewthrough_lookback=3d
+  host kettleandco.onelink.me | template Tc7b | pid sms | c null | deep_link_value reorder
+  FINDING: no c: no campaign name
+  FINDING: af_viewthrough_lookback=3d is outside the documented 1-24 hours
+
+8 links, 5 with findings, 3 clean

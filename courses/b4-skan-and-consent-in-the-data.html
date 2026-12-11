@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 4 of 8. SKAN and consent in the data: the ATT field and the zeroed IDFA, what Aggregated Advanced Privacy removes from raw rows, what a SKAN postback carries and when it arrives, postback copies, and a six-bit conversion value schema encoded and decoded in Python.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="SKAN and consent in the data - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 4 of 8. For consenting users iOS revenue by campaign is a join. For everyone else it is one number between 0 and 63, and tonight you design what that number means.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b4-skan-and-consent-in-the-data.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SKAN and consent in the data - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 4 of 8. The ATT field, the zeroed IDFA, the SKAN postback and a six-bit conversion value schema.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 4 · SKAN and consent in the data - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 4 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 4 of 8</div>
+    <h1>SKAN and <span class="accent">consent</span> in the data</h1>
+    <p class="sub">On iOS, one tap on a permission prompt decides which kind of data you get. If the user says yes, the install row carries an advertising ID and you can join it to almost anything. If the user says no, the ID is zeros, some attribution fields go missing, and the campaign-level answer arrives days later as a postback with no user in it and one small number. Tonight we read what consent leaves in a raw row, what a SKAN postback carries, and then design what that small number means for Kettle &amp; Co, by hand and in Python.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">Settings shown from the docs, Python run locally</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Consent fields, postbacks, aggregates</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: a conversion value by hand</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The data team at Kettle &amp; Co (constructed) is asked for iOS revenue by campaign. For users who gave consent it is a join: install row to events, events to orders. For everyone else there is no row to join. There is a postback, and inside it one number between 0 and 63. Somebody has to decide, before the campaign runs, what each of those 64 numbers means, and that somebody is usually a data person. Nobody here needs an AppsFlyer account: the settings are shown from the official documentation, and everything you run tonight is a short Python script with no data file at all.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A conversion value schema for Kettle &amp; Co that fits in six bits, an encoder and a decoder that round-trip all 64 values, and a one-page table the marketing lead can read without knowing what a bit is. You will also be able to say, in one sentence, why a SKAN postback can never be joined to an orders table.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers what consent leaves in a raw row</span>
+      <h2>One tap, two kinds of row</h2>
+      <span class="tag concept">7 min live</span>
+    </div>
+    <p class="lede">Apple's App Tracking Transparency framework, ATT, is the permission prompt. AppsFlyer's ATT article puts the change in one line: "Starting iOS 14 iOS uses ATT to determine user privacy preferences and Limit ad tracking (LAT) is deprecated." For a data person the prompt is not a screen. It is a field in the row, and a second field, the IDFA, that is either a real identifier or a string of zeros.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two constructed iOS install rows for Kettle and Co side by side. In the first the ATT field reads authorized, the IDFA is a real advertising ID, the link parameters pid and c are present and device-level identifiers are available. In the second the ATT field reads denied, the IDFA is populated with zeros, and for paid media under Aggregated Advanced Privacy the link parameters pid and c are unavailable, while device-level identifiers are still available.">
+        <defs>
+          <filter id="b4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b4aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b4aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b4aH" x="40" y="26">TWO iOS INSTALL ROWS: ONE USER CONSENTED, ONE DID NOT (CONSTRUCTED)</text>
+
+        <g filter="url(#b4aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="46" width="380" height="186" rx="12" transform="rotate(-0.3 230 139)" fill="#FFFFFF"/>
+          <rect x="190" y="86" width="214" height="26" rx="6" fill="#DCE9FF"/>
+          <rect x="190" y="120" width="214" height="26" rx="6" fill="#DCE9FF"/>
+          <rect x="190" y="154" width="214" height="26" rx="6" fill="#FFFFFF"/>
+          <rect x="190" y="188" width="214" height="26" rx="6" fill="#FFFFFF"/>
+          <rect x="460" y="46" width="380" height="186" rx="12" transform="rotate(0.3 650 139)" fill="#FFFFFF"/>
+          <rect x="610" y="86" width="214" height="26" rx="6" fill="#FFFFFF"/>
+          <rect x="610" y="120" width="214" height="26" rx="6" fill="#FF6E6E"/>
+          <rect x="610" y="154" width="214" height="26" rx="6" fill="#EEF4FF" stroke-dasharray="5 5"/>
+          <rect x="610" y="188" width="214" height="26" rx="6" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b4aA" x="56" y="70">ROW 1: CONSENT GIVEN</text>
+        <text class="b4aL" x="56" y="104">ATT</text>
+        <text class="b4aM" x="202" y="103">authorized</text>
+        <text class="b4aL" x="56" y="138">IDFA</text>
+        <text class="b4aM" x="202" y="137">a real advertising ID</text>
+        <text class="b4aL" x="56" y="172">pid, c</text>
+        <text class="b4aM" x="202" y="171">media source, campaign</text>
+        <text class="b4aL" x="56" y="206">device-level IDs</text>
+        <text class="b4aM" x="202" y="205">available</text>
+
+        <text class="b4aA" x="476" y="70">ROW 2: CONSENT NOT GIVEN</text>
+        <text class="b4aL" x="476" y="104">ATT</text>
+        <text class="b4aM" x="622" y="103">denied</text>
+        <text class="b4aL" x="476" y="138">IDFA</text>
+        <text class="b4aH" x="622" y="138">0000 0000 ... 0000</text>
+        <text class="b4aL" x="476" y="172">pid, c</text>
+        <text class="b4aM" x="622" y="171">unavailable, paid media</text>
+        <text class="b4aL" x="476" y="206">device-level IDs</text>
+        <text class="b4aM" x="622" y="205">available</text>
+
+        <text class="b4aN" x="40" y="262">The pid and c line in row 2 is the limited-data case in the AAP article, for paid media. Owned media is exempt.</text>
+        <text class="b4aN" x="40" y="282">Rows are constructed for Kettle &amp; Co. Field behaviour is from AppsFlyer's ATT and AAP articles.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - without consent the IDFA is zeros, and zeros are a value, not a missing value</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The ATT field and the zeros<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The first thing to know is that the field is not there unless you ask for it. The ATT article: "ATT is available in raw data reports. You need to explicitly request it as follows:" and then one line per delivery tool, for example "In the Data Locker configuration page, explicitly add ATT to the field list." (Data Locker is a premium feature; builder session 5 covers the delivery tools.) If your iOS export has no ATT column, nobody removed it. Nobody requested it.</p>
+        <p>The values come from two places. Four are Apple's own: "Apple ATTrackingManager (ATT) provides the status values for app tracking authorization." Three more are AppsFlyer's, and the article says how to spot them: "They are indicated by the prefix af in the table."</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (ATT implications (iOS 14+) and deprecation of LAT)</span>not_determined   the default. IDFA available on iOS 14 to 14.4, not available from iOS 14.5
+restricted       IDFA not available. Decided by Apple from the account, not by the user
+denied           IDFA not available. Prompt answer, device master switch off, or LAT was on
+authorized       IDFA available. The user explicitly gave consent
+
+af_unknown       the advertiser reported a value outside Apple's specification
+af_authorized    IDFA available. Device below iOS 14, or the event had IDFA but no ATT
+af_unavailable   no ATT reported and no IDFA</div>
+        <p>Then the sentence that matters most for joins: "If IDFA is not available it is populated with zeros." Not empty, not null. A string of zeros that passes every not-null check you own. The article is silent on what the IDFV does in the same case, so do not assume: look at your own rows.</p>
+        <p>Builder session 1 showed the call that makes the SDK hold the first launch until the user has answered, so that the answer travels with the install row.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Integrate SDK, iOS, Swift)</span>AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)</div>
+        <p>The developer page does not say what is sent when the timeout expires with no answer. Treat that as a question for the mobile developer and a test, not as something to guess.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What Aggregated Advanced Privacy removes<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The ATT article explains the status values. A second article explains what you lose. Aggregated Advanced Privacy, AAP, is AppsFlyer's framework "to control which attribution data is made available to partners and ad networks". <strong>Shown, from the official docs:</strong> it is described as "an app-level toggle that controls the Advanced Privacy settings for all partners of the selected app", found on the App Settings page.</p>
+        <p><strong>Which users.</strong> The article names them: "users running iOS 14.5+ who have not granted ATT consent". For paid media between two apps, consent is needed on both sides: user-level data flows only when the app that showed the ad and the advertiser's app are both authorized. Any other combination gives what the article calls "Limited attribution data for advertisers".</p>
+        <p><strong>What is restricted.</strong> When AAP is on, the article lists the tools that feel it: Data Locker, raw data through Pull API, Push API (a premium feature), the dashboard export page, postbacks to networks and the GCD API. In its words: "If AAP is on, the raw data is affected, and some fields are restricted or unavailable." For the advertiser, the limited case is the reverse of what most people expect. What stays: "Available: Device-level identifiers. (IDFA is available if user consent is given.)" What goes: "Unavailable: Attribution parameters received via publisher attribution link (for example, pid and c)." You keep a device, and lose where it came from. The article nicknames this state "restricted media source".</p>
+        <p><strong>What remains.</strong> Two things. Aggregates: "AAP has no impact on the availability of aggregated attribution data and analytics reports to advertisers and partners." The article gives examples: "Overview dashboards and reporting tools such as Cohort and the Master API." And owned media: "owned media user-level attribution data is available to advertisers irrespective of the user ATT consent status." For Kettle that means the <code>Email</code> and <code>teabox_qr</code> sources keep their user-level rows, and the ad networks do not.</p>
+        <p><strong>What the article does not say.</strong> It links out to the full list of restricted fields and names only <code>pid</code> and <code>c</code> as examples. It does not give the literal value a restricted row shows, whether AAP is on by default, or whether it applies outside iOS. It also flags the decision as a legal one: "Nothing stated here is legal advice." So the honest instruction is: export a day of iOS rows, group by the ATT value, and count which fields are filled in each group.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The join where everybody matched everybody.</strong> A constructed composite: an analyst joins installs to an ad platform's export on IDFA to check attributed campaigns. The row count comes back far larger than either table. Every user who had not consented carried the same all-zeros IDFA, so each one matched every other zero row on the other side. Nothing errored, because zeros are a perfectly valid string. The fix was one line: filter on the ATT field before the join, and treat the zeros as no identifier at all.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the SKAN postback</span>
+      <h2>A message with nobody in it</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">SKAdNetwork, SKAN, is Apple's own attribution route, and it does not care about the prompt: "SKAN operates without IDFA or other advertising ID. SKAN functions without the need for ATT consent." The price is in what comes back. The device tells Apple, Apple waits, and then a postback arrives that names a campaign and carries a conversion value. As the SKAN guide puts it: "SKAdNetwork reports don't contain user-level identifiers."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How a SKAN postback reaches the data team. After the install and the first two days of activity, Apple holds the postback behind a delay of 24 to 48 hours for SKAN 4 window 1. The postback that arrives has a campaign identifier, the source identifier from 1 to 10,000, and a conversion value from 0 to 63 or low, medium or high. Three slots are empty: there is no user ID, no device ID and no precise time. AppsFlyer processing then adds 8 to 32 hours.">
+        <defs>
+          <filter id="b4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="27" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b4bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b4bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b4bH" x="40" y="26">THE SKAN POSTBACK: A TIMER IN FRONT, EMPTY SLOTS INSIDE</text>
+
+        <g filter="url(#b4bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="118" width="170" height="64" rx="10" transform="rotate(-0.4 125 150)" fill="#FFFFFF"/>
+          <path d="M214 150 L250 150" marker-end="url(#b4bAr)"/>
+          <circle cx="300" cy="150" r="44" fill="#DCE9FF"/>
+          <path d="M300 150 L300 120"/>
+          <path d="M300 150 L322 162"/>
+          <path d="M292 100 L308 100"/>
+          <path d="M348 150 L394 150" marker-end="url(#b4bAr)"/>
+          <rect x="400" y="50" width="440" height="202" rx="12" transform="rotate(0.3 620 151)" fill="#FFFFFF"/>
+          <rect x="580" y="84" width="244" height="24" rx="6" fill="#DCE9FF"/>
+          <rect x="580" y="116" width="244" height="24" rx="6" fill="#3A86FF"/>
+          <rect x="580" y="148" width="244" height="24" rx="6" fill="#FF6E6E" stroke-dasharray="5 5"/>
+          <rect x="580" y="180" width="244" height="24" rx="6" fill="#FF6E6E" stroke-dasharray="5 5"/>
+          <rect x="580" y="212" width="244" height="24" rx="6" fill="#FF6E6E" stroke-dasharray="5 5"/>
+        </g>
+
+        <text class="b4bA" x="54" y="142">INSTALL, THEN</text>
+        <text class="b4bS" x="54" y="160">2 days of activity</text>
+        <text class="b4bA" x="300" y="84" text-anchor="middle">APPLE'S DELAY</text>
+        <text class="b4bL" x="300" y="216" text-anchor="middle">24-48 hours</text>
+        <text class="b4bS" x="300" y="232" text-anchor="middle">SKAN 4, window 1</text>
+
+        <text class="b4bA" x="416" y="72">WHAT THE POSTBACK CARRIES</text>
+        <text class="b4bL" x="416" y="101">campaign identifier</text>
+        <text class="b4bM" x="592" y="100">source identifier, 1-10,000</text>
+        <text class="b4bL" x="416" y="133">conversion value</text>
+        <text class="b4bH" x="592" y="133">0-63, or low / medium / high</text>
+        <text class="b4bL" x="416" y="165">user ID</text>
+        <text class="b4bH" x="592" y="165">absent</text>
+        <text class="b4bL" x="416" y="197">device ID</text>
+        <text class="b4bH" x="592" y="197">absent</text>
+        <text class="b4bL" x="416" y="229">precise time</text>
+        <text class="b4bH" x="592" y="229">absent: time is estimated</text>
+
+        <text class="b4bN" x="40" y="286">AppsFlyer processing then adds 8-32 hours. Postbacks for windows 2 and 3 wait 24-144 hours at Apple first.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a campaign and a number arrive, late; the user, the device and the moment never do</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What arrives, and when<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>What arrives.</strong> A campaign identifier, small by design: "From SKAN 4, source identifier is from 1-10,000." Before SKAN 4 the campaign ID ran from 1 to 100. And a conversion value. Under SKAN 3 and below there is one postback and "The CV is limited to 6 bits, resulting in 64 possible values (0-63)." Under SKAN 4 "there are 3 postbacks that arrive after each of the 3 windows ends, after days 2, 7, and 35".</p>
+        <p><strong>The three windows.</strong> Both SKAN articles list them as Window 1: 1-2 days, Window 2: 3-7 days and Window 3: 8-35 days. A timing table in the SKAN guide labels the first one as 0-2 days instead. Read both as the first two days after install, and note that windows do not overlap: "window 2 measures days 3-7 post-install, not days 0-7."</p>
+        <p><strong>Fine and coarse.</strong> "For SKAN 4+, there are both fine and coarse conversion values." The fine value is the 0 to 63 number, and it exists in the first window only: "Windows 2 and 3 don't have fine CVs". The coarse value exists in all three and "is limited to a CV of low, medium, or high."</p>
+        <p><strong>Crowd anonymity.</strong> Apple can decide a postback is too identifying and strip it: "the postback won't include the fine or coarse CVs, nor the source app ID or complete source identifier". Neither article gives the thresholds, so nobody on these pages will either. Expect some postbacks with the value missing, and count them.</p>
+        <p><strong>When.</strong> Apple's delay, from the SKAN guide: "For SKAN 4 measurement window 1: 24-48 hours" and "For SKAN 4 measurement windows 2-3: 24-144 hours". Then AppsFlyer's own step: "Meaning processing takes 8-32 hours. Average delay of 20 hours." The install time you see is a calculation, not a record: "Install time = Postback arrival time - [Average last-active range] - [iOS postback delay]".</p>
+        <p>SKAN raw data through Data Locker and SKAN through Push API are premium features; the guide lists two aggregated API reports that are not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Postback copies<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>By default the postback goes to the ad network, and the network tells AppsFlyer what it said. The postback copies article explains why that is a weak chain: "The CV, in postbacks, is neither encrypted nor part of the postback signature." So "the CV as reported by the ad network can't be validated and is open to manipulation." From iOS 15 the app can ask Apple to send a copy straight to AppsFlyer, which "enables AppsFlyer to validate the conversion value (CV) and verify postback integrity."</p>
+        <p>The setting is two entries in the app's Info.plist, which the mobile developer adds. The help center article does not print the key or the URL; the developer page does.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer developer docs (Integrate SDK, iOS)</span>SKAdNetwork postback copies
+  Info.plist key:   NSAdvertisingAttributionReportEndpoint
+  value:            https://appsflyer-skadnetwork.com/
+
+AdAttributionKit postback copies
+  Info.plist key:   AdAttributionKit   (AdAttributionKit - Postback Copy URL)
+  value:            https://appsflyer-skadnetwork.com/</div>
+        <p>The developer page adds: "If your app uses both SKAdNetwork and AdAttributionKit, configure both postback copy endpoints in the Info.plist file." The help center article calls AdAttributionKit only "the latest AdAttributionKit (AAK) framework" and does not explain how it differs from SKAdNetwork, so these pages do not either.</p>
+        <p>Three facts a data person should carry. Copies start with the store release: "Postbacks will be sent to AppsFlyer as the new version becomes published (not from TestFlight)." Old devices never send them: "Postback copies aren't sent from devices running earlier versions." And the copy does not replace the network's postback, because "only the ad network can map the SKAN campaign ID to the campaign name." There is also one hard requirement: "Mandatory for Apple Ads: forwarding postbacks is required for AA SKAN reporting (iOS 15+)."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The report where yesterday is always empty.</strong> A constructed composite: a team builds a daily iOS campaign report from SKAN data and schedules it for every morning. Yesterday's column is blank every single day, and someone files a pipeline bug each week. The pipeline is fine. Apple holds each postback, AppsFlyer then processes it, and the install date itself is an estimate. The team moved the report to a trailing view, labelled the most recent days as still filling, and the bug reports stopped.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the conversion value as a schema</span>
+      <h2>Six bits, and you choose what they mean</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A number between 0 and 63 means nothing on its own. It becomes revenue, or a funnel step, only because somebody wrote down a mapping before the campaign started. That mapping is a schema in exactly the sense a data person uses the word: a fixed layout, agreed in advance, that both the writer and the reader must hold. Here is one for Kettle &amp; Co, constructed for these pages.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kettle and Co's constructed conversion value schema drawn as six cells. From the left: one bit for subscribed, worth 32; one bit for trial, worth 16; one bit for registered, worth 8; then three bits for a revenue bucket, worth 4, 2 and 1. The worked value is 1 1 1 1 0 1 in binary, which is 61: subscribed, trial started, registered, and revenue bucket 5, which is 35 to under 60 pounds.">
+        <defs>
+          <filter id="b4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="39" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b4cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b4cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #A3222A; }
+          .b4cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4cV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4cB { font: 800 26px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b4cH" x="40" y="26">ONE CONVERSION VALUE, SIX BITS: KETTLE &amp; CO'S SCHEMA (CONSTRUCTED)</text>
+
+        <g filter="url(#b4cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="95" y="84" width="110" height="70" rx="10" transform="rotate(-0.5 150 119)" fill="#DCE9FF"/>
+          <rect x="211" y="84" width="110" height="70" rx="10" transform="rotate(0.4 266 119)" fill="#DCE9FF"/>
+          <rect x="327" y="84" width="110" height="70" rx="10" transform="rotate(-0.3 382 119)" fill="#DCE9FF"/>
+          <rect x="443" y="84" width="110" height="70" rx="10" transform="rotate(0.4 498 119)" fill="#FF6E6E"/>
+          <rect x="559" y="84" width="110" height="70" rx="10" transform="rotate(-0.4 614 119)" fill="#FF6E6E"/>
+          <rect x="675" y="84" width="110" height="70" rx="10" transform="rotate(0.3 730 119)" fill="#FF6E6E"/>
+        </g>
+
+        <text class="b4cA" x="150" y="54" text-anchor="middle">SUBSCRIBED</text>
+        <text class="b4cA" x="266" y="54" text-anchor="middle">TRIAL</text>
+        <text class="b4cA" x="382" y="54" text-anchor="middle">REGISTERED</text>
+        <text class="b4cC" x="614" y="54" text-anchor="middle">REVENUE BUCKET, THREE BITS, EIGHT BUCKETS</text>
+        <text class="b4cS" x="150" y="72" text-anchor="middle">bit 5</text>
+        <text class="b4cS" x="266" y="72" text-anchor="middle">bit 4</text>
+        <text class="b4cS" x="382" y="72" text-anchor="middle">bit 3</text>
+        <text class="b4cS" x="498" y="72" text-anchor="middle">bit 2</text>
+        <text class="b4cS" x="614" y="72" text-anchor="middle">bit 1</text>
+        <text class="b4cS" x="730" y="72" text-anchor="middle">bit 0</text>
+
+        <text class="b4cB" x="150" y="128" text-anchor="middle">1</text>
+        <text class="b4cB" x="266" y="128" text-anchor="middle">1</text>
+        <text class="b4cB" x="382" y="128" text-anchor="middle">1</text>
+        <text class="b4cB" x="498" y="128" text-anchor="middle">1</text>
+        <text class="b4cB" x="614" y="128" text-anchor="middle">0</text>
+        <text class="b4cB" x="730" y="128" text-anchor="middle">1</text>
+
+        <text class="b4cL" x="150" y="176" text-anchor="middle">worth 32</text>
+        <text class="b4cL" x="266" y="176" text-anchor="middle">worth 16</text>
+        <text class="b4cL" x="382" y="176" text-anchor="middle">worth 8</text>
+        <text class="b4cL" x="498" y="176" text-anchor="middle">worth 4</text>
+        <text class="b4cL" x="614" y="176" text-anchor="middle">worth 2</text>
+        <text class="b4cL" x="730" y="176" text-anchor="middle">worth 1</text>
+        <text class="b4cS" x="266" y="196" text-anchor="middle">three yes-or-no facts about the user</text>
+        <text class="b4cC" x="614" y="196" text-anchor="middle">101 = bucket 5 = 35 to under 60 GBP</text>
+
+        <text class="b4cV" x="440" y="228" text-anchor="middle">111101 = 32 + 16 + 8 + 4 + 0 + 1 = 61</text>
+        <text class="b4cN" x="40" y="256">Constructed for Kettle &amp; Co. Not an AppsFlyer default, and one of many layouts that fit in six bits.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three bits buy eight revenue buckets, the other three buy three yes-or-no facts, and then the space is gone</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Six bits is a design decision<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Shown, from the official docs.</strong> In AppsFlyer the mapping is set in SKAN Conversion Studio, and the SDK then writes the value on the device. The Conversion Studio article describes the building blocks: revenue ranges, in-app events, funnel steps and time, multiplied together, with a ceiling: "the maximum number of available conversion values is 64." Every range you add to one component is taken from the others.</p>
+        <p>Four rules from that article shape any schema, including ours.</p>
+        <ul>
+          <li><strong>Revenue is a range, and you get back its middle.</strong> "The revenue recorded equals the average value of the range." The exact amount never leaves the device.</li>
+          <li><strong>AppsFlyer's range edges run the other way from ours.</strong> In Conversion Studio "The lower value isn't included in the range; however, the upper value is included." Our Python buckets include the lower bound. Neither is wrong; writing down which one you use is the point.</li>
+          <li><strong>Modes.</strong> "By default, AppsFlyer displays SKAN 4 on the Conversion Studio." The older fixed modes are closing: "Fixed modes are unavailable for new apps starting from 23/06/2024." A table in the SKAN guide still tags Revenue as the default; the Conversion Studio article reads as the current one.</li>
+          <li><strong>One writer.</strong> From the SKAN guide: "Only the AppsFlyer SDK should have the ability to set conversion values." Two SDKs writing the same six bits produce values that fit neither schema.</li>
+        </ul>
+        <p>Kettle's schema in the figure is constructed and deliberately simple: three bits for a revenue bucket in pounds, and one bit each for <code>af_complete_registration</code>, <code>af_start_trial</code> and <code>af_subscribe</code>. It is a teaching layout that we encode ourselves in Python, not a Conversion Studio export and not an AppsFlyer default. It also covers the fine value only; a SKAN 4 setup needs low, medium and high defined as well.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a schema can never say<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Design the schema knowing its limits, then tell the people who read the report, before they ask.</p>
+        <ul>
+          <li><strong>Two revenues in one bucket are the same number.</strong> In Kettle's schema a user who spent 20.00 and a user who spent 34.99 both produce bucket 4. The postback cannot tell them apart, and no later query can either.</li>
+          <li><strong>There is no order ID.</strong> Kettle sends <code>af_order_id</code> on every purchase event, and none of it survives into a conversion value. You cannot deduplicate, refund or reconcile a SKAN conversion against the orders table.</li>
+          <li><strong>There is no time of purchase.</strong> You know the window the value was measured in and an estimated install date. The article is direct about the edge: "User actions occurring after the end of a window are disregarded."</li>
+          <li><strong>There is no user.</strong> The same person can also appear in AppsFlyer's own attribution if they consented. Conversion Studio describes a Single Source of Truth mechanism that "flags (and deduplicates) installs reported by more than one attribution matching method", with a raw data field <code>af_attribution_flag</code>. It is optional and it spends conversion value space, so it is a design choice too.</li>
+        </ul>
+        <p>What a schema can say is a distribution: how many installs from a campaign landed in each value. That is enough for a campaign-level revenue estimate. Whether that estimate reflects what the campaign caused is a different question, taught in <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">learn-marketing-attribution-with-phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The value that meant two things.</strong> A constructed composite: halfway through a campaign, a marketer widens the revenue ranges so that larger baskets fit. Postbacks keep arriving for installs from before the change, measured under the old mapping, mixed with new ones. The decoder knows only the new mapping, so the same value is read as two different revenue ranges depending on a date nobody stored. AppsFlyer's article warns of exactly this period: after a change, "for the next 48-72 hours, data in the dashboard and raw data reports is ambiguous." The repair was a schema version column and a rule to change mappings only between campaigns.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Encode and decode a conversion value by hand</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">Tonight there is no data file. Kettle &amp; Co's constructed rows carry no SKAN postbacks, so nothing here comes from the bench: the four users below exist only in the script. You will work each value out on paper first, then check it against Python. The script was run locally with Python 3.11 and the outputs are pasted exactly as printed. It needs no packages. String quotes in the code are shown as single quotes; the script itself is otherwise unchanged.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four constructed Kettle and Co users and the conversion value each one produces. A user who opened the app and did nothing else gives value 0, binary 000000. A user who registered with no purchase gives value 8, binary 001000. A user who registered and bought an 18.00 basket gives value 11, binary 001011, which decodes to registered with revenue 10 to under 20. A user who registered, started a trial, subscribed and spent 38.00 in total gives value 61, binary 111101, which decodes to all three flags and revenue 35 to under 60.">
+        <defs>
+          <filter id="b4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="51" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b4dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b4dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b4dV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b4dM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b4dH" x="40" y="24">FOUR USERS, FOUR VALUES: WHAT EACH POSTBACK WOULD CARRY (CONSTRUCTED)</text>
+
+        <g filter="url(#b4dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="58" width="360" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M404 75 L434 75" marker-end="url(#b4dAr)"/>
+          <rect x="440" y="58" width="60" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="520" y="58" width="100" height="34" rx="8" fill="#EEF4FF"/>
+
+          <rect x="40" y="104" width="360" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M404 121 L434 121" marker-end="url(#b4dAr)"/>
+          <rect x="440" y="104" width="60" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="520" y="104" width="100" height="34" rx="8" fill="#EEF4FF"/>
+
+          <rect x="40" y="150" width="360" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M404 167 L434 167" marker-end="url(#b4dAr)"/>
+          <rect x="440" y="150" width="60" height="34" rx="8" fill="#DCE9FF"/>
+          <rect x="520" y="150" width="100" height="34" rx="8" fill="#EEF4FF"/>
+
+          <rect x="40" y="196" width="360" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M404 213 L434 213" marker-end="url(#b4dAr)"/>
+          <rect x="440" y="196" width="60" height="34" rx="8" fill="#FF6E6E"/>
+          <rect x="520" y="196" width="100" height="34" rx="8" fill="#EEF4FF"/>
+        </g>
+
+        <text class="b4dA" x="56" y="48">USER (CONSTRUCTED)</text>
+        <text class="b4dA" x="470" y="48" text-anchor="middle">VALUE</text>
+        <text class="b4dA" x="570" y="48" text-anchor="middle">BINARY</text>
+        <text class="b4dA" x="636" y="48">WHAT IT DECODES TO</text>
+
+        <text class="b4dL" x="56" y="80">opened the app, nothing else</text>
+        <text class="b4dV" x="470" y="81" text-anchor="middle">0</text>
+        <text class="b4dM" x="570" y="79" text-anchor="middle">000000</text>
+        <text class="b4dS" x="636" y="79">no flags, no revenue</text>
+
+        <text class="b4dL" x="56" y="126">registered, no purchase</text>
+        <text class="b4dV" x="470" y="127" text-anchor="middle">8</text>
+        <text class="b4dM" x="570" y="125" text-anchor="middle">001000</text>
+        <text class="b4dS" x="636" y="125">registered only</text>
+
+        <text class="b4dL" x="56" y="172">registered, bought an 18.00 basket</text>
+        <text class="b4dV" x="470" y="173" text-anchor="middle">11</text>
+        <text class="b4dM" x="570" y="171" text-anchor="middle">001011</text>
+        <text class="b4dS" x="636" y="171">registered, 10 to under 20</text>
+
+        <text class="b4dL" x="56" y="218">registered, trial, subscribed, 38.00 in total</text>
+        <text class="b4dV" x="470" y="219" text-anchor="middle">61</text>
+        <text class="b4dM" x="570" y="217" text-anchor="middle">111101</text>
+        <text class="b4dS" x="636" y="217">3 flags, 35 to under 60</text>
+
+        <text class="b4dN" x="40" y="258">Kettle &amp; Co's constructed rows carry no SKAN postbacks. These four users exist only in tonight's script.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the fourth user did five things and spent 38.00; the postback says 61 and nothing else</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write down the bucket table.</strong> Eight buckets, because three bits hold eight values. Each bucket is named by its lower bound in pounds: a revenue belongs to the highest bucket whose lower bound it reaches.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Python 3.11)</span>BUCKETS = [0, 0.01, 5, 10, 20, 35, 60, 100]     # lower bounds in GBP: bucket i means revenue &gt;= BUCKETS[i]
+LABELS = ['no revenue', 'under 5', '5 to under 10', '10 to under 20', '20 to under 35', '35 to under 60', '60 to under 100', '100 or more']
+def bucket(rev):
+    b = 0
+    for i, lo in enumerate(BUCKETS):
+        if rev &gt;= lo: b = i
+    return b</div>
+      </div>
+      <div class="step">
+        <p><strong>Encode four users, on paper first.</strong> Take the bucket number, add 8 if the user registered, 16 if they started a trial, 32 if they subscribed. Then let Python do the same thing with bit shifts and compare.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Python 3.11)</span>def encode(rev, registered, trial, subscribed):
+    return bucket(rev) | (registered &lt;&lt; 3) | (trial &lt;&lt; 4) | (subscribed &lt;&lt; 5)
+
+users = [('opened the app, nothing else', 0, 0, 0, 0), ('registered, no purchase', 0, 1, 0, 0),
+         ('registered, bought an 18.00 basket', 18.0, 1, 0, 0), ('registered, started a trial, subscribed at 14.00 and bought 24.00', 38.0, 1, 1, 1)]
+for name, rev, r, t, s in users:
+    cv = encode(rev, r, t, s)
+    print('%-68s -&gt; value %2d = binary %s' % (name, cv, format(cv, '06b')))
+
+-- 1. Four Kettle &amp; Co users (constructed)
+opened the app, nothing else                                         -&gt; value  0 = binary 000000
+registered, no purchase                                              -&gt; value  8 = binary 001000
+registered, bought an 18.00 basket                                   -&gt; value 11 = binary 001011
+registered, started a trial, subscribed at 14.00 and bought 24.00    -&gt; value 61 = binary 111101</div>
+      </div>
+      <div class="step">
+        <p><strong>Decode what a postback can say.</strong> This is the function your pipeline will run on every SKAN row. Decode 0, 8, 11, 61 and the largest possible value, 63.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Python 3.11)</span>def decode(cv):
+    return dict(revenue=LABELS[cv &amp; 7], registered=bool(cv &gt;&gt; 3 &amp; 1), trial=bool(cv &gt;&gt; 4 &amp; 1), subscribed=bool(cv &gt;&gt; 5 &amp; 1))
+
+for cv in (0, 8, 11, 61, 63):
+    print('value %2d = %s -&gt; %s' % (cv, format(cv, '06b'), decode(cv)))
+
+-- 2. Decoding what a postback can say
+value  0 = 000000 -&gt; {'revenue': 'no revenue', 'registered': False, 'trial': False, 'subscribed': False}
+value  8 = 001000 -&gt; {'revenue': 'no revenue', 'registered': True, 'trial': False, 'subscribed': False}
+value 11 = 001011 -&gt; {'revenue': '10 to under 20', 'registered': True, 'trial': False, 'subscribed': False}
+value 61 = 111101 -&gt; {'revenue': '35 to under 60', 'registered': True, 'trial': True, 'subscribed': True}
+value 63 = 111111 -&gt; {'revenue': '100 or more', 'registered': True, 'trial': True, 'subscribed': True}</div>
+      </div>
+      <div class="step">
+        <p><strong>Read value 61 against the user who produced it.</strong> The user subscribed at 14.00 and bought a 24.00 basket. The decoder returns a range, 35 to under 60, and three flags. The two amounts, the order of events and the basket itself are gone. That is not a bug in the decoder. It is the schema working.</p>
+      </div>
+      <div class="step">
+        <p><strong>Print what the schema cannot say.</strong> Two different revenues, one bucket.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Python 3.11)</span>print('distinct values available: %d' % 2 ** 6)
+print('revenue 20.00 and revenue 34.99 both land in bucket %d and %d: the postback cannot tell them apart' % (bucket(20.0), bucket(34.99)))
+print('no user id, no order id, no timestamp of the purchase: the value is all there is')
+
+-- 3. What the schema cannot say
+distinct values available: 64
+revenue 20.00 and revenue 34.99 both land in bucket 4 and 4: the postback cannot tell them apart
+no user id, no order id, no timestamp of the purchase: the value is all there is</div>
+      </div>
+      <div class="step">
+        <p><strong>Prove the round trip over all 64 values.</strong> Encode every combination of bucket and flags, decode it, and check you get back what you put in. If this ever prints anything but ok, the encoder and the decoder disagree and every report built on them is wrong.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (Python 3.11)</span>all_ok = all(decode(encode(BUCKETS[b], r, t, s)) == dict(revenue=LABELS[b], registered=bool(r), trial=bool(t), subscribed=bool(s))
+             for b in range(8) for r in (0, 1) for t in (0, 1) for s in (0, 1))
+print('round trip over all 64 values: %s' % ('ok' if all_ok else 'FAILED'))
+
+round trip over all 64 values: ok</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the schema as a one-page table for the marketing lead.</strong> No code. This is the artifact: the page that travels with every SKAN report, so that a reader who sees a value can look up what it means and what it cannot mean.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's conversion value schema, version 1 (constructed)</span>What the value holds      How to read it
+revenue bucket (0 to 7)   value modulo 8. Buckets start at 0, 0.01, 5, 10, 20, 35, 60, 100 GBP
+registered                +8   af_complete_registration happened
+trial                     +16  af_start_trial happened
+subscribed                +32  af_subscribe happened
+
+Examples                  0 = opened only     8 = registered, no revenue
+                          11 = registered, 10 to under 20     61 = all three, 35 to under 60
+
+Cannot say                the exact amount, which order, when, or who
+Lower bound of a bucket   included (AppsFlyer's Conversion Studio ranges include the upper bound instead)
+Schema version            1. Stored with every decoded row</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ All six bits on revenue</span>def encode(rev):
+    return min(int(rev // 2), 63)      # 64 revenue steps of 2 GBP, nothing else
+# a 14.00 subscriber and a 14.00 one-off basket both give 7:
+# the value cannot tell a subscriber from a one-off buyer</div>
+
+    <div class="callout tip">
+      <p><strong>Version the schema and store the version with every decoded value.</strong> A decoded row should carry three things: the raw value, what it decoded to, and which schema version did the decoding. Never overwrite the raw value. When the mapping changes, and it will, you can decode old postbacks with the old version and new ones with the new, instead of reading one number two ways.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Find the ATT field in your own iOS export.</strong> If it is not there, find out who configures the export and ask for it to be added. If it is, count rows by value and note how many carry an all-zeros IDFA.</li>
+      <li><strong>Audit one join.</strong> Pick a query in your warehouse that joins on an advertising ID. Check whether it filters out the zeros. If it does not, count how many rows it produces with and without the filter.</li>
+      <li><strong>Redesign Kettle's schema for a different question.</strong> The finance partner cares only about subscriptions. Spend the six bits differently, write the table, and list what your version can no longer say.</li>
+      <li><strong>Ask who owns your schema.</strong> Find out who last changed your app's conversion value mapping, when, and whether the date was written down anywhere a decoder could read it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · How many distinct fine conversion values can a SKAN postback carry?</p>
+      <button class="qopt" type="button">A · 6, one per bit</button>
+      <button class="qopt" type="button">B · 63, from 1 to 63</button>
+      <button class="qopt" type="button">C · 64, from 0 to 63</button>
+      <button class="qopt" type="button">D · 100, one per campaign ID</button>
+      <p class="qwhy">Six bits hold 2 to the power 6 values. Conversion Studio: "The CV is limited to 6 bits, resulting in 64 possible values (0-63)." Zero is a value too, and in Kettle's schema it means the user opened the app and did nothing else.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · In Kettle's constructed schema, what does conversion value 11 mean?</p>
+      <button class="qopt" type="button">A · Registered, revenue 10 to under 20, no trial, no subscription</button>
+      <button class="qopt" type="button">B · Eleven pounds of revenue</button>
+      <button class="qopt" type="button">C · Registered and subscribed, no revenue</button>
+      <button class="qopt" type="button">D · The eleventh campaign in the account</button>
+      <p class="qwhy">11 is 001011 in binary. The low three bits, 011, are bucket 3, which is 10 to under 20. The next bit, worth 8, is set: registered. The trial and subscribed bits are 0. The user who bought an 18.00 basket produced it.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Why can a SKAN postback not be joined to the orders table?</p>
+      <button class="qopt" type="button">A · Postbacks arrive in UTC and orders are in the app time zone</button>
+      <button class="qopt" type="button">B · The join needs Data Locker, which is a premium feature</button>
+      <button class="qopt" type="button">C · The conversion value is encrypted by Apple</button>
+      <button class="qopt" type="button">D · It carries no user-level identifier and no order ID, only a campaign and a value</button>
+      <p class="qwhy">There is nothing to join on. "SKAdNetwork reports don't contain user-level identifiers", and the value is a range and some flags, not an order. The conversion value is also not encrypted, which is exactly why postback copies exist.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The ATT field, its seven values, IDFA "populated with zeros"</span><span class="note">ATT implications (iOS 14+) and deprecation of LAT, support.appsflyer.com article 360014090597, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Aggregated Advanced Privacy: who it covers, what is restricted, what remains</span><span class="note">Apply Aggregated Advanced Privacy framework, support.appsflyer.com article 360018515798, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">SKAN postbacks: identifiers, windows, delays, crowd anonymity, no user-level data</span><span class="note">SKAdNetwork (SKAN) solution guide, support.appsflyer.com article 360011420698, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Six bits, fine and coarse values, revenue ranges, the 64-value ceiling</span><span class="note">SKAN Conversion Studio, support.appsflyer.com article 4403727223185, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Postback copies: why, from when, and what they do not replace</span><span class="note">Send SKAN and AdAttributionKit postback copies directly to AppsFlyer (iOS 15+), support.appsflyer.com article 4402320969617, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>waitForATTUserAuthorization</code>, <code>NSAdvertisingAttributionReportEndpoint</code>, the AdAttributionKit key</span><span class="note">Integrate SDK (iOS), dev.appsflyer.com/hc/docs/integrate-ios-sdk, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Android Privacy Sandbox</span><span class="note">Not covered: no AppsFlyer article was found on 10 December 2026. Conversion Studio setup in depth is also left to the article</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co's schema, its four users, and the three real-world stories</span><span class="note">Constructed: the schema is ours, not an AppsFlyer default; the code was run locally in Python 3.11; the stories are composites</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The ATT field</b><span>Not in a raw export unless requested. Four Apple values, three with the <code>af</code> prefix.</span></div>
+      <div class="cheat-item"><b>The zeros</b><span>No consent, IDFA is zeros. Zeros pass not-null checks. Filter on ATT before any IDFA join.</span></div>
+      <div class="cheat-item"><b>AAP</b><span>Non-consenting iOS 14.5+ users, paid media. Raw fields restricted; aggregates and owned media remain.</span></div>
+      <div class="cheat-item"><b>The postback</b><span>A campaign identifier and a conversion value. No user, no device, no precise time. Days late.</span></div>
+      <div class="cheat-item"><b>Six bits</b><span>64 values, 0 to 63. Every range given to revenue is taken from events. One SDK writes it.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>Bucket + 8 registered + 16 trial + 32 subscribed. 61 = 111101. Store the schema version.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You now know what is in the rows and what is deliberately not. Session 5, Getting the data out, is about the routes those rows take to your warehouse: the export page, Pull API, Data Locker and Push API, and the time zone, currency and field-list differences between them that make two exports of the same day disagree.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 4 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b3-in-app-events-revenue-and-server-to-server.html">← Previous: In-app events, revenue and server-to-server</a> &nbsp;·&nbsp; <a href="b5-getting-the-data-out.html">Next: Getting the data out →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

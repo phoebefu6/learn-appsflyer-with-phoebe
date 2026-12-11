@@ -1,0 +1,339 @@
+date,media_source,campaign,cost,cost_currency,clicks
+2026-08-01,Facebook Ads,uk_subscribe_prospecting,30.17,GBP,119
+2026-08-02,Facebook Ads,uk_subscribe_prospecting,21.79,GBP,86
+2026-08-03,Facebook Ads,uk_subscribe_prospecting,35.90,GBP,141
+2026-08-04,Facebook Ads,uk_subscribe_prospecting,34.12,GBP,134
+2026-08-05,Facebook Ads,uk_subscribe_prospecting,30.06,GBP,118
+2026-08-06,Facebook Ads,uk_subscribe_prospecting,38.21,GBP,150
+2026-08-07,Facebook Ads,uk_subscribe_prospecting,36.54,GBP,144
+2026-08-08,Facebook Ads,uk_subscribe_prospecting,29.03,GBP,114
+2026-08-09,Facebook Ads,uk_subscribe_prospecting,31.98,GBP,126
+2026-08-10,Facebook Ads,uk_subscribe_prospecting,31.33,GBP,123
+2026-08-11,Facebook Ads,uk_subscribe_prospecting,30.68,GBP,121
+2026-08-12,Facebook Ads,uk_subscribe_prospecting,30.12,GBP,119
+2026-08-13,Facebook Ads,uk_subscribe_prospecting,28.46,GBP,112
+2026-08-14,Facebook Ads,uk_subscribe_prospecting,36.85,GBP,145
+2026-08-15,Facebook Ads,uk_subscribe_prospecting,22.19,GBP,87
+2026-08-16,Facebook Ads,uk_subscribe_prospecting,24.00,GBP,94
+2026-08-17,Facebook Ads,uk_subscribe_prospecting,38.14,GBP,150
+2026-08-18,Facebook Ads,uk_subscribe_prospecting,29.60,GBP,116
+2026-08-19,Facebook Ads,uk_subscribe_prospecting,22.44,GBP,88
+2026-08-20,Facebook Ads,uk_subscribe_prospecting,34.47,GBP,136
+2026-08-21,Facebook Ads,uk_subscribe_prospecting,26.55,GBP,104
+2026-08-22,Facebook Ads,uk_subscribe_prospecting,25.51,GBP,100
+2026-08-23,Facebook Ads,uk_subscribe_prospecting,37.40,GBP,147
+2026-08-24,Facebook Ads,uk_subscribe_prospecting,25.87,GBP,102
+2026-08-25,Facebook Ads,uk_subscribe_prospecting,35.37,GBP,139
+2026-08-26,Facebook Ads,uk_subscribe_prospecting,25.64,GBP,101
+2026-08-27,Facebook Ads,uk_subscribe_prospecting,34.27,GBP,135
+2026-08-28,Facebook Ads,uk_subscribe_prospecting,23.00,GBP,90
+2026-08-29,Facebook Ads,uk_subscribe_prospecting,33.00,GBP,130
+2026-08-30,Facebook Ads,uk_subscribe_prospecting,36.11,GBP,142
+2026-08-31,Facebook Ads,uk_subscribe_prospecting,21.52,GBP,85
+2026-09-01,Facebook Ads,uk_subscribe_prospecting,36.04,GBP,142
+2026-09-02,Facebook Ads,uk_subscribe_prospecting,25.52,GBP,100
+2026-09-03,Facebook Ads,uk_subscribe_prospecting,31.45,GBP,124
+2026-09-04,Facebook Ads,uk_subscribe_prospecting,37.05,GBP,146
+2026-09-05,Facebook Ads,uk_subscribe_prospecting,36.01,GBP,142
+2026-09-06,Facebook Ads,uk_subscribe_prospecting,22.44,GBP,88
+2026-09-07,Facebook Ads,uk_subscribe_prospecting,28.76,GBP,113
+2026-09-08,Facebook Ads,uk_subscribe_prospecting,24.45,GBP,96
+2026-09-09,Facebook Ads,uk_subscribe_prospecting,37.06,GBP,146
+2026-09-10,Facebook Ads,uk_subscribe_prospecting,36.91,GBP,145
+2026-09-11,Facebook Ads,uk_subscribe_prospecting,31.39,GBP,123
+2026-09-12,Facebook Ads,uk_subscribe_prospecting,25.50,GBP,100
+2026-09-13,Facebook Ads,uk_subscribe_prospecting,30.66,GBP,121
+2026-09-14,Facebook Ads,uk_subscribe_prospecting,29.28,GBP,115
+2026-09-15,Facebook Ads,uk_subscribe_prospecting,29.23,GBP,115
+2026-09-16,Facebook Ads,uk_subscribe_prospecting,28.08,GBP,110
+2026-09-17,Facebook Ads,uk_subscribe_prospecting,26.06,GBP,103
+2026-09-18,Facebook Ads,uk_subscribe_prospecting,23.05,GBP,91
+2026-09-19,Facebook Ads,uk_subscribe_prospecting,21.86,GBP,86
+2026-09-20,Facebook Ads,uk_subscribe_prospecting,30.38,GBP,120
+2026-09-21,Facebook Ads,uk_subscribe_prospecting,34.96,GBP,138
+2026-09-22,Facebook Ads,uk_subscribe_prospecting,34.41,GBP,135
+2026-09-23,Facebook Ads,uk_subscribe_prospecting,27.94,GBP,110
+2026-09-24,Facebook Ads,uk_subscribe_prospecting,29.12,GBP,115
+2026-09-25,Facebook Ads,uk_subscribe_prospecting,32.11,GBP,126
+2026-09-26,Facebook Ads,uk_subscribe_prospecting,28.19,GBP,111
+2026-09-27,Facebook Ads,uk_subscribe_prospecting,34.34,GBP,135
+2026-09-28,Facebook Ads,uk_subscribe_prospecting,35.77,GBP,141
+2026-09-29,Facebook Ads,uk_subscribe_prospecting,33.41,GBP,131
+2026-09-30,Facebook Ads,uk_subscribe_prospecting,38.27,GBP,151
+2026-08-15,Facebook Ads,jp_launch_matcha,17.58,GBP,90
+2026-08-16,Facebook Ads,jp_launch_matcha,14.97,GBP,77
+2026-08-17,Facebook Ads,jp_launch_matcha,12.01,GBP,62
+2026-08-18,Facebook Ads,jp_launch_matcha,15.78,GBP,81
+2026-08-19,Facebook Ads,jp_launch_matcha,21.27,GBP,109
+2026-08-20,Facebook Ads,jp_launch_matcha,14.32,GBP,74
+2026-08-21,Facebook Ads,jp_launch_matcha,11.91,GBP,61
+2026-08-22,Facebook Ads,jp_launch_matcha,15.06,GBP,77
+2026-08-23,Facebook Ads,jp_launch_matcha,15.03,GBP,77
+2026-08-24,Facebook Ads,jp_launch_matcha,20.59,GBP,106
+2026-08-25,Facebook Ads,jp_launch_matcha,19.68,GBP,101
+2026-08-26,Facebook Ads,jp_launch_matcha,16.89,GBP,87
+2026-08-27,Facebook Ads,jp_launch_matcha,19.10,GBP,98
+2026-08-28,Facebook Ads,jp_launch_matcha,21.02,GBP,108
+2026-08-29,Facebook Ads,jp_launch_matcha,12.50,GBP,64
+2026-08-30,Facebook Ads,jp_launch_matcha,16.32,GBP,84
+2026-08-31,Facebook Ads,jp_launch_matcha,18.16,GBP,93
+2026-09-01,Facebook Ads,jp_launch_matcha,20.89,GBP,107
+2026-09-02,Facebook Ads,jp_launch_matcha,12.09,GBP,62
+2026-09-03,Facebook Ads,jp_launch_matcha,12.82,GBP,66
+2026-09-04,Facebook Ads,jp_launch_matcha,18.32,GBP,94
+2026-09-05,Facebook Ads,jp_launch_matcha,12.82,GBP,66
+2026-09-06,Facebook Ads,jp_launch_matcha,11.71,GBP,60
+2026-09-07,Facebook Ads,jp_launch_matcha,12.89,GBP,66
+2026-09-08,Facebook Ads,jp_launch_matcha,18.03,GBP,93
+2026-09-09,Facebook Ads,jp_launch_matcha,13.76,GBP,71
+2026-09-10,Facebook Ads,jp_launch_matcha,15.48,GBP,80
+2026-09-11,Facebook Ads,jp_launch_matcha,12.45,GBP,64
+2026-09-12,Facebook Ads,jp_launch_matcha,11.50,GBP,59
+2026-09-13,Facebook Ads,jp_launch_matcha,16.90,GBP,87
+2026-09-14,Facebook Ads,jp_launch_matcha,19.64,GBP,101
+2026-09-15,Facebook Ads,jp_launch_matcha,19.98,GBP,103
+2026-09-16,Facebook Ads,jp_launch_matcha,20.50,GBP,105
+2026-09-17,Facebook Ads,jp_launch_matcha,12.60,GBP,65
+2026-09-18,Facebook Ads,jp_launch_matcha,18.12,GBP,93
+2026-09-19,Facebook Ads,jp_launch_matcha,14.65,GBP,75
+2026-09-20,Facebook Ads,jp_launch_matcha,12.15,GBP,62
+2026-09-21,Facebook Ads,jp_launch_matcha,17.79,GBP,92
+2026-09-22,Facebook Ads,jp_launch_matcha,13.17,GBP,68
+2026-09-23,Facebook Ads,jp_launch_matcha,17.68,GBP,91
+2026-09-24,Facebook Ads,jp_launch_matcha,17.65,GBP,91
+2026-09-25,Facebook Ads,jp_launch_matcha,14.15,GBP,73
+2026-09-26,Facebook Ads,jp_launch_matcha,19.03,GBP,98
+2026-09-27,Facebook Ads,jp_launch_matcha,13.72,GBP,71
+2026-09-28,Facebook Ads,jp_launch_matcha,14.04,GBP,72
+2026-09-29,Facebook Ads,jp_launch_matcha,20.94,GBP,108
+2026-09-30,Facebook Ads,jp_launch_matcha,18.34,GBP,94
+2026-08-01,Facebook Ads,uk_creators_boost,,,62
+2026-08-02,Facebook Ads,uk_creators_boost,,,64
+2026-08-03,Facebook Ads,uk_creators_boost,,,83
+2026-08-04,Facebook Ads,uk_creators_boost,,,48
+2026-08-05,Facebook Ads,uk_creators_boost,,,63
+2026-08-06,Facebook Ads,uk_creators_boost,,,49
+2026-08-07,Facebook Ads,uk_creators_boost,,,80
+2026-08-08,Facebook Ads,uk_creators_boost,,,70
+2026-08-09,Facebook Ads,uk_creators_boost,,,49
+2026-08-10,Facebook Ads,uk_creators_boost,,,67
+2026-08-11,Facebook Ads,uk_creators_boost,,,53
+2026-08-12,Facebook Ads,uk_creators_boost,,,53
+2026-08-13,Facebook Ads,uk_creators_boost,,,64
+2026-08-14,Facebook Ads,uk_creators_boost,,,67
+2026-08-15,Facebook Ads,uk_creators_boost,,,75
+2026-08-16,Facebook Ads,uk_creators_boost,,,83
+2026-08-17,Facebook Ads,uk_creators_boost,,,52
+2026-08-18,Facebook Ads,uk_creators_boost,,,61
+2026-08-19,Facebook Ads,uk_creators_boost,,,65
+2026-08-20,Facebook Ads,uk_creators_boost,,,64
+2026-08-21,Facebook Ads,uk_creators_boost,,,82
+2026-08-22,Facebook Ads,uk_creators_boost,,,58
+2026-08-23,Facebook Ads,uk_creators_boost,,,55
+2026-08-24,Facebook Ads,uk_creators_boost,,,76
+2026-08-25,Facebook Ads,uk_creators_boost,,,70
+2026-08-26,Facebook Ads,uk_creators_boost,,,71
+2026-08-27,Facebook Ads,uk_creators_boost,,,72
+2026-08-28,Facebook Ads,uk_creators_boost,,,65
+2026-08-29,Facebook Ads,uk_creators_boost,,,63
+2026-08-30,Facebook Ads,uk_creators_boost,,,56
+2026-08-31,Facebook Ads,uk_creators_boost,,,78
+2026-09-01,Facebook Ads,uk_creators_boost,,,56
+2026-09-02,Facebook Ads,uk_creators_boost,,,65
+2026-09-03,Facebook Ads,uk_creators_boost,,,70
+2026-09-04,Facebook Ads,uk_creators_boost,,,82
+2026-09-05,Facebook Ads,uk_creators_boost,,,71
+2026-09-06,Facebook Ads,uk_creators_boost,,,81
+2026-09-07,Facebook Ads,uk_creators_boost,,,63
+2026-09-08,Facebook Ads,uk_creators_boost,,,47
+2026-09-09,Facebook Ads,uk_creators_boost,,,67
+2026-09-10,Facebook Ads,uk_creators_boost,,,67
+2026-09-11,Facebook Ads,uk_creators_boost,,,52
+2026-09-12,Facebook Ads,uk_creators_boost,,,77
+2026-09-13,Facebook Ads,uk_creators_boost,,,68
+2026-09-14,Facebook Ads,uk_creators_boost,,,65
+2026-09-15,Facebook Ads,uk_creators_boost,,,81
+2026-09-16,Facebook Ads,uk_creators_boost,,,48
+2026-09-17,Facebook Ads,uk_creators_boost,,,56
+2026-09-18,Facebook Ads,uk_creators_boost,,,49
+2026-09-19,Facebook Ads,uk_creators_boost,,,81
+2026-09-20,Facebook Ads,uk_creators_boost,,,52
+2026-09-21,Facebook Ads,uk_creators_boost,,,69
+2026-09-22,Facebook Ads,uk_creators_boost,,,50
+2026-09-23,Facebook Ads,uk_creators_boost,,,78
+2026-09-24,Facebook Ads,uk_creators_boost,,,78
+2026-09-25,Facebook Ads,uk_creators_boost,,,73
+2026-09-26,Facebook Ads,uk_creators_boost,,,50
+2026-09-27,Facebook Ads,uk_creators_boost,,,52
+2026-09-28,Facebook Ads,uk_creators_boost,,,47
+2026-09-29,Facebook Ads,uk_creators_boost,,,52
+2026-09-30,Facebook Ads,uk_creators_boost,,,65
+2026-08-01,Apple Search Ads,uk_brand_search,14.45,GBP,23
+2026-08-02,Apple Search Ads,uk_brand_search,15.23,GBP,24
+2026-08-03,Apple Search Ads,uk_brand_search,16.28,GBP,26
+2026-08-04,Apple Search Ads,uk_brand_search,15.79,GBP,25
+2026-08-05,Apple Search Ads,uk_brand_search,13.39,GBP,21
+2026-08-06,Apple Search Ads,uk_brand_search,12.23,GBP,20
+2026-08-07,Apple Search Ads,uk_brand_search,9.17,GBP,15
+2026-08-08,Apple Search Ads,uk_brand_search,11.39,GBP,18
+2026-08-09,Apple Search Ads,uk_brand_search,11.91,GBP,19
+2026-08-10,Apple Search Ads,uk_brand_search,16.63,GBP,27
+2026-08-11,Apple Search Ads,uk_brand_search,9.14,GBP,15
+2026-08-12,Apple Search Ads,uk_brand_search,16.17,GBP,26
+2026-08-13,Apple Search Ads,uk_brand_search,12.83,GBP,21
+2026-08-14,Apple Search Ads,uk_brand_search,15.57,GBP,25
+2026-08-15,Apple Search Ads,uk_brand_search,8.97,GBP,14
+2026-08-16,Apple Search Ads,uk_brand_search,9.36,GBP,15
+2026-08-17,Apple Search Ads,uk_brand_search,12.06,GBP,19
+2026-08-18,Apple Search Ads,uk_brand_search,15.77,GBP,25
+2026-08-19,Apple Search Ads,uk_brand_search,14.71,GBP,24
+2026-08-20,Apple Search Ads,uk_brand_search,11.07,GBP,18
+2026-08-21,Apple Search Ads,uk_brand_search,16.27,GBP,26
+2026-08-22,Apple Search Ads,uk_brand_search,16.13,GBP,26
+2026-08-23,Apple Search Ads,uk_brand_search,12.51,GBP,20
+2026-08-24,Apple Search Ads,uk_brand_search,12.06,GBP,19
+2026-08-25,Apple Search Ads,uk_brand_search,14.85,GBP,24
+2026-08-26,Apple Search Ads,uk_brand_search,15.83,GBP,25
+2026-08-27,Apple Search Ads,uk_brand_search,11.16,GBP,18
+2026-08-28,Apple Search Ads,uk_brand_search,16.58,GBP,27
+2026-08-29,Apple Search Ads,uk_brand_search,12.57,GBP,20
+2026-08-30,Apple Search Ads,uk_brand_search,16.07,GBP,26
+2026-08-31,Apple Search Ads,uk_brand_search,12.45,GBP,20
+2026-09-01,Apple Search Ads,uk_brand_search,13.15,GBP,21
+2026-09-02,Apple Search Ads,uk_brand_search,12.48,GBP,20
+2026-09-03,Apple Search Ads,uk_brand_search,11.30,GBP,18
+2026-09-04,Apple Search Ads,uk_brand_search,9.01,GBP,14
+2026-09-05,Apple Search Ads,uk_brand_search,10.92,GBP,17
+2026-09-06,Apple Search Ads,uk_brand_search,11.36,GBP,18
+2026-09-07,Apple Search Ads,uk_brand_search,13.55,GBP,22
+2026-09-08,Apple Search Ads,uk_brand_search,9.11,GBP,15
+2026-09-09,Apple Search Ads,uk_brand_search,9.08,GBP,15
+2026-09-10,Apple Search Ads,uk_brand_search,9.47,GBP,15
+2026-09-11,Apple Search Ads,uk_brand_search,9.62,GBP,15
+2026-09-12,Apple Search Ads,uk_brand_search,16.23,GBP,26
+2026-09-13,Apple Search Ads,uk_brand_search,15.54,GBP,25
+2026-09-14,Apple Search Ads,uk_brand_search,11.32,GBP,18
+2026-09-15,Apple Search Ads,uk_brand_search,13.01,GBP,21
+2026-09-16,Apple Search Ads,uk_brand_search,11.33,GBP,18
+2026-09-17,Apple Search Ads,uk_brand_search,11.49,GBP,18
+2026-09-18,Apple Search Ads,uk_brand_search,13.43,GBP,22
+2026-09-19,Apple Search Ads,uk_brand_search,16.22,GBP,26
+2026-09-20,Apple Search Ads,uk_brand_search,13.21,GBP,21
+2026-09-21,Apple Search Ads,uk_brand_search,13.68,GBP,22
+2026-09-22,Apple Search Ads,uk_brand_search,13.48,GBP,22
+2026-09-23,Apple Search Ads,uk_brand_search,12.24,GBP,20
+2026-09-24,Apple Search Ads,uk_brand_search,13.37,GBP,21
+2026-09-25,Apple Search Ads,uk_brand_search,16.11,GBP,26
+2026-09-26,Apple Search Ads,uk_brand_search,10.89,GBP,17
+2026-09-27,Apple Search Ads,uk_brand_search,10.30,GBP,17
+2026-09-28,Apple Search Ads,uk_brand_search,8.96,GBP,14
+2026-09-29,Apple Search Ads,uk_brand_search,11.83,GBP,19
+2026-09-30,Apple Search Ads,uk_brand_search,9.73,GBP,16
+2026-08-01,steepmedia_int,uk_autumn_blend_cpi,9.23,GBP,4662
+2026-08-02,steepmedia_int,uk_autumn_blend_cpi,10.87,GBP,5487
+2026-08-03,steepmedia_int,uk_autumn_blend_cpi,8.37,GBP,4226
+2026-08-04,steepmedia_int,uk_autumn_blend_cpi,11.31,GBP,5710
+2026-08-05,steepmedia_int,uk_autumn_blend_cpi,9.50,GBP,4799
+2026-08-06,steepmedia_int,uk_autumn_blend_cpi,11.19,GBP,5653
+2026-08-07,steepmedia_int,uk_autumn_blend_cpi,11.10,GBP,5607
+2026-08-08,steepmedia_int,uk_autumn_blend_cpi,10.68,GBP,5394
+2026-08-09,steepmedia_int,uk_autumn_blend_cpi,10.27,GBP,5187
+2026-08-10,steepmedia_int,uk_autumn_blend_cpi,9.01,GBP,4551
+2026-08-11,steepmedia_int,uk_autumn_blend_cpi,11.60,GBP,5860
+2026-08-12,steepmedia_int,uk_autumn_blend_cpi,12.02,GBP,6073
+2026-08-13,steepmedia_int,uk_autumn_blend_cpi,11.66,GBP,5891
+2026-08-14,steepmedia_int,uk_autumn_blend_cpi,7.19,GBP,3630
+2026-08-15,steepmedia_int,uk_autumn_blend_cpi,12.08,GBP,6101
+2026-08-16,steepmedia_int,uk_autumn_blend_cpi,11.96,GBP,6040
+2026-08-17,steepmedia_int,uk_autumn_blend_cpi,10.10,GBP,5103
+2026-08-18,steepmedia_int,uk_autumn_blend_cpi,9.89,GBP,4993
+2026-08-19,steepmedia_int,uk_autumn_blend_cpi,7.78,GBP,3930
+2026-08-20,steepmedia_int,uk_autumn_blend_cpi,8.64,GBP,4365
+2026-08-21,steepmedia_int,uk_autumn_blend_cpi,8.64,GBP,4363
+2026-08-22,steepmedia_int,uk_autumn_blend_cpi,9.53,GBP,4811
+2026-08-23,steepmedia_int,uk_autumn_blend_cpi,12.42,GBP,6273
+2026-08-24,steepmedia_int,uk_autumn_blend_cpi,11.39,GBP,5751
+2026-08-25,steepmedia_int,uk_autumn_blend_cpi,11.21,GBP,5659
+2026-08-26,steepmedia_int,uk_autumn_blend_cpi,11.18,GBP,5645
+2026-08-27,steepmedia_int,uk_autumn_blend_cpi,7.02,GBP,3546
+2026-08-28,steepmedia_int,uk_autumn_blend_cpi,9.57,GBP,4833
+2026-08-29,steepmedia_int,uk_autumn_blend_cpi,10.39,GBP,5245
+2026-08-30,steepmedia_int,uk_autumn_blend_cpi,7.53,GBP,3804
+2026-08-31,steepmedia_int,uk_autumn_blend_cpi,12.04,GBP,6081
+2026-09-01,steepmedia_int,uk_autumn_blend_cpi,12.14,GBP,6132
+2026-09-02,steepmedia_int,uk_autumn_blend_cpi,10.18,GBP,5142
+2026-09-03,steepmedia_int,uk_autumn_blend_cpi,12.44,GBP,6282
+2026-09-04,steepmedia_int,uk_autumn_blend_cpi,10.47,GBP,5288
+2026-09-05,steepmedia_int,uk_autumn_blend_cpi,12.14,GBP,6130
+2026-09-06,steepmedia_int,uk_autumn_blend_cpi,7.98,GBP,4032
+2026-09-07,steepmedia_int,uk_autumn_blend_cpi,11.07,GBP,5593
+2026-09-08,steepmedia_int,uk_autumn_blend_cpi,12.60,GBP,6364
+2026-09-09,steepmedia_int,uk_autumn_blend_cpi,9.56,GBP,4827
+2026-09-10,steepmedia_int,uk_autumn_blend_cpi,8.70,GBP,4393
+2026-09-11,steepmedia_int,uk_autumn_blend_cpi,11.74,GBP,5931
+2026-09-12,steepmedia_int,uk_autumn_blend_cpi,9.10,GBP,4594
+2026-09-13,steepmedia_int,uk_autumn_blend_cpi,7.74,GBP,3910
+2026-09-14,steepmedia_int,uk_autumn_blend_cpi,7.08,GBP,3577
+2026-09-15,steepmedia_int,uk_autumn_blend_cpi,8.27,GBP,4176
+2026-09-16,steepmedia_int,uk_autumn_blend_cpi,9.42,GBP,4758
+2026-09-17,steepmedia_int,uk_autumn_blend_cpi,9.55,GBP,4823
+2026-09-18,steepmedia_int,uk_autumn_blend_cpi,12.10,GBP,6111
+2026-09-19,steepmedia_int,uk_autumn_blend_cpi,8.66,GBP,4372
+2026-09-20,steepmedia_int,uk_autumn_blend_cpi,11.52,GBP,5820
+2026-09-21,steepmedia_int,uk_autumn_blend_cpi,8.65,GBP,4367
+2026-09-22,steepmedia_int,uk_autumn_blend_cpi,9.75,GBP,4923
+2026-09-23,steepmedia_int,uk_autumn_blend_cpi,11.72,GBP,5917
+2026-09-24,steepmedia_int,uk_autumn_blend_cpi,7.81,GBP,3943
+2026-09-25,steepmedia_int,uk_autumn_blend_cpi,11.39,GBP,5752
+2026-09-26,steepmedia_int,uk_autumn_blend_cpi,9.11,GBP,4600
+2026-09-27,steepmedia_int,uk_autumn_blend_cpi,12.12,GBP,6119
+2026-09-28,steepmedia_int,uk_autumn_blend_cpi,12.46,GBP,6291
+2026-09-29,steepmedia_int,uk_autumn_blend_cpi,7.97,GBP,4025
+2026-09-30,steepmedia_int,uk_autumn_blend_cpi,7.21,GBP,3642
+2026-08-15,brewreach_int,jp_launch_cpi,8.41,GBP,12
+2026-08-16,brewreach_int,jp_launch_cpi,8.90,GBP,12
+2026-08-17,brewreach_int,jp_launch_cpi,5.42,GBP,8
+2026-08-18,brewreach_int,jp_launch_cpi,6.49,GBP,9
+2026-08-19,brewreach_int,jp_launch_cpi,6.44,GBP,9
+2026-08-20,brewreach_int,jp_launch_cpi,6.90,GBP,10
+2026-08-21,brewreach_int,jp_launch_cpi,5.15,GBP,7
+2026-08-22,brewreach_int,jp_launch_cpi,6.02,GBP,8
+2026-08-23,brewreach_int,jp_launch_cpi,6.97,GBP,10
+2026-08-24,brewreach_int,jp_launch_cpi,6.75,GBP,9
+2026-08-25,brewreach_int,jp_launch_cpi,8.10,GBP,11
+2026-08-26,brewreach_int,jp_launch_cpi,7.69,GBP,11
+2026-08-27,brewreach_int,jp_launch_cpi,7.35,GBP,10
+2026-08-28,brewreach_int,jp_launch_cpi,7.25,GBP,10
+2026-08-29,brewreach_int,jp_launch_cpi,7.17,GBP,10
+2026-08-30,brewreach_int,jp_launch_cpi,6.97,GBP,10
+2026-08-31,brewreach_int,jp_launch_cpi,6.73,GBP,9
+2026-09-01,brewreach_int,jp_launch_cpi,6.38,GBP,9
+2026-09-02,brewreach_int,jp_launch_cpi,5.99,GBP,8
+2026-09-03,brewreach_int,jp_launch_cpi,7.71,GBP,11
+2026-09-04,brewreach_int,jp_launch_cpi,6.52,GBP,9
+2026-09-05,brewreach_int,jp_launch_cpi,6.88,GBP,10
+2026-09-06,brewreach_int,jp_launch_cpi,6.97,GBP,10
+2026-09-07,brewreach_int,jp_launch_cpi,8.30,GBP,12
+2026-09-08,brewreach_int,jp_launch_cpi,5.70,GBP,8
+2026-09-09,brewreach_int,jp_launch_cpi,7.66,GBP,11
+2026-09-10,brewreach_int,jp_launch_cpi,6.24,GBP,9
+2026-09-11,brewreach_int,jp_launch_cpi,8.02,GBP,11
+2026-09-12,brewreach_int,jp_launch_cpi,6.14,GBP,9
+2026-09-13,brewreach_int,jp_launch_cpi,8.07,GBP,11
+2026-09-14,brewreach_int,jp_launch_cpi,8.36,GBP,12
+2026-09-15,brewreach_int,jp_launch_cpi,9.31,GBP,13
+2026-09-16,brewreach_int,jp_launch_cpi,8.56,GBP,12
+2026-09-17,brewreach_int,jp_launch_cpi,5.20,GBP,7
+2026-09-18,brewreach_int,jp_launch_cpi,7.24,GBP,10
+2026-09-19,brewreach_int,jp_launch_cpi,8.58,GBP,12
+2026-09-20,brewreach_int,jp_launch_cpi,8.67,GBP,12
+2026-09-21,brewreach_int,jp_launch_cpi,9.15,GBP,13
+2026-09-22,brewreach_int,jp_launch_cpi,8.62,GBP,12
+2026-09-23,brewreach_int,jp_launch_cpi,7.76,GBP,11
+2026-09-24,brewreach_int,jp_launch_cpi,8.25,GBP,11
+2026-09-25,brewreach_int,jp_launch_cpi,8.76,GBP,12
+2026-09-26,brewreach_int,jp_launch_cpi,8.15,GBP,11
+2026-09-27,brewreach_int,jp_launch_cpi,6.28,GBP,9
+2026-09-28,brewreach_int,jp_launch_cpi,5.91,GBP,8
+2026-09-29,brewreach_int,jp_launch_cpi,8.68,GBP,12
+2026-09-30,brewreach_int,jp_launch_cpi,5.21,GBP,7

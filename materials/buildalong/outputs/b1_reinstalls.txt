@@ -1,0 +1,26 @@
+# b1 - install rows, reinstall rows and the 90-day re-attribution window
+# constructed Kettle & Co rows (materials/data); python 3.11.11, duckdb 1.5.3
+
+-- 1. What kinds of rows are in the installs table
+event_name  row_count
+install     1688     
+reinstall   62       
+
+-- 2. Reinstall rows carry a customer_user_id (the app set it before start)
+platform  reinstall_rows  with_cuid
+android   32              32       
+ios       30              30       
+
+-- 3. Each reinstall linked to its first install through the customer_user_id on the events
+reinstalls_linked  min_days  max_days  inside_90_days
+62                 5         25        62            
+
+-- 4. Three of them
+reinstall_id           original_id            original_install     reinstall_time       days_after
+1785039674190-4692290  1785007966514-5357374  2026-08-01 11:15:09  2026-08-08 16:05:48  7         
+1785039602919-3749729  1785008132813-7556683  2026-08-02 12:17:08  2026-08-09 09:12:54  7         
+1785039959274-8462534  1785008861361-7191751  2026-08-06 18:41:22  2026-08-12 19:56:48  6         
+
+-- 5. What a naive count(*) would call installs
+all_rows  install_rows  distinct_installs
+1750      1688          1630             

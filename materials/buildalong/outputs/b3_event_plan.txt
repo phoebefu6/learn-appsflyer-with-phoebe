@@ -1,0 +1,50 @@
+# b3 - event plan audit
+# constructed Kettle & Co rows (materials/data); python 3.11.11, duckdb 1.5.3
+
+-- 1. Event names against the plan (documented limit: 100 characters)
+event_name                row_count  plan_status  name_length
+af_add_to_cart            1570       in plan      14         
+brew_timer_started        1443       in plan      18         
+af_complete_registration  1025       in plan      24         
+af_initiated_checkout     1005       in plan      21         
+af_purchase               774        in plan      11         
+reorder_tapped            520        in plan      14         
+af_start_trial            208        in plan      14         
+af_subscribe              203        in plan      12         
+add_to_cart               41         NOT IN PLAN  11         
+
+-- 2. Revenue events: the three parameters the contract demands
+event_name    row_count  no_af_revenue  revenue_without_af_currency  no_af_order_id
+af_purchase   774        23             51                           0             
+af_subscribe  203        0              0                            0             
+
+-- 3. What the missing af_currency turned into (documented default: USD)
+event_revenue_currency  row_count  sum_event_revenue  sum_event_revenue_gbp
+GBP                     707        13607.50           13607.50             
+JPY                     196        669200.00          3521.70              
+USD                     51         55294.50           44235.60             
+
+-- 4. The USD rows by country: Kettle sells in GBP and JPY only
+country_code  usd_rows  smallest  largest
+GB            37        8.50      40.00  
+JP            14        1800.00   7200.00
+
+-- 5. One order, one row? (S2S events are never deduplicated)
+order_rows  distinct_orders  duplicate_rows  s2s_rows
+977         913              64              129     
+
+-- 6. customer_user_id coverage by event (events before it is set do not carry it)
+event_name                row_count  without_cuid
+af_add_to_cart            1570       0           
+brew_timer_started        1443       532         
+af_complete_registration  1025       0           
+af_initiated_checkout     1005       0           
+af_purchase               774        0           
+reorder_tapped            520        0           
+af_start_trial            208        0           
+af_subscribe              203        0           
+add_to_cart               41         0           
+
+-- 7. And on the install rows
+install_rows  with_cuid
+1688          0        

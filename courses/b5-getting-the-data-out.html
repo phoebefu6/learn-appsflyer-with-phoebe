@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 5 of 8. Getting the data out: the Export data page, Pull API, Push API, Data Locker and Master API as documented, the Pull API parameters that set time zone and currency, the raw data field dictionary, and a local profile of two constructed reports before any metric is trusted.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Getting the data out - learn appsflyer with phoebe">
+<meta property="og:description" content="Builder session 5 of 8. Five doors out of AppsFlyer, each with its own clock and currency, and a profile that finds 1,266 events stamped before their own install.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/courses/b5-getting-the-data-out.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getting the data out - learn appsflyer with phoebe">
+<meta name="twitter:description" content="Builder session 5 of 8. Five delivery tools, the Pull API parameters, the field dictionary and a profile before any metric.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 5 · Getting the data out - learn appsflyer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-appsflyer-with-phoebe</a> / Builder session 5 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn AppsFlyer with Phoebe · Builder track · Session 5 of 8</div>
+    <h1>Getting the <span class="accent">data out</span></h1>
+    <p class="sub">The rows are in AppsFlyer. Your metrics are built somewhere else. Between the two sit five delivery tools, and each one makes its own quiet choices: which clock the timestamps use, which currency the revenue is in, how many rows it will hand over before it stops, and how it spells a column name. Tonight we read those choices off AppsFlyer's own help pages, then load Kettle &amp; Co's two constructed reports and profile them before trusting a single number.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Data analysts, analytics engineers, marketing data owners</span>
+      <span class="chip audience">API calls shown from the docs, SQL run locally</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Five doors, one dictionary</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: load and profile</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">At Kettle &amp; Co (constructed) the marketing lead downloaded the installs report from the Export data page, because that is the page they know. A week later one of the three analysts pulled in-app events through an API, because a script can be scheduled and a download cannot. Both files landed in the same folder with sensible names. Two doors, two time zones, and nobody wrote down which was which. Nothing looked wrong until somebody joined them. Nobody here needs an AppsFlyer account: the delivery tools and their parameters are shown from the help center, and everything you run tonight is SQL on constructed rows.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-table map of the five ways data leaves AppsFlyer, with the clock and currency of each, and an eight-query profile you can run on any pair of installs and events extracts. On Kettle's constructed rows the profile raises two red flags before a single metric is computed: three currencies on the revenue rows, and 1,266 events stamped before their own install.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the five ways data leaves AppsFlyer</span>
+      <h2>Five doors, and each one has its own clock</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">AppsFlyer's raw data overview opens with the short version: "Raw data reports are available via download, API, and Data Locker." Unpack that and add the aggregate side, and a data team meets five tools: the Export data page, Pull API, Push API, Data Locker and Master API. They do not differ in what happened. They differ in how what happened is stamped.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five doors out of AppsFlyer, as documented. Export data page: raw rows, you download a CSV for one app, not scriptable, stamped in the app time zone. Pull API: raw or aggregate CSV for one app, pulled by your script, up to 1M rows a call for raw data, UTC by default. Push API, a premium feature: raw messages sent to your server as JSON within minutes, carrying UTC and the app time zone. Data Locker, a premium feature: raw and aggregate files that land in your cloud storage as CSV or Parquet, UTC. Master API: aggregate KPIs pulled by your script as CSV or JSON, up to 200K rows, UTC by default according to its own article. The Export data page is the one door that uses the app clock only.">
+        <defs>
+          <filter id="b5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="51" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b5aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5aA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b5aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5aM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b5aH" x="40" y="26">FIVE DOORS OUT OF APPSFLYER, AND THE CLOCK ON EACH (AS DOCUMENTED)</text>
+
+        <g filter="url(#b5aSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="800" height="36" rx="8" fill="url(#b5aHc)"/>
+          <path d="M116 82 L116 106" marker-end="url(#b5aAr)"/>
+          <path d="M278 82 L278 106" marker-end="url(#b5aAr)"/>
+          <path d="M440 82 L440 106" marker-end="url(#b5aAr)"/>
+          <path d="M602 82 L602 106" marker-end="url(#b5aAr)"/>
+          <path d="M764 82 L764 106" marker-end="url(#b5aAr)"/>
+          <rect x="40" y="112" width="152" height="148" rx="10" transform="rotate(-0.3 116 186)" fill="#FFFFFF"/>
+          <rect x="202" y="112" width="152" height="148" rx="10" transform="rotate(0.3 278 186)" fill="#FFFFFF"/>
+          <rect x="364" y="112" width="152" height="148" rx="10" transform="rotate(-0.3 440 186)" fill="#FFFFFF"/>
+          <rect x="526" y="112" width="152" height="148" rx="10" transform="rotate(0.3 602 186)" fill="#FFFFFF"/>
+          <rect x="688" y="112" width="152" height="148" rx="10" transform="rotate(-0.3 764 186)" fill="#FFFFFF"/>
+          <rect x="52" y="216" width="128" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="214" y="216" width="128" height="30" rx="6" fill="#DCE9FF"/>
+          <rect x="376" y="216" width="128" height="30" rx="6" fill="#DCE9FF"/>
+          <rect x="538" y="216" width="128" height="30" rx="6" fill="#DCE9FF"/>
+          <rect x="700" y="216" width="128" height="30" rx="6" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b5aH" x="440" y="65" text-anchor="middle">APPSFLYER: ONE SET OF ROWS BEHIND EVERY DOOR</text>
+
+        <text class="b5aH" x="52" y="134">EXPORT DATA PAGE</text>
+        <text class="b5aL" x="52" y="154">raw rows</text>
+        <text class="b5aS" x="52" y="172">you download it</text>
+        <text class="b5aS" x="52" y="188">CSV, one app</text>
+        <text class="b5aS" x="52" y="204">not scriptable</text>
+        <text class="b5aL" x="116" y="236" text-anchor="middle">app time zone</text>
+
+        <text class="b5aH" x="214" y="134">PULL API</text>
+        <text class="b5aL" x="214" y="154">raw or aggregate</text>
+        <text class="b5aS" x="214" y="172">your script pulls</text>
+        <text class="b5aS" x="214" y="188">CSV, one app</text>
+        <text class="b5aS" x="214" y="204">1M rows a call, raw</text>
+        <text class="b5aL" x="278" y="236" text-anchor="middle">UTC by default</text>
+
+        <text class="b5aH" x="376" y="134">PUSH API</text>
+        <text class="b5aL" x="376" y="154">raw messages</text>
+        <text class="b5aS" x="376" y="172">sent to your server</text>
+        <text class="b5aS" x="376" y="188">JSON, in minutes</text>
+        <text class="b5aA" x="376" y="204">premium feature</text>
+        <text class="b5aL" x="440" y="236" text-anchor="middle">UTC + app zone</text>
+
+        <text class="b5aH" x="538" y="134">DATA LOCKER</text>
+        <text class="b5aL" x="538" y="154">raw and aggregate</text>
+        <text class="b5aS" x="538" y="172">lands in your cloud</text>
+        <text class="b5aS" x="538" y="188">CSV or Parquet</text>
+        <text class="b5aA" x="538" y="204">premium feature</text>
+        <text class="b5aL" x="602" y="236" text-anchor="middle">UTC</text>
+
+        <text class="b5aH" x="700" y="134">MASTER API</text>
+        <text class="b5aL" x="700" y="154">aggregate KPIs</text>
+        <text class="b5aS" x="700" y="172">your script pulls</text>
+        <text class="b5aS" x="700" y="188">CSV or JSON</text>
+        <text class="b5aS" x="700" y="204">up to 200K rows</text>
+        <text class="b5aL" x="764" y="236" text-anchor="middle">UTC by default</text>
+
+        <text class="b5aN" x="40" y="284">Coral: the one door that stamps times on the app's clock only. Mix it with a UTC door and rows drift.</text>
+        <text class="b5aN" x="40" y="302">Master API: its article says UTC by default, the field dictionary says app time zone. Check yours.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same install leaves through five doors, and only the Export data page stamps it on the app's clock alone</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Five doors<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every cell below is from the help center articles listed at the foot of this page, shown from the official docs and not from a logged-in account. Where the articles say nothing, the cell says so. One rule sits above the whole table: raw reports are dated by when things happened, "The report date range relates to the activity (actual) date the event took place.", and the same article adds "This is in contrast to aggregated reports where the date range is LTV-based."</p>
+        <table class="clean">
+          <thead><tr><th>Tool</th><th>Raw or aggregate</th><th>How it arrives</th><th>Time zone</th><th>Currency</th><th>Limits and history</th><th>Freshness</th></tr></thead>
+          <tbody>
+            <tr><td>Export data page</td><td>Raw, CSV, one app</td><td>A person downloads it in the interface. Not scriptable</td><td>App-specific</td><td>App-specific</td><td>Rows per download: not stated in the articles read. History follows the general rule: "In general, data is available for the previous 90 days."</td><td>Continuously updated</td></tr>
+            <tr><td>Pull API, raw data</td><td>Raw, CSV, one app</td><td>Your script calls it</td><td>Selectable. Default: UTC</td><td>Selectable. Default: USD</td><td>"1M rows per call" at most, and only up to 200K unless you ask for more. 90 days. Report generation quotas apply; the number is not in the articles read</td><td>Continuously updated; uninstalls and ad revenue are daily</td></tr>
+            <tr><td>Pull API, aggregate data</td><td>Aggregate, CSV</td><td>Your script calls it</td><td>UTC unless the parameter is sent</td><td>Always the app-specific currency</td><td>"API calls return a max. of 200K rows." Aggregated LTV data for up to 25 months</td><td>Same as the equivalent report on the Export Data page; cost can lag by hours</td></tr>
+            <tr><td>Push API (premium feature)</td><td>Raw messages, JSON or query parameters</td><td>AppsFlyer sends each message to your server</td><td>UTC + app-specific</td><td>USD + app-specific</td><td>No history. Up to 6 endpoints per app. Data can be lost: "Yes, if receiving servers are down"</td><td>Minutes after the event is recorded</td></tr>
+            <tr><td>Data Locker (premium feature)</td><td>Raw and aggregate, CSV or Parquet, many apps</td><td>Files are written to storage you own, or to a warehouse</td><td>UTC</td><td>USD</td><td>"No volume limitations". "Data availability window: 14 days."</td><td>"Continuously updated with a lag of several hours"</td></tr>
+            <tr><td>Master API</td><td>Aggregate KPIs, CSV or JSON, many apps</td><td>Your script calls it</td><td>UTC by default; <code>timezone=preferred</code> for the app setting</td><td>USD by default; <code>currency=preferred</code></td><td>200K rows per report. Date range of 1-31 days. LTV data 25 months, cohort data 2 years, activity data 3 years</td><td>Calculated daily; available within 24-48 hours</td></tr>
+          </tbody>
+        </table>
+        <p>Read the time zone column top to bottom and you have tonight's plot. Kettle's installs came through the first row and its events through the second. The articles read do not state a plan for Pull API or Master API, so check your own contract before you design a pipeline around either.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Data Locker in one paragraph<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Data Locker, a premium feature, is the door built for warehouses. Instead of you asking for a report, AppsFlyer writes files to "your selected and owned storage solution, whether it is a bucket or a data warehouse". The setup article's summary names the destinations as "GCS, AWS, BigQuery, or Snowflake." and its body also documents Azure Blob storage. Timestamps are UTC and revenue is USD, with no parameter to change either. Most user-journey reports, installs and in-app events included, are listed with a freshness of 1-3 hours and are "written to hourly h folders based on when AppsFlyer receives the data", which means a folder is named for when a row arrived and not for when the event happened. Two housekeeping rules are worth copying into your runbook: "You can delete files from Data Locker 25 or more hours after they were written." and, for Snowflake, "the _ingestion_time column is populated in the system's local timezone (not UTC)".</p>
+        <p>Advanced Reports are the newer shape of the same door, labelled Beta in the Data Locker reports article. AppsFlyer describes them as "consolidated, typed, and consistently named event-level data across mobile, web, and connected TV (CTV) platforms". In practice that is three reports where there were many (Raw engagements, Conversions, End-user events), real types "instead of plain strings", and a schema you can trim. One catch to remember for session 6: the Conversions report says "Reinstalls are not included in this report."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The nightly job that stopped growing.</strong> A constructed composite: a team schedules a Pull API call every night to fetch the previous day's in-app events. It runs green for months. After a big campaign the daily event count in the warehouse goes flat, and the dashboard reads it as a plateau. The job had been returning exactly the row cap every night, and nothing in the response called that an error. AppsFlyer's own rule is the check the job was missing: "If a report has exactly 200K/1M rows, then assume rows are missing." The fix was two calls per day split by time, and an alert on a row count that equals the cap. Monitoring jobs like this one is its own craft: <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">learn-data-observability-with-phoebe</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the Pull API call and its parameters</span>
+      <h2>One Pull API call, taken apart</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A Pull API call is a web address plus a token. The address says which app, which report and which dates. Everything after that is optional, and the optional part is where extracts go wrong, because every parameter you leave out is filled by a default you did not choose.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Pull API raw data call pulled apart. The V2.0 API token travels in the authentication header, outside the address. The address starts with the endpoint, which carries the host, the app ID and the report name; its exact shape is not in the help article read and is copied from the developer hub template. Then the parameters: from and to, which are activity dates; maximum_rows, which defaults to up to 200K rows; timezone, which returns UTC when left out; currency, which returns USD when left out, with currency=preferred for the app currency; and additional_fields for columns beyond the default set.">
+        <defs>
+          <filter id="b5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="63" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b5bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b5bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5bM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b5bH" x="40" y="26">ONE PULL API RAW DATA CALL, PULLED APART (AS DOCUMENTED)</text>
+
+        <g filter="url(#b5bSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="560" y="40" width="280" height="46" rx="10" transform="rotate(0.3 700 63)" fill="#3A86FF"/>
+          <rect x="40" y="100" width="300" height="68" rx="10" transform="rotate(-0.3 190 134)" fill="#FFFFFF"/>
+          <rect x="350" y="100" width="150" height="68" rx="10" transform="rotate(0.3 425 134)" fill="#FFFFFF"/>
+          <rect x="510" y="100" width="150" height="68" rx="10" transform="rotate(-0.3 585 134)" fill="#FFFFFF"/>
+          <rect x="670" y="100" width="170" height="68" rx="10" transform="rotate(0.3 755 134)" fill="#FFFFFF"/>
+          <rect x="40" y="184" width="260" height="68" rx="10" transform="rotate(0.3 170 218)" fill="#FF6E6E"/>
+          <rect x="310" y="184" width="200" height="68" rx="10" transform="rotate(-0.3 410 218)" fill="#DCE9FF"/>
+          <rect x="520" y="184" width="320" height="68" rx="10" transform="rotate(0.3 680 218)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b5bN" x="40" y="60">The address says what you want.</text>
+        <text class="b5bN" x="40" y="78">The token says who is asking, and it never goes in the address.</text>
+        <text class="b5bH" x="576" y="60">IN THE HEADER, NOT THE URL</text>
+        <text class="b5bL" x="576" y="77">V2.0 API token</text>
+
+        <text class="b5bA" x="56" y="122">THE ENDPOINT</text>
+        <text class="b5bM" x="56" y="140">host / app ID / report name</text>
+        <text class="b5bS" x="56" y="157">shape not in the article read</text>
+        <text class="b5bA" x="366" y="122">FROM</text>
+        <text class="b5bM" x="366" y="140">from=2026-08-01</text>
+        <text class="b5bS" x="366" y="157">activity date</text>
+        <text class="b5bA" x="526" y="122">TO</text>
+        <text class="b5bM" x="526" y="140">to=2026-09-30</text>
+        <text class="b5bS" x="526" y="157">activity date</text>
+        <text class="b5bA" x="686" y="122">ROW CAP</text>
+        <text class="b5bM" x="686" y="140">maximum_rows=1000000</text>
+        <text class="b5bS" x="686" y="157">left out: up to 200K</text>
+
+        <text class="b5bH" x="56" y="206">TIME ZONE</text>
+        <text class="b5bM" x="56" y="224">timezone=%2B10%3A00</text>
+        <text class="b5bL" x="56" y="241">leave it out and you get UTC</text>
+        <text class="b5bA" x="326" y="206">CURRENCY</text>
+        <text class="b5bM" x="326" y="224">currency=preferred</text>
+        <text class="b5bS" x="326" y="241">leave it out: USD</text>
+        <text class="b5bA" x="536" y="206">EXTRA COLUMNS</text>
+        <text class="b5bM" x="536" y="224">additional_fields=device_download_time</text>
+        <text class="b5bS" x="536" y="241">columns beyond the default set are opt-in</text>
+
+        <text class="b5bN" x="40" y="276">Parameter names and example values are from the Pull API raw data article; the two dates are constructed.</text>
+        <text class="b5bN" x="40" y="294">Coral: the parameter Kettle's analyst left out. The events file came back in UTC and nobody noticed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the token rides in the header; in the address, the time zone parameter is the one whose absence changes every timestamp</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>One call, read slowly<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The help article describes the product in one line, "Use this API to get raw data reports in CSV files.", and sends you to the developer hub for the address template. That template was not among the pages read, so the box below shows what the help article does state: where the token goes, which reports exist, and every parameter by its exact name. The token is a placeholder; an account admin retrieves the real one.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the AppsFlyer help center (Pull API raw data)</span>Token      V2.0 token, sent in the authentication header: &lt;YOUR_V2_TOKEN&gt;
+Endpoint   host, app ID and report name: copy the template from the developer hub
+
+Reports    Installs · In-app events · Uninstalls · Reinstalls
+           Organic Installs · Organic in-app events
+           Organic uninstalls · Organic reinstalls
+
+from=2020-04-01%2001:00:00      activity date; the space is URL-encoded
+to=yyyy-mm-dd                   with a time: up to, not including, that time
+timezone=%2B10%3A00             +10:00, encoded; left out = UTC
+currency=preferred              the app's own currency; left out = USD
+maximum_rows=1000000            up to 1M rows; left out = up to 200K
+event_name=af_purchase,ftd      a comma list of in-app events
+additional_fields=device_download_time,deeplink_url
+reattr=true                     retargeting data; default false</div>
+        <p>Three defaults matter most. On time zone the parameter table reads "[Default] Data returns using UTC." On currency: "If the parameter is not sent, data returns as USD." On rows: "[Default] if no value is sent, up to 200K rows". Each is a sensible default and each differs from what the Export data page gives the marketing lead, which is the app's time zone and the app's currency. Kettle's app runs on Europe/London, one hour ahead of UTC for the whole constructed window, so its analyst would have sent the same parameter with the app's own offset.</p>
+        <p>Two smaller notes for whoever writes the script. New columns never appear on their own; you ask for them with <code>additional_fields</code>, and the article gives the reason: "so that new fields don't impact your existing import and ingestion processes". And a country filter takes one value: "You can set only one country code filter per API call."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Aggregate reports and Master API<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Pull API, aggregate data.</strong> The same token and style of call, returning totals instead of rows: partners, partners by date, daily, geo and geo by date, each for user acquisition and for retargeting. Three things change from the raw side. The dates mean something else, "The range is the LTV (install) date range." The currency is fixed: "Aggregate Pull API reports always use the app-specific currency." And the time zone is a named zone such as <code>timezone=Europe%2fParis</code> that "must be identical to the value in the app settings page". Left out, it is still UTC.</p>
+        <p><strong>Master API.</strong> One call that returns "selected LTV, activity, retention, cohort, and Protect360 campaign performance KPIs by API, in CSV or JSON format" (Protect360 is AppsFlyer's fraud product, a premium feature). You choose the dimensions and the measures by name: <code>groupings=pid,geo</code>, where <code>pid</code> is the media source and <code>c</code> the campaign, and <code>kpis=</code> with names such as <code>installs</code>, <code>clicks</code>, <code>cost</code>, <code>revenue</code>, <code>roi</code>, <code>average_ecpi</code> and <code>retention_day_7</code>. Its article gives the defaults as "USD for currency and UTC for timezone". The field dictionary says something different, "Master API: Default is the app-selectable time zone." Two official pages disagree, so the honest instruction is to send <code>timezone</code> explicitly and never rely on either default.</p>
+        <p><strong>A dated change.</strong> A bulletin says "Master API and Pivot are moving to use the same Activity data that already powers My Dashboards", effective October 15, 2026. For anyone with saved filters the line that bites is that in the activity data "facebook becomes Facebook Ads, and twitter and twitter_int become Twitter." A filter on the old value can return nothing without raising an error.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two extracts of the same day.</strong> A constructed composite: a marketing manager downloads yesterday's installs from the export page and sends the count to the data team, whose scheduled pull of the same day shows a different count. Both are right. One file cuts the day at midnight on the app's clock, the other at midnight UTC, so installs near midnight sit in different days. The two teams spend an afternoon looking for missing rows that are not missing. The fix was not a query. It was a line in the extract's name saying which clock it was cut on.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the raw data field dictionary</span>
+      <h2>The dictionary: what a column means, and what it is called</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">AppsFlyer publishes one reference for every raw column, the raw data field dictionary. It answers two questions a data person asks on day one: what does this column hold, and why does the same column have a different name in the file my colleague sent me.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One install row as six key columns, each with two spellings. The Name spelling is used in Data Locker and Push API; the Field name spelling is used on the Export page and in Pull API. appsflyer_id or AppsFlyer ID: made by the SDK at install, a new one after a reinstall. install_time or Install time: first launch after install. media_source or Media source: who got the credit, with the empty string meaning organic. attributed_touch_type or Attributed touch type: click, download, impression or pre-install. attributed_touch_time or Attributed touch time: the time of the touch that got the credit. customer_user_id or Customer user ID: your own user ID, set by the app owner.">
+        <defs>
+          <filter id="b5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="75" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b5cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b5cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5cM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b5cH" x="40" y="26">ONE INSTALL ROW, SIX COLUMNS, TWO SPELLINGS OF EACH</text>
+
+        <g filter="url(#b5cSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="230" height="44" rx="8" fill="#FF6E6E"/>
+          <rect x="280" y="42" width="200" height="44" rx="8" fill="#FF6E6E"/>
+          <rect x="490" y="42" width="350" height="44" rx="8" fill="#DCE9FF"/>
+          <rect x="40" y="96" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="96" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="96" width="350" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="138" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="138" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="138" width="350" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="180" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="180" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="180" width="350" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="222" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="222" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="222" width="350" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="264" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="264" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="264" width="350" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="40" y="306" width="230" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="280" y="306" width="200" height="36" rx="7" fill="#FFFFFF"/>
+          <rect x="490" y="306" width="350" height="36" rx="7" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b5cH" x="56" y="61">NAME</text>
+        <text class="b5cL" x="56" y="78">Data Locker, Push API</text>
+        <text class="b5cH" x="296" y="61">FIELD NAME</text>
+        <text class="b5cL" x="296" y="78">Export page, Pull API</text>
+        <text class="b5cA" x="506" y="61">WHAT THE COLUMN HOLDS</text>
+        <text class="b5cS" x="506" y="78">from the raw data field dictionary</text>
+
+        <text class="b5cM" x="56" y="118">appsflyer_id</text>
+        <text class="b5cL" x="296" y="118">AppsFlyer ID</text>
+        <text class="b5cS" x="506" y="118">made by the SDK at install; new after a reinstall</text>
+        <text class="b5cM" x="56" y="160">install_time</text>
+        <text class="b5cL" x="296" y="160">Install time</text>
+        <text class="b5cS" x="506" y="160">first launch after install</text>
+        <text class="b5cM" x="56" y="202">media_source</text>
+        <text class="b5cL" x="296" y="202">Media source</text>
+        <text class="b5cS" x="506" y="202">who got the credit; the empty string is organic</text>
+        <text class="b5cM" x="56" y="244">attributed_touch_type</text>
+        <text class="b5cL" x="296" y="244">Attributed touch type</text>
+        <text class="b5cS" x="506" y="244">click, download, impression, pre-install</text>
+        <text class="b5cM" x="56" y="286">attributed_touch_time</text>
+        <text class="b5cL" x="296" y="286">Attributed touch time</text>
+        <text class="b5cS" x="506" y="286">time of the touch that got the credit</text>
+        <text class="b5cM" x="56" y="328">customer_user_id</text>
+        <text class="b5cL" x="296" y="328">Customer user ID</text>
+        <text class="b5cS" x="506" y="328">your own user ID, set by the app owner</text>
+
+        <text class="b5cN" x="40" y="366">Coral: the two spellings. The door a file came through decides which one its header row uses.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - six columns carry most of the work, and every one of them arrives under two names</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The columns you will use every day<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong><code>appsflyer_id</code>.</strong> "A unique ID generated by the SDK when the app is installed on a device." It identifies an install of the app on a device, not a person, and the dictionary adds the sentence that explains builder session 1's reinstall rows: "A new ID is generated if the app is deleted and installed again."</p>
+        <p><strong><code>install_time</code>.</strong> "UA: First launch after install." Not the store download, and not the click. In an installs report it is also the event time.</p>
+        <p><strong><code>media_source</code>.</strong> The source that got the credit, with one line to memorise: "The empty string is used for organic data." Not NULL, not the word organic. The overview article is looser about what you may meet across tools, "Organic: The media source field is either blank, null, or organic.", which is exactly why the loader matters tonight.</p>
+        <p><strong><code>attributed_touch_type</code> and <code>attributed_touch_time</code>.</strong> What kind of touch won, with the values "click, download, impression, pre-install" for user acquisition, and when it happened: "time of the touch we attributed to". The gap between that time and <code>install_time</code> is the raw material of session 7.</p>
+        <p><strong><code>customer_user_id</code>.</strong> "A unique app user ID, set by the app owner." It is your join key to orders, and it is empty on any row sent before the app set it.</p>
+        <p><strong><code>device_download_time</code>.</strong> The one timestamp that ignores the tool's clock: "The value always displays as UTC time." A useful anchor when you are not sure which clock a file is on.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Two names for every column, and three revenue columns<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Two names.</strong> The dictionary has two name columns and says who uses which. Name: "Field name as it displays in Data Locker and Push API reports." Field Name: "Field name used in reports provided via the Export page and Pull API." So <code>install_time</code> in a Data Locker file is "Install time" in a download. Pick one spelling for your warehouse, rename at load, and keep the mapping in one place.</p>
+        <p><strong>Three revenue columns.</strong> <code>event_revenue</code> is the amount as the app sent it: "Value of revenue using Event Revenue Currency", with <code>event_revenue_currency</code> beside it. <code>event_revenue_usd</code> and the selected-currency column, listed as <code>event_revenue_xxx</code> with the display name "Event revenue selected currency", carry converted amounts, and for both the dictionary warns: "The currency will depend on the reporting tool used." Its list: Data Locker always USD; the Export page the selected currency; Pull API "USD or selected using &amp;currency=preferred"; Push API both. In Kettle's constructed files the selected-currency column is named <code>event_revenue_gbp</code>, which is our name for it and not AppsFlyer's.</p>
+        <p><strong>One clock per tool.</strong> For timestamps the dictionary gives the same kind of list: "Export data page: app-selected time zone." Push API offers both, and Data Locker is UTC. Put that list next to the revenue list and the rule for every extract writes itself: record the door, and you have recorded the clock and the currency.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The filter that lost organic.</strong> A constructed composite: a team loads installs from two tools into one table. In one load, organic rows arrive with an empty string in the media source column; in the other, the loader has turned empty cells into NULL. An analyst writes a paid-versus-organic split with a filter on NULL, tests it on the second load, and ships it. On the first load the same filter finds no organic installs at all, and the organic share on the dashboard drops on the day the pipeline changed. Nobody had changed a campaign. The cure is one decision, made once: how organic is stored, enforced at load.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Load two reports and profile them before any metric</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">You have Kettle &amp; Co's constructed installs and in-app events as two CSV files, one from each door. Before eCPI, before ROAS, before a single chart, we ask the files eight plain questions. The queries below were run locally in DuckDB 1.5.3 with Python 3.11, and the outputs are pasted exactly as printed. Any SQL engine gives the same counts; if the SQL itself is new to you, <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">learn-sql-with-phoebe</a> is the place to start.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 282" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The profile of Kettle and Co's two constructed files. Installs file, from the Export data page on the app time zone: 1,750 rows from 2026-08-01 08:26:15 to 2026-09-30 23:07:03, 1,692 distinct appsflyer_id, 317 rows with an empty media_source meaning organic, 1,688 rows with an empty customer_user_id. In-app events file, from Pull API on UTC by default: 6,789 rows from 2026-08-01 10:04:35 to 2026-09-30 23:55:36, 6,660 from the SDK and 129 server-to-server. Two red flags: three currencies on the revenue rows, GBP 707, JPY 196 and USD 51, and 1,266 events stamped before their own install.">
+        <defs>
+          <filter id="b5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="87" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b5dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1757C2" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#0B1730" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0B1730; }
+          .b5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0E3A8A; }
+          .b5dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A566B; }
+          .b5dM { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0B1730; }
+        </style>
+
+        <text class="b5dH" x="40" y="26">THE PROFILE CARD: TWO FILES, TWO DOORS, TWO RED FLAGS (CONSTRUCTED)</text>
+
+        <g filter="url(#b5dSk)" fill="none" stroke="#0B1730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="390" height="196" rx="12" transform="rotate(-0.2 235 140)" fill="#FFFFFF"/>
+          <rect x="450" y="42" width="390" height="196" rx="12" transform="rotate(0.2 645 140)" fill="#FFFFFF"/>
+          <rect x="462" y="138" width="366" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="462" y="176" width="366" height="30" rx="6" fill="#FF6E6E"/>
+          <rect x="52" y="196" width="366" height="30" rx="6" fill="#DCE9FF"/>
+        </g>
+
+        <text class="b5dA" x="56" y="64">INSTALLS FILE</text>
+        <text class="b5dL" x="56" y="86">1,750 rows</text>
+        <text class="b5dS" x="56" y="102">2026-08-01 08:26:15 to 2026-09-30 23:07:03</text>
+        <text class="b5dL" x="56" y="126">1,692 distinct appsflyer_id</text>
+        <text class="b5dL" x="56" y="146">317 empty media_source: organic</text>
+        <text class="b5dL" x="56" y="166">1,688 empty customer_user_id</text>
+        <text class="b5dS" x="56" y="184">android: GB 537, JP 307 · ios: GB 730, JP 176</text>
+        <text class="b5dL" x="64" y="216">door: Export data page, app time zone</text>
+
+        <text class="b5dA" x="466" y="64">IN-APP EVENTS FILE</text>
+        <text class="b5dL" x="466" y="86">6,789 rows</text>
+        <text class="b5dS" x="466" y="102">2026-08-01 10:04:35 to 2026-09-30 23:55:36</text>
+        <text class="b5dL" x="466" y="126">SDK 6,660 · S2S 129</text>
+        <text class="b5dH" x="474" y="158">3 currencies: GBP 707, JPY 196, USD 51</text>
+        <text class="b5dH" x="474" y="196">1,266 events stamped before their install</text>
+        <text class="b5dS" x="466" y="226">door: Pull API, UTC by default</text>
+
+        <text class="b5dN" x="40" y="264">Constructed rows, profiled locally. Coral: the two results that must be explained before any metric is computed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - eight queries, one card, and two findings that would have corrupted every metric built on top</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Load both files as text, then ask how big they are and what time span they cover.</strong> The load uses a setting that keeps empty cells as empty strings instead of turning them into NULL, because organic is an empty string and not NULL. Everything is read as text on purpose: you profile what arrived, not what a type guesser made of it.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>CREATE VIEW installs AS SELECT * FROM read_csv('installs.csv',
+       header=true, all_varchar=true, nullstr='&lt;null&gt;');
+CREATE VIEW in_app_events AS SELECT * FROM read_csv('in_app_events.csv',
+       header=true, all_varchar=true, nullstr='&lt;null&gt;');
+
+SELECT 'installs' AS report, count(*) AS row_count,
+       min(install_time) AS first_time, max(install_time) AS last_time
+FROM   installs
+UNION ALL
+SELECT 'in_app_events', count(*), min(event_time), max(event_time)
+FROM   in_app_events;
+
+report         row_count  first_time           last_time
+installs       1750       2026-08-01 08:26:15  2026-09-30 23:07:03
+in_app_events  6789       2026-08-01 10:04:35  2026-09-30 23:55:36</div>
+      </div>
+      <div class="step">
+        <p><strong>Check the key and count the empties.</strong> 1,750 rows carry 1,692 distinct IDs, so some IDs appear more than once. 317 rows have an empty <code>media_source</code> and 1,688 have no customer user ID.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT count(*) AS row_count,
+       count(DISTINCT appsflyer_id) AS distinct_appsflyer_id,
+       count(DISTINCT appsflyer_id || '|' || install_time) AS distinct_id_and_time,
+       count(*) FILTER (WHERE media_source = '') AS empty_media_source,
+       count(*) FILTER (WHERE customer_user_id = '') AS empty_cuid
+FROM   installs;
+
+row_count  distinct_appsflyer_id  distinct_id_and_time  empty_media_source  empty_cuid
+1750       1692                   1692                  317                 1688</div>
+      </div>
+      <div class="step">
+        <p><strong>List the media sources, and give the empty string its name.</strong> Seven values. The second largest has no name at all: that is organic, exactly as the dictionary says.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT CASE WHEN media_source = '' THEN '(empty = organic)'
+            ELSE media_source END AS media_source,
+       count(*) AS row_count
+FROM   installs GROUP BY 1 ORDER BY 2 DESC;
+
+media_source       row_count
+Facebook Ads       586
+(empty = organic)  317
+steepmedia_int     286
+brewreach_int      191
+Apple Search Ads   154
+Email              119
+teabox_qr          97</div>
+      </div>
+      <div class="step">
+        <p><strong>Cross platform with country.</strong> Two platforms, two countries, no surprises such as a third country code or a blank platform. A profile is allowed to find nothing; that is a result too.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT platform, country_code, count(*) AS row_count
+FROM   installs GROUP BY 1, 2 ORDER BY 1, 2;
+
+platform  country_code  row_count
+android   GB            537
+android   JP            307
+ios       GB            730
+ios       JP            176</div>
+      </div>
+      <div class="step">
+        <p><strong>Ask where the events came from.</strong> Most were sent by the SDK in the app. 129 came server-to-server, from Kettle's backend. Two senders can describe the same order, which session 6 checks.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_source, count(*) AS row_count
+FROM   in_app_events GROUP BY 1 ORDER BY 1;
+
+event_source  row_count
+S2S           129
+SDK           6660</div>
+      </div>
+      <div class="step">
+        <p><strong>Count the currencies on the revenue rows.</strong> First red flag. Kettle's app currency is GBP and its Japan storefront charges JPY, so two were expected. Nobody at Kettle sells in dollars, and 51 rows say USD.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT event_revenue_currency AS currency, count(*) AS revenue_rows
+FROM   in_app_events WHERE event_revenue &lt;&gt; ''
+GROUP  BY 1 ORDER BY 1;
+
+currency  revenue_rows
+GBP       707
+JPY       196
+USD       51</div>
+      </div>
+      <div class="step">
+        <p><strong>Run the sanity check that should print zero.</strong> Second red flag. An event cannot happen before the install it belongs to, yet 1,266 of 6,789 event rows are stamped earlier than their own <code>install_time</code>. Remember the doors: installs came from the Export data page on the app's clock, events from Pull API on UTC.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (DuckDB 1.5.3)</span>SELECT count(*) AS event_rows,
+       count(*) FILTER (WHERE CAST(event_time AS TIMESTAMP)
+                            &lt; CAST(install_time AS TIMESTAMP)) AS event_before_install
+FROM   in_app_events;
+
+event_rows  event_before_install
+6789        1266</div>
+      </div>
+      <div class="step">
+        <p><strong>Print the two spellings of the columns you just used.</strong> Kettle's files use the left-hand spelling. A file downloaded by hand may use the right-hand one, and a join on the wrong header fails loudly, which is the kind of failure you want.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally (the raw data field dictionary's two name columns)</span>appsflyer_id             AppsFlyer ID
+install_time             Install time
+event_time               Event time
+media_source             Media source
+event_revenue            Event revenue
+event_revenue_currency   Event revenue currency
+customer_user_id         Customer user ID</div>
+      </div>
+      <div class="step">
+        <p><strong>Write down the three questions the profile raises.</strong> This is the artifact. A profile does not fix anything; it tells you what to ask before you compute. Sessions 6 to 8 answer all three.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's profile notes</span>1. Why 1,750 rows for 1,692 IDs? Which IDs repeat, and are the repeats real?
+2. Why three currencies? Who sent USD, and what was the amount really in?
+3. Why are 1,266 events before their install? Which clock is each file on?</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ Default load, then a NULL filter for paid</span>CREATE VIEW installs AS SELECT * FROM read_csv('installs.csv');
+SELECT count(*) AS paid_installs FROM installs WHERE media_source IS NOT NULL;
+-- the answer now depends on the loader, not on the data:
+-- a load that keeps empty strings has no NULLs, so this counts all 1750 rows as paid</div>
+
+    <div class="callout tip">
+      <p><strong>Write the door, the time zone and the currency of every extract into the table name or a column.</strong> <code>installs_exportpage_applocal_gbp</code> is an ugly name that would have saved Kettle a week. If the name cannot carry it, add three columns at load: source tool, time zone, currency. The profile found the clock problem tonight only because the check in step 7 happened to exist.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>List your own doors.</strong> For every AppsFlyer extract your team loads, write down the tool it came through, its time zone and its currency. Mark each one you had to guess.</li>
+      <li><strong>Run the eight profile queries on one installs extract and one events extract.</strong> Keep the outputs. Any non-zero count in the event-before-install check goes at the top of your list.</li>
+      <li><strong>Find out how organic is stored.</strong> Empty string, NULL or the word organic? Check each table, then search your saved queries for filters that assume one of them.</li>
+      <li><strong>Check your scheduled pulls against the row cap.</strong> Has any call ever returned exactly the maximum? If nothing alerts on that, write the alert.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Which delivery tool is UTC only and delivers files to cloud storage or a warehouse?</p>
+      <button class="qopt" type="button">A · The Export data page</button>
+      <button class="qopt" type="button">B · Pull API, with its default settings</button>
+      <button class="qopt" type="button">C · Data Locker, a premium feature</button>
+      <button class="qopt" type="button">D · Push API, a premium feature</button>
+      <p class="qwhy">Data Locker writes files to storage you own or to a warehouse, in UTC and USD, with no parameter to change either. Pull API defaults to UTC but lets you choose; Push API sends messages to your server with both clocks; the Export data page uses the app's time zone.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · How is an organic install marked in <code>media_source</code>, according to the raw data field dictionary?</p>
+      <button class="qopt" type="button">A · With an empty string</button>
+      <button class="qopt" type="button">B · With NULL</button>
+      <button class="qopt" type="button">C · With the value <code>organic_int</code></button>
+      <button class="qopt" type="button">D · The row is left out of the installs report</button>
+      <p class="qwhy">"The empty string is used for organic data." A loader that turns empty cells into NULL changes that silently, so decide at load how organic is stored and filter on that one form everywhere.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · In Kettle's constructed files, 1,266 events are stamped before their own install. What is the likeliest cause?</p>
+      <button class="qopt" type="button">A · The SDK sent events before <code>start</code> ran</button>
+      <button class="qopt" type="button">B · The users' phones had the wrong time set</button>
+      <button class="qopt" type="button">C · Server-to-server events are always backdated</button>
+      <button class="qopt" type="button">D · The two files are on different clocks: one on the app time zone, one on UTC</button>
+      <p class="qwhy">Installs came from the Export data page, which uses the app time zone, and events from Pull API, which returns UTC unless told otherwise. Kettle's app clock runs one hour ahead of UTC in the window, so an event soon after an install reads as earlier than it. Session 6 puts both files on one clock and the count goes to 0.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The delivery tools compared: time zone, currency, limits, freshness</span><span class="note">Raw data reporting overview, support.appsflyer.com article 209680773, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Pull API raw data: reports, token, parameters and defaults</span><span class="note">Pull API raw data, support.appsflyer.com article 360007530258, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Pull API aggregate data: LTV dates, fixed currency, row cap</span><span class="note">Pull API aggregate data, support.appsflyer.com article 207034346, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Push API: messages, timing, no history</span><span class="note">Push API streaming raw data, support.appsflyer.com article 207034356, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data Locker reports, freshness and hourly folders</span><span class="note">Data Locker advertiser reports, support.appsflyer.com article 4410643856657, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data Locker destinations and housekeeping rules</span><span class="note">Data Locker - cloud service setup, support.appsflyer.com article 360017603577, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Advanced Reports: three typed, consolidated reports</span><span class="note">About Data Locker Advanced Reports, support.appsflyer.com article 45424430660497, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Master API: groupings, KPIs, defaults, limits</span><span class="note">Master API - user acquisition metrics via API, support.appsflyer.com article 213223166, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The dated change to activity data</span><span class="note">Bulletin: Activity data update in Master API and Pivot, support.appsflyer.com article 49896622875537, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Column meanings, the two spellings, revenue columns, time zones per tool</span><span class="note">Raw data field dictionary, support.appsflyer.com article 208387843, read 10 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Pull API address template, numeric quotas, Cohort API and Pivot</span><span class="note">Not covered: the developer hub's Pull API page, the rate limitation page, Cohort API and Pivot were not read. The plan behind Pull API and Master API is not stated in the articles read</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its two files, and the three real-world stories</span><span class="note">Constructed: seeded rows profiled locally in DuckDB 1.5.3, and composites of common incidents</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Five doors</b><span>Export data page, Pull API, Push API, Data Locker, Master API. Same rows, different clock and currency.</span></div>
+      <div class="cheat-item"><b>Clocks</b><span>Export page: app time zone. Pull API: UTC unless <code>timezone</code> is sent. Data Locker: UTC, always.</span></div>
+      <div class="cheat-item"><b>Row caps</b><span>Raw Pull API: up to 200K by default, 1M with <code>maximum_rows</code>. Exactly the cap means rows are missing.</span></div>
+      <div class="cheat-item"><b>Organic</b><span>An empty string in <code>media_source</code>. Load so that empties stay empty; never filter on NULL.</span></div>
+      <div class="cheat-item"><b>Two spellings</b><span><code>install_time</code> in Data Locker and Push API; Install time on the Export page and Pull API.</span></div>
+      <div class="cheat-item"><b>Kettle &amp; Co (constructed)</b><span>1,750 rows, 1,692 IDs, 3 currencies, 1,266 events before their install. Profile first.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The profile raised three questions and answered none. Session 6, Reconciling installs and events, takes them in turn: the rows that repeat, the revenue with the wrong currency or none, and the two clocks. By the end both files are on UTC, the event-before-install count is 0, and the installs table says how many installs there really were.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 5 of 8 · learn-appsflyer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b4-skan-and-consent-in-the-data.html">← Previous: SKAN and consent in the data</a> &nbsp;·&nbsp; <a href="b6-reconciling-installs-and-events.html">Next: Reconciling installs and events →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
