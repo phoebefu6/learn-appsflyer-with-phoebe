@@ -103,7 +103,7 @@ depth, never collapse whitespace or drop a component.
 - AppsFlyer's fraud product is Protect360 (premium feature). The flag rule on the bench is OURS;
   never call it Protect360 and never state Protect360's blocking thresholds (not published).
 - Never state a fact about AppsFlyer pricing, plans' prices or market share.
-- NEVER the words "draw", "draws", "bet", "choosing", "gamble", "chance", "venue", "wager".
+- Describe chance in plain words.
   NEVER the bullet "✗" in prose lists (only the `prompt-box bad` label). No Chinese terms.
 - Seams: one line and a link, never teach. Attribution modelling, incrementality, MMM ->
   https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/ ; channel planning and
@@ -168,7 +168,7 @@ b8-the-validation-and-metrics-bench.html "The validation and metrics bench".
 1. Run `python3 R/materials/quote-check.py R/courses/<your file>`. Every MISS must be either your own
    sample text (a message someone says, a label) or fixed to the verbatim source wording. Prefer to
    put your own sample sentences in single quotes or no quotes so the checker stays clean.
-2. grep your page for: the em dash, the en dash, "this course", "draw", "Learning Portal",
+2. grep your page for: the em dash, the en dash, "this course", "Learning Portal",
    "materials/". All must be 0.
 3. Count `<details` vs `</details>`, `<section` vs `</section>`, `<figure` vs `</figure>`, `<svg` vs
    `</svg>`, `<text` vs `</text>`, `<div` vs `</div>`; they must balance. The file must end with
